@@ -1,0 +1,428 @@
+// Beeust GNOME Shell extension.
+// - Lights the screen edges with a soft glow while an agent session is active:
+//   a slow pulse while the agent is between steps, steady and brighter while it acts.
+// - Exposes window info (app id, geometry, focus, stacking) so Beeust can
+//   enforce the block list. Wayland apps can't see this; only the Shell can.
+//
+// D-Bus: name org.beeust.Shell, path /org/beeust/Shell, interface org.beeust.Shell
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import St from 'gi://St';
+import Shell from 'gi://Shell';
+import Clutter from 'gi://Clutter';
+import Graphene from 'gi://Graphene';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {BeeustIndicator, CONFIG_PATH, configFlag, IndicatorState} from './indicator.js';
+
+const IFACE = `
+<node>
+  <interface name="org.beeust.Shell">
+    <method name="SetState">
+      <arg type="u" direction="in" name="state"/>
+      <arg type="s" direction="in" name="color"/>
+      <arg type="u" direction="in" name="size"/>
+      <arg type="s" direction="in" name="label"/>
+    </method>
+    <method name="GetWindows">
+      <arg type="s" direction="out" name="json"/>
+    </method>
+    <method name="ShowHint">
+      <arg type="d" direction="in" name="x"/>
+      <arg type="d" direction="in" name="y"/>
+      <arg type="s" direction="in" name="text"/>
+    </method>
+    <property name="Version" type="u" access="read"/>
+  </interface>
+</node>`;
+
+/** How long the action tooltip near the cursor stays up, like Claude Desktop's
+ * own computer-use caption. */
+const HINT_MS = 1400;
+
+/** Mirrors `GlowState` in the Rust server. */
+enum GlowState {
+    Off = 0,
+    /** An agent session is running but between actions. */
+    Session = 1,
+    /** The agent is acting right now. */
+    Acting = 2,
+}
+
+const DEFAULT_COLOR = '#8B5CF6';
+const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+/** Fail-safe: go dark if Beeust stops sending state/heartbeats for this long. */
+const WATCHDOG_SECS = 30;
+const PREFIX: Record<GlowState, string> = {
+    [GlowState.Off]: '',
+    [GlowState.Session]: 'Agent session',
+    [GlowState.Acting]: 'Agent in control',
+};
+const MAX_LABEL = 80;
+
+/** Shape returned by GetWindows; mirrored by `ShellWindow` in the Rust server. */
+interface WindowInfo {
+    app_id: string;
+    app_name: string;
+    wm_class: string;
+    title: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    focused: boolean;
+    minimized: boolean;
+    visible: boolean;
+}
+
+function rgba(hex: string, alpha: number): string {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+interface MonitorOverlay {
+    glow: St.Widget;
+    pill: St.Label;
+}
+
+export default class BeeustExtension extends Extension {
+    private _overlays: MonitorOverlay[] = [];
+    private _state = GlowState.Off;
+    private _color = DEFAULT_COLOR;
+    private _size = 6;
+    private _label = '';
+    private _dbus: Gio.DBusExportedObject | null = null;
+    private _nameId = 0;
+    private _monitorsId = 0;
+    private _watchId = 0;
+    private _watchedOwner = '';
+    private _watchdogId = 0;
+    private _indicator: BeeustIndicator | null = null;
+    private _lastIndicatorState: IndicatorState = {active: false, acting: false, color: DEFAULT_COLOR, task: ''};
+    private _configMonitor: Gio.FileMonitor | null = null;
+    /** The cursor-following action caption (e.g. "Left click") and its ripple. */
+    private _hintLabel: St.Label | null = null;
+    private _hintTimeoutId = 0;
+
+    enable(): void {
+        this._overlays = [];
+        this._state = GlowState.Off;
+        this._dbus = Gio.DBusExportedObject.wrapJSObject(IFACE, this);
+        this._dbus.export(Gio.DBus.session, '/org/beeust/Shell');
+        this._nameId = Gio.bus_own_name_on_connection(
+            Gio.DBus.session, 'org.beeust.Shell', Gio.BusNameOwnerFlags.REPLACE, null, null);
+        this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._build());
+        this._syncIndicator();
+        this._configMonitor = Gio.File.new_for_path(CONFIG_PATH).monitor_file(Gio.FileMonitorFlags.NONE, null);
+        this._configMonitor.connect('changed', () => this._syncIndicator());
+    }
+
+    /** Show or hide the top-bar icon per `show_topbar_icon`, and refresh its menu. */
+    private _syncIndicator(): void {
+        const want = configFlag('show_topbar_icon', true);
+        if (want && !this._indicator) {
+            this._indicator = new BeeustIndicator(this.dir);
+            this._indicator.update(this._lastIndicatorState);
+        } else if (!want && this._indicator) {
+            this._indicator.destroy();
+            this._indicator = null;
+        }
+        this._indicator?.syncFromConfig();
+    }
+
+    disable(): void {
+        Main.layoutManager.disconnect(this._monitorsId);
+        this._stopWatching();
+        Gio.bus_unown_name(this._nameId);
+        this._dbus?.unexport();
+        this._dbus = null;
+        this._clear();
+        this._configMonitor?.cancel();
+        this._configMonitor = null;
+        this._indicator?.destroy();
+        this._indicator = null;
+        if (this._hintTimeoutId)
+            GLib.source_remove(this._hintTimeoutId);
+        this._hintTimeoutId = 0;
+        this._hintLabel?.destroy();
+        this._hintLabel = null;
+    }
+
+    // ---- D-Bus interface (invoked by wrapJSObject) ----
+
+    get Version(): number {
+        return 3;
+    }
+
+    // Async form so we learn which bus client lit the screen.
+    SetStateAsync(params: [number, string, number, string], invocation: Gio.DBusMethodInvocation): void {
+        const [state, color, size, label] = params;
+        const next = state in GlowState ? state as GlowState : GlowState.Off;
+        if (next === GlowState.Off) {
+            this._stopWatching();
+        } else {
+            this._watchOwner(invocation.get_sender() ?? '');
+            this._armWatchdog();
+        }
+        this._apply(next, COLOR_RE.test(color) ? color : DEFAULT_COLOR, Math.max(1, Math.min(size, 32)),
+            label.slice(0, MAX_LABEL));
+        invocation.return_value(null);
+    }
+
+    /** A short caption near the cursor saying what the agent is doing right
+     * now (the same idea as Claude Desktop's own computer-use overlay), plus
+     * a small ripple at the exact point so the cursor's target is unambiguous.
+     * `x`/`y` are logical (monitor-space) coordinates, same as pointer motion. */
+    ShowHint(x: number, y: number, text: string): void {
+        if (this._hintTimeoutId) {
+            GLib.source_remove(this._hintTimeoutId);
+            this._hintTimeoutId = 0;
+        }
+        this._hintLabel?.destroy();
+        this._hintLabel = null;
+
+        const color = this._color;
+        const ring = new St.Widget({
+            reactive: false, width: 16, height: 16,
+            style: `border-radius: 999px; border: 2px solid ${rgba(color, 0.9)};`,
+            pivot_point: new Graphene.Point({x: 0.5, y: 0.5}),
+        });
+        ring.set_position(x - 8, y - 8);
+        ring.set_scale(0.3, 0.3);
+        Main.uiGroup.add_child(ring);
+        Main.uiGroup.set_child_above_sibling(ring, null);
+        ring.ease({
+            scaleX: 1.8, scaleY: 1.8, opacity: 0, duration: 450,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD, onComplete: () => ring.destroy(),
+        });
+
+        if (!text)
+            return;
+        const label = new St.Label({
+            reactive: false, text, opacity: 0,
+            style: `background-color: ${rgba(color, 0.92)}; color: white; font-size: 12px; font-weight: bold;` +
+                   'padding: 5px 11px; border-radius: 8px;',
+        });
+        Main.uiGroup.add_child(label);
+        Main.uiGroup.set_child_above_sibling(label, null);
+        // Offset below-right of the cursor tip, nudged back onto the monitor
+        // if that would run off its right/bottom edge.
+        const [, natWidth] = label.get_preferred_width(-1);
+        const [, natHeight] = label.get_preferred_height(-1);
+        const m = Main.layoutManager.monitors.find(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height)
+            ?? Main.layoutManager.monitors[0];
+        let lx = x + 18, ly = y + 18;
+        if (m) {
+            lx = Math.min(lx, m.x + m.width - natWidth - 4);
+            ly = Math.min(ly, m.y + m.height - natHeight - 4);
+        }
+        label.set_position(lx, ly);
+        label.ease({opacity: 255, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this._hintLabel = label;
+        this._hintTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, HINT_MS, () => {
+            this._hintTimeoutId = 0;
+            label.ease({
+                opacity: 0, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => {
+                    label.destroy();
+                    if (this._hintLabel === label)
+                        this._hintLabel = null;
+                },
+            });
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    GetWindows(): string {
+        const tracker = Shell.WindowTracker.get_default();
+        const ws = global.workspace_manager.get_active_workspace();
+        const wins = global.display
+            .sort_windows_by_stacking(global.get_window_actors()
+                .map(a => a.meta_window)
+                .filter((w): w is NonNullable<typeof w> => w !== null))
+            .reverse(); // topmost first
+        const info: WindowInfo[] = wins.map(w => {
+            const r = w.get_frame_rect();
+            const app = tracker.get_window_app(w);
+            return {
+                app_id: app?.get_id() ?? '',
+                app_name: app?.get_name() ?? '',
+                wm_class: w.get_wm_class() ?? '',
+                title: w.get_title() ?? '',
+                x: r.x, y: r.y, w: r.width, h: r.height,
+                focused: w.has_focus(),
+                minimized: w.minimized,
+                visible: !w.minimized && w.located_on_workspace(ws),
+            };
+        });
+        return JSON.stringify(info);
+    }
+
+    // ---- fail-safes ----
+
+    private _off(): void {
+        this._stopWatching();
+        this._apply(GlowState.Off, this._color, this._size, '');
+        if (this._hintTimeoutId)
+            GLib.source_remove(this._hintTimeoutId);
+        this._hintTimeoutId = 0;
+        this._hintLabel?.destroy();
+        this._hintLabel = null;
+    }
+
+    /** Go dark as soon as the Beeust process that lit the screen exits. */
+    private _watchOwner(owner: string): void {
+        if (!owner || owner === this._watchedOwner)
+            return;
+        this._unwatchName();
+        this._watchedOwner = owner;
+        this._watchId = Gio.bus_watch_name_on_connection(
+            Gio.DBus.session, owner, Gio.BusNameWatcherFlags.NONE, null, () => this._off());
+    }
+
+    private _armWatchdog(): void {
+        if (this._watchdogId)
+            GLib.source_remove(this._watchdogId);
+        this._watchdogId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, WATCHDOG_SECS, () => {
+            this._watchdogId = 0;
+            this._off();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    private _unwatchName(): void {
+        if (this._watchId)
+            Gio.bus_unwatch_name(this._watchId);
+        this._watchId = 0;
+        this._watchedOwner = '';
+    }
+
+    private _stopWatching(): void {
+        this._unwatchName();
+        if (this._watchdogId)
+            GLib.source_remove(this._watchdogId);
+        this._watchdogId = 0;
+    }
+
+    // ---- overlay ----
+
+    private _apply(state: GlowState, color: string, size: number, label: string): void {
+        const styleChanged = color !== this._color || size !== this._size;
+        if (state === this._state && !styleChanged && label === this._label)
+            return; // heartbeat: nothing to redraw
+        this._label = label;
+        this._lastIndicatorState = {
+            active: state !== GlowState.Off,
+            acting: state === GlowState.Acting,
+            color,
+            task: label,
+        };
+        this._indicator?.update(this._lastIndicatorState);
+        const wasOff = this._state === GlowState.Off;
+        this._state = state;
+        this._color = color;
+        this._size = size;
+        if (state === GlowState.Off) {
+            this._fadeOut();
+            return;
+        }
+        if (wasOff || styleChanged || this._overlays.length === 0)
+            this._build();
+        this._animate();
+    }
+
+    private _clear(): void {
+        for (const o of this._overlays) {
+            o.glow.destroy();
+            o.pill.destroy();
+        }
+        this._overlays = [];
+    }
+
+    private _build(): void {
+        this._clear();
+        if (this._state === GlowState.Off)
+            return;
+        const c = this._color, s = this._size;
+        for (const m of Main.layoutManager.monitors) {
+            // Edge glow: a hairline plus four gradient strips that fade to
+            // transparent toward the centre. Only the edges are tinted (an
+            // inset box-shadow spread across the whole monitor). Click-through.
+            const glow = new St.Widget({
+                reactive: false,
+                x: m.x, y: m.y, width: m.width, height: m.height,
+                opacity: 0,
+                style: `border: 1px solid ${rgba(c, 0.6)};`,
+            });
+            const depth = Math.max(12, Math.min(s * 8, 160));
+            const strip = (x: number, y: number, w: number, h: number, dir: string, inward: boolean) =>
+                glow.add_child(new St.Widget({
+                    reactive: false, x, y, width: w, height: h,
+                    style: `background-gradient-direction: ${dir};` +
+                           `background-gradient-start: ${inward ? rgba(c, 0.5) : rgba(c, 0)};` +
+                           `background-gradient-end: ${inward ? rgba(c, 0) : rgba(c, 0.5)};`,
+                }));
+            strip(0, 0, m.width, depth, 'vertical', true); // top
+            strip(0, m.height - depth, m.width, depth, 'vertical', false); // bottom
+            strip(0, 0, depth, m.height, 'horizontal', true); // left
+            strip(m.width - depth, 0, depth, m.height, 'horizontal', false); // right
+            const pill = new St.Label({
+                reactive: false,
+                opacity: 0,
+                style: `background-color: ${rgba(c, 0.82)}; color: white; font-size: 11px; font-weight: bold;` +
+                       'padding: 3px 12px; border-radius: 0 0 10px 10px;',
+            });
+            Main.uiGroup.add_child(glow);
+            Main.uiGroup.add_child(pill);
+            Main.uiGroup.set_child_above_sibling(glow, null);
+            Main.uiGroup.set_child_above_sibling(pill, null);
+            this._overlays.push({glow, pill});
+        }
+    }
+
+    private _animate(): void {
+        const acting = this._state === GlowState.Acting;
+        for (const [i, {glow, pill}] of this._overlays.entries()) {
+            const m = Main.layoutManager.monitors[i];
+            pill.text = this._label
+                ? `●  ${PREFIX[this._state]} · ${this._label}`
+                : `●  ${PREFIX[this._state]}`;
+            if (m) {
+                const [, natWidth] = pill.get_preferred_width(-1);
+                pill.set_position(m.x + Math.floor((m.width - natWidth) / 2), m.y);
+            }
+            glow.remove_all_transitions();
+            pill.ease({opacity: 255, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            if (acting) {
+                // Steady while acting, so screenshots aren't waiting on our animation.
+                glow.ease({opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            } else {
+                // Between actions: dim, slow breathing pulse.
+                glow.ease({
+                    opacity: 150, duration: 400, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    onComplete: () => {
+                        if (this._state !== GlowState.Session)
+                            return;
+                        glow.ease({
+                            opacity: 70, duration: 1800, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
+                            repeatCount: -1, autoReverse: true,
+                        });
+                    },
+                });
+            }
+        }
+    }
+
+    private _fadeOut(): void {
+        const overlays = this._overlays;
+        this._overlays = [];
+        for (const {glow, pill} of overlays) {
+            glow.remove_all_transitions();
+            pill.ease({opacity: 0, duration: 250, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => pill.destroy()});
+            glow.ease({opacity: 0, duration: 400, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => glow.destroy()});
+        }
+    }
+}

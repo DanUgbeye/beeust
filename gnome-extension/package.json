@@ -1,0 +1,15 @@
+{
+  "name": "beeust-gnome-extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && cp metadata.json dist/beeust@beeust.dev/ && cp -r icons dist/beeust@beeust.dev/",
+    "install-ext": "npm run build && rm -rf ~/.local/share/gnome-shell/extensions/beeust@beeust.dev && cp -r dist/beeust@beeust.dev ~/.local/share/gnome-shell/extensions/",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@girs/gjs": "^5.6.0",
+    "@girs/gnome-shell": "^50.0.4",
+    "typescript": "^5.9.3"
+  }
+}

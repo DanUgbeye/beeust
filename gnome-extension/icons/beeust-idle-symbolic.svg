@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Hexagon outline (idle) -->
+  <path fill="#bebebe" d="M8 .6 14.4 4.3v7.4L8 15.4 1.6 11.7V4.3Zm0 1.73L3.1 5.17v5.66L8 13.67l4.9-2.84V5.17Z"/>
+  <!-- Pointer -->
+  <path fill="#bebebe" d="M6.2 4.6v6.3l1.55-1.45 1.1 2.35 1.05-.5-1.1-2.3h2.1Z"/>
+</svg>

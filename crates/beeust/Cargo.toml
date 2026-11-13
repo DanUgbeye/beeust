@@ -1,0 +1,19 @@
+[package]
+name = "beeust"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+beeust-config = { path = "../beeust-config" }
+zbus = { version = "6.2.1", default-features = false, features = ["tokio", "proxy"] }
+anyhow = "1.0.104"
+ashpd = { version = "0.14.0", default-features = false, features = ["screencast", "remote_desktop", "tokio"] }
+base64 = "0.23.1"
+image = "0.25.10"
+pipewire = "0.10.1"
+rmcp = { version = "3.9.0", features = ["server", "transport-io", "macros"] }
+schemars = "1.2.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+tokio = { version = "1.54.1", features = ["full"] }
+xkeysym = "0.2.1"
