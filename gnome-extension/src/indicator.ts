@@ -13,6 +13,8 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const SETTINGS_APP = 'dev.beeust.Settings.desktop';
 
+const CHIP_STYLE = 'border-radius: 999px; padding: 4px; transition-duration: 300ms;';
+
 export interface IndicatorState {
     /** An agent session is active (pulsing or acting). */
     active: boolean;
@@ -68,13 +70,15 @@ export class BeeustIndicator {
         this._activeIcon = new Gio.FileIcon({file: dir.get_child('icons').get_child('beeust-active-symbolic.svg')});
 
         this._button = new PanelMenu.Button(0.0, 'Beeust', false);
-        // Match the spacing of the neighbouring status icons.
-        this._button.style = '-natural-hpadding: 6px; -minimum-hpadding: 4px;';
-        this._icon = new St.Icon({gicon: this._idleIcon, style_class: 'system-status-icon'});
+        // Keep the button tight around the icon: 4 px of button padding plus
+        // the chip's 4 px a side. The stock 'system-status-icon' class is
+        // left off because it adds 6 px a side of its own.
+        this._button.style = '-natural-hpadding: 4px; -minimum-hpadding: 4px;';
+        this._icon = new St.Icon({gicon: this._idleIcon, icon_size: 16});
         // A small solid "pill" behind the icon while actually acting — the
         // same highlighted-toolbar-icon look Chrome gives an active extension —
         // kept separate from the dimmer, merely-pulsing "session, idle" look.
-        this._iconChip = new St.Bin({child: this._icon, y_align: Clutter.ActorAlign.CENTER, style: 'border-radius: 999px;'});
+        this._iconChip = new St.Bin({child: this._icon, y_align: Clutter.ActorAlign.CENTER, style: CHIP_STYLE});
         this._button.add_child(this._iconChip);
 
         const menu = this._button.menu as PopupMenu.PopupMenu;
@@ -131,7 +135,7 @@ export class BeeustIndicator {
         this._icon.gicon = s.active ? this._activeIcon : this._idleIcon;
         this._icon.style = 'transition-duration: 300ms;' + (s.active ? `color: ${s.acting ? inkOn(s.color) : s.color};` : '');
         this._icon.opacity = s.active ? 255 : 170;
-        this._iconChip.style = 'border-radius: 999px; padding: 2px; transition-duration: 300ms;' +
+        this._iconChip.style = CHIP_STYLE +
             (s.acting ? `background-color: ${s.color};` : '');
         this._end.visible = s.active;
         this._renderStatus();
