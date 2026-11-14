@@ -18,8 +18,8 @@ const CHIP_STYLE = 'border-radius: 999px; padding: 4px; transition-duration: 300
 // Colours from design/beeust-settings.pen.
 const ACCENT = '#8B5CF6';
 const SWITCH_OFF = '#545459';
-const BUTTON = '#3A3A3F';
-const BUTTON_HOVER = '#47474D';
+const BUTTON = 'rgba(255,255,255,0.13)';
+const BUTTON_HOVER = 'rgba(255,255,255,0.2)';
 const DANGER = '#FF7B63';
 const DANGER_SOFT = '#432B27';
 const DANGER_SOFT_HOVER = '#54342F';
@@ -87,7 +87,7 @@ export class BeeustIndicator {
     private _statusIcon: St.Icon;
     private _statusTitle: St.Label;
     private _statusSub: St.Label;
-    private _allowTrack!: St.Bin;
+    private _allowTrack!: St.Widget;
     private _allowKnob!: St.Widget;
     private _allowOn = true;
     private _end!: PopupMenu.PopupBaseMenuItem;
@@ -111,6 +111,9 @@ export class BeeustIndicator {
         this._button.add_child(this._iconChip);
 
         const menu = this._button.menu as PopupMenu.PopupMenu;
+        // One width for every state: the status text changes length (idle,
+        // paused, agent in control) and would otherwise resize the menu.
+        menu.box.style = 'width: 320px;';
 
         // Status header: icon tile, title and subtitle (as designed).
         const status = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
@@ -138,14 +141,17 @@ export class BeeustIndicator {
 
         // "Allow agents" with the design's small switch: a 36×20 track and
         // a 16 px knob that slides. The whole row toggles it.
+        // The track is a plain St.Widget, so its child is placed by x/y
+        // inside a fixed 36×20 box: the knob can't push the row around.
         this._allowKnob = new St.Widget({
-            width: 16, height: 16, style: 'background-color: white; border-radius: 8px;',
-            y_align: Clutter.ActorAlign.CENTER,
+            x: 2, y: 2, width: 16, height: 16, style: 'background-color: white; border-radius: 8px;',
         });
-        this._allowTrack = new St.Bin({
-            child: this._allowKnob, width: 36, height: 20,
-            x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
+        this._allowTrack = new St.Widget({
+            width: 36, height: 20, x_expand: false, y_expand: false,
+            x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.CENTER,
+            clip_to_allocation: true,
         });
+        this._allowTrack.add_child(this._allowKnob);
         const allowRow = new St.BoxLayout({style: 'spacing: 10px;', x_expand: true});
         allowRow.add_child(new St.Label({
             text: 'Allow agents to use this computer', style: 'font-size: 14px; color: white;',
@@ -161,16 +167,17 @@ export class BeeustIndicator {
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         const footer = new St.BoxLayout({style: 'spacing: 8px; padding-top: 2px;', x_expand: true});
-        const settings = menuButton('emblem-system-symbolic', 'Settings', BUTTON, BUTTON_HOVER, 'white', INK_DIM);
+        const settings = menuButton('emblem-system-symbolic', 'Settings', BUTTON, BUTTON_HOVER, 'white', 'white');
         settings.connect('clicked', () => {
             menu.close();
             this._settingsApp()?.activate();
         });
-        const quit = menuButton('system-shutdown-symbolic', 'Quit', BUTTON, BUTTON_HOVER, 'white', INK_DIM);
+        const quit = menuButton('system-shutdown-symbolic', 'Quit', BUTTON, BUTTON_HOVER, 'white', 'white');
         quit.connect('clicked', () => {
             menu.close();
             this._runSettings('--quit');
         });
+        (footer.layout_manager as Clutter.BoxLayout).homogeneous = true; // equal halves
         footer.add_child(settings);
         footer.add_child(quit);
         menu.addMenuItem(plainItem(footer));
@@ -240,13 +247,13 @@ export class BeeustIndicator {
 
     private _setAllow(on: boolean, animate: boolean): void {
         this._allowOn = on;
-        this._allowTrack.style = `border-radius: 10px; background-color: ${on ? ACCENT : SWITCH_OFF};`;
+        this._allowTrack.style = `width: 36px; height: 20px; border-radius: 10px; background-color: ${on ? ACCENT : SWITCH_OFF};`;
         const x = on ? 18 : 2;
         this._allowKnob.remove_all_transitions();
         if (animate)
-            this._allowKnob.ease({translationX: x, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            this._allowKnob.ease({x, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         else
-            this._allowKnob.translation_x = x;
+            this._allowKnob.x = x;
     }
 
     private _settingsApp(): Shell.App | null {
