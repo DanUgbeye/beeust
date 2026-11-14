@@ -14,7 +14,7 @@ import Clutter from 'gi://Clutter';
 import Graphene from 'gi://Graphene';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {BeeustIndicator, CONFIG_PATH, configFlag, IndicatorState} from './indicator.js';
+import {BeeustIndicator, CONFIG_PATH, configFlag, IndicatorState, inkOn} from './indicator.js';
 
 const IFACE = `
 <node>
@@ -40,6 +40,12 @@ const IFACE = `
 /** How long the action tooltip near the cursor stays up, like Claude Desktop's
  * own computer-use caption. */
 const HINT_MS = 1400;
+/** Glow brightness (0–255) at the two ends of the between-actions pulse. */
+const PULSE_HIGH = 150;
+const PULSE_LOW = 70;
+/** Brightening for an action, and easing back down after one. */
+const GLOW_SHIFT_MS = 450;
+const GLOW_SETTLE_MS = 1200;
 
 /** Mirrors `GlowState` in the Rust server. */
 enum GlowState {
@@ -201,7 +207,7 @@ export default class BeeustExtension extends Extension {
             return;
         const label = new St.Label({
             reactive: false, text, opacity: 0,
-            style: `background-color: ${rgba(color, 0.92)}; color: white; font-size: 12px; font-weight: bold;` +
+            style: `background-color: ${rgba(color, 0.92)}; color: ${inkOn(color)}; font-size: 12px; font-weight: bold;` +
                    'padding: 5px 11px; border-radius: 8px;',
         });
         Main.uiGroup.add_child(label);
@@ -370,7 +376,7 @@ export default class BeeustExtension extends Extension {
             const pill = new St.Label({
                 reactive: false,
                 opacity: 0,
-                style: `background-color: ${rgba(c, 0.82)}; color: white; font-size: 11px; font-weight: bold;` +
+                style: `background-color: ${rgba(c, 0.82)}; color: ${inkOn(c)}; font-size: 11px; font-weight: bold;` +
                        'padding: 3px 12px; border-radius: 0 0 10px 10px;',
             });
             Main.uiGroup.add_child(glow);
@@ -390,22 +396,34 @@ export default class BeeustExtension extends Extension {
                 : `●  ${PREFIX[this._state]}`;
             if (m) {
                 const [, natWidth] = pill.get_preferred_width(-1);
-                pill.set_position(m.x + Math.floor((m.width - natWidth) / 2), m.y);
+                const x = m.x + Math.floor((m.width - natWidth) / 2);
+                // The label changes width with the state: slide to the new
+                // centre instead of jumping (unless it isn't on screen yet).
+                if (pill.opacity === 0)
+                    pill.set_position(x, m.y);
+                else
+                    pill.ease({x, y: m.y, duration: GLOW_SHIFT_MS, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE});
             }
+            // Stops the pulse where it is; every change below then eases
+            // from that brightness, so nothing snaps.
             glow.remove_all_transitions();
             pill.ease({opacity: 255, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             if (acting) {
                 // Steady while acting, so screenshots aren't waiting on our animation.
-                glow.ease({opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+                glow.ease({opacity: 255, duration: GLOW_SHIFT_MS, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE});
             } else {
-                // Between actions: dim, slow breathing pulse.
+                // Between actions: settle down to the top of a slow breathing
+                // pulse, which then carries on from there.
+                const fromBright = glow.opacity > PULSE_HIGH;
                 glow.ease({
-                    opacity: 150, duration: 400, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    opacity: PULSE_HIGH,
+                    duration: fromBright ? GLOW_SETTLE_MS : GLOW_SHIFT_MS,
+                    mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
                     onComplete: () => {
                         if (this._state !== GlowState.Session)
                             return;
                         glow.ease({
-                            opacity: 70, duration: 1800, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
+                            opacity: PULSE_LOW, duration: 1800, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
                             repeatCount: -1, autoReverse: true,
                         });
                     },

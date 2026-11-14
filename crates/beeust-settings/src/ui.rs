@@ -11,9 +11,11 @@ use gtk::{gdk, glib};
 pub const CSS: &str = r#"
 .bs-pinned { padding: 16px 0; background-color: @window_bg_color;
              box-shadow: 0 6px 14px rgba(0,0,0,0.35); border-bottom: 1px solid rgba(0,0,0,0.35); }
-.bs-status { background-color: #38383F; border: 1px solid alpha(white,0.16);
-             border-radius: 16px; padding: 20px; box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
-.bs-status.active { border: 1.5px solid #8B5CF6; box-shadow: 0 6px 16px rgba(0,0,0,0.45), 0 0 22px rgba(139,92,246,0.45); }
+.bs-status { background-color: #38383F; border: 1.5px solid alpha(white,0.16);
+             border-radius: 16px; padding: 20px; box-shadow: 0 6px 16px rgba(0,0,0,0.45), 0 0 22px rgba(139,92,246,0); }
+/* Same border width and shadow list in both states, so going active only
+   fades the colour and the glow in (see the transition below). */
+.bs-status.active { border-color: #8B5CF6; box-shadow: 0 6px 16px rgba(0,0,0,0.45), 0 0 22px rgba(139,92,246,0.45); }
 /* Collapsed form once the sections behind it have scrolled: icon, title and
    the allow switch only (design/beeust-settings.pen, frame 09). */
 .bs-status.compact { padding: 14px 18px; }
@@ -23,12 +25,13 @@ pub const CSS: &str = r#"
 .bs-status.compact .bs-allow { padding: 8px 12px; }
 .bs-topmask { background-color: @window_bg_color; }
 .bs-mark { border-radius: 14px; background-color: #3A2F55; color: #C4B5FD; min-width: 56px; min-height: 56px;
-           transition: min-width 150ms ease, min-height 150ms ease, border-radius 150ms ease; }
+           transition: min-width 150ms ease, min-height 150ms ease, border-radius 150ms ease,
+                       background-color 400ms ease, color 400ms ease; }
 .bs-status.active .bs-mark { background-color: #7C3AED; color: white; }
 .bs-status-title { font-size: 19px; font-weight: bold; transition: font-size 150ms ease; }
 .bs-status-detail { opacity: 0.72; transition: font-size 150ms ease; }
 .bs-status.active .bs-status-detail { opacity: 1; color: #C4B5FD; }
-.bs-status { transition: padding 150ms ease; }
+.bs-status { transition: padding 150ms ease, border-color 400ms ease, box-shadow 400ms ease; }
 .bs-allow { transition: padding 150ms ease; }
 .bs-live { border-radius: 999px; padding: 3px 9px; background-color: #3A2F55; color: #C4B5FD;
            font-weight: bold; font-size: 12px; }
@@ -69,17 +72,17 @@ pub const CSS: &str = r#"
 .bs-mono { font-family: monospace; font-size: 12px; opacity: 0.6; }
 .bs-onboarding-title { font-size: 22px; font-weight: bold; }
 .bs-onboarding-sub { opacity: 0.75; font-size: 14px; }
-/* Exact-circle swatch: zero out the theme's own button border/padding so
-   only our fixed width/height (set in code) survives. Checked = a white
-   outline, a real gap, then the colour: the gap is padding the background
-   doesn't paint (background-clip), so it shows the card itself. (An inset
-   box-shadow can't do this: the card colour is translucent, so a shadow
-   "gap" painted over the swatch just comes out swatch-coloured.) */
+/* Swatch: a 30 px slot (set in code) holding a 22 px colour. The 2 px
+   border + 2 px padding are always there and the background only paints
+   inside them (background-clip), so checking one just turns the border
+   white: the colour never changes size, and the gap shows the card itself.
+   The theme's own button min-size, border and shadows are zeroed out. */
 .bs-swatch, .bs-swatch:hover, .bs-swatch:checked, .bs-swatch:checked:hover {
-    min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0 solid transparent; outline: none; border-radius: 999px;
-    box-shadow: none; background-image: none; background-clip: border-box;
+    min-width: 0; min-height: 0; margin: 0; outline: none; border-radius: 999px;
+    border: 2px solid transparent; padding: 2px; background-image: none; background-clip: content-box;
+    box-shadow: inset 0 0 0 1px alpha(white,0.08);
 }
-.bs-swatch:checked, .bs-swatch:checked:hover { border: 2px solid white; padding: 2px; background-clip: content-box; }
+.bs-swatch:checked, .bs-swatch:checked:hover { border-color: white; box-shadow: none; }
 /* "− value +" stepper, replacing AdwSpinRow's native entry+arrows. */
 .bs-stepper { background-color: alpha(white,0.07); border-radius: 8px; }
 .bs-stepper-btn, .bs-stepper-btn:hover, .bs-stepper-btn:disabled {

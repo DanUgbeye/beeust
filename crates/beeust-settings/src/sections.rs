@@ -316,6 +316,70 @@ fn to_hex(c: &gdk::RGBA) -> String {
     format!("#{:02X}{:02X}{:02X}", b(c.red()), b(c.green()), b(c.blue()))
 }
 
+/// Every swatch sits in a 30 px slot: a 22 px colour, a 2 px gap, and the
+/// 2 px ring that marks the one in use (design/beeust-settings.pen, frame 10).
+const SWATCH_SLOT: i32 = 30;
+
+/// Light colours get dark ink on top (the pencil, the label in the glow
+/// preview), everything else white. Same rule as `inkOn` in the extension.
+fn needs_dark_pencil(r: f64, g: f64, b: f64) -> bool {
+    0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6
+}
+
+/// The custom-colour swatch. At rest it is the same 22 px circle as the
+/// presets: an outlined empty circle until a colour is picked, then that
+/// colour. In use it gets the presets' white ring. A pencil sits in the
+/// middle throughout, dark on light colours. All vectors, so it stays sharp.
+fn draw_custom_swatch(cr: &gtk::cairo::Context, colour: Option<(f64, f64, f64)>, active: bool) {
+    let tau = std::f64::consts::TAU;
+    let c = SWATCH_SLOT as f64 / 2.0;
+    if active {
+        cr.arc(c, c, 14.0, 0.0, tau);
+        cr.set_source_rgb(1.0, 1.0, 1.0);
+        cr.set_line_width(2.0);
+        let _ = cr.stroke();
+    } else if colour.is_some() {
+        cr.arc(c, c, 14.5, 0.0, tau);
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.08);
+        cr.set_line_width(1.0);
+        let _ = cr.stroke();
+    }
+    let pencil = match colour {
+        Some((r, g, b)) => {
+            cr.arc(c, c, 11.0, 0.0, tau);
+            cr.set_source_rgb(r, g, b);
+            let _ = cr.fill();
+            if needs_dark_pencil(r, g, b) { (0.133, 0.133, 0.149) } else { (1.0, 1.0, 1.0) }
+        }
+        None => {
+            cr.arc(c, c, 10.0, 0.0, tau);
+            cr.set_source_rgba(1.0, 1.0, 1.0, 0.3);
+            cr.set_line_width(2.0);
+            let _ = cr.stroke();
+            (0.706, 0.706, 0.729)
+        }
+    };
+    // Pencil, on a 24-unit grid scaled to 12 px and centred.
+    let _ = cr.save();
+    cr.translate(c - 6.0, c - 6.0);
+    cr.scale(0.5, 0.5);
+    cr.set_source_rgb(pencil.0, pencil.1, pencil.2);
+    cr.set_line_width(2.0);
+    cr.set_line_join(gtk::cairo::LineJoin::Round);
+    cr.set_line_cap(gtk::cairo::LineCap::Round);
+    cr.move_to(2.5, 21.5);
+    cr.line_to(4.0, 16.0);
+    cr.line_to(17.0, 3.0);
+    cr.line_to(21.0, 7.0);
+    cr.line_to(8.0, 20.0);
+    cr.close_path();
+    let _ = cr.stroke();
+    cr.move_to(14.5, 5.5);
+    cr.line_to(18.5, 9.5);
+    let _ = cr.stroke();
+    let _ = cr.restore();
+}
+
 /// A small screen with the glow drawn around its edges.
 fn glow_preview(ctx: &Ctx) -> gtk::DrawingArea {
     let area = gtk::DrawingArea::builder().content_width(200).content_height(124).valign(gtk::Align::Center).build();
@@ -363,8 +427,9 @@ fn glow_preview(ctx: &Ctx) -> gtk::DrawingArea {
             let _ = cr.fill();
             // "● Agent in control": the dot is drawn as a circle, not the
             // "●" glyph — cairo's toy text API can't shape it on every font
-            // and falls back to a tofu box (shows as "]").
-            cr.set_source_rgb(1.0, 1.0, 1.0);
+            // and falls back to a tofu box (shows as "]"). Dark text on a
+            // light glow colour, as on the real label.
+            if needs_dark_pencil(cr_, cg, cb) { cr.set_source_rgb(0.133, 0.133, 0.149) } else { cr.set_source_rgb(1.0, 1.0, 1.0) }
             cr.select_font_face("Sans", gtk::cairo::FontSlant::Normal, gtk::cairo::FontWeight::Bold);
             cr.set_font_size(8.5);
             let text = "Agent in control";
@@ -395,7 +460,7 @@ pub fn glow(ctx: &Ctx) -> gtk::Box {
     top.append(&glow_preview(ctx));
     let controls = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).valign(gtk::Align::Center).build();
     controls.append(&crate::ui::label("Colour", &["bs-summary"]));
-    let swatches = gtk::Box::builder().spacing(8).valign(gtk::Align::Center).build();
+    let swatches = gtk::Box::builder().spacing(4).valign(gtk::Align::Center).build();
     let mut first: Option<gtk::ToggleButton> = None;
     let buttons: Vec<gtk::ToggleButton> = SWATCHES
         .iter()
@@ -408,8 +473,8 @@ pub fn glow(ctx: &Ctx) -> gtk::Box {
                 // explicit request *and* valign/halign pinned to Center
                 // (instead of the default Fill), the button stretches to
                 // the row's full height and comes out an oval, not a circle.
-                .width_request(26)
-                .height_request(26)
+                .width_request(SWATCH_SLOT)
+                .height_request(SWATCH_SLOT)
                 .valign(gtk::Align::Center)
                 .halign(gtk::Align::Center)
                 .build();
@@ -426,58 +491,23 @@ pub fn glow(ctx: &Ctx) -> gtk::Box {
         })
         .collect();
     // The custom-colour swatch (design/beeust-settings.pen, "3 · Custom
-    // swatch with an edit badge"): an outline that is always there, a gap,
-    // then the last custom colour (or nothing yet), and a pencil badge on
-    // the bottom-right corner. Drawn rather than styled so the gap is a real
-    // hole showing the card behind it. The outline turns white, like a
-    // checked preset, while the custom colour is the one in use.
-    let custom_area = gtk::DrawingArea::builder().content_width(28).content_height(28).build();
+    // swatch with an edit badge"), drawn by draw_custom_swatch.
+    let custom_area = gtk::DrawingArea::builder().content_width(SWATCH_SLOT).content_height(SWATCH_SLOT).build();
     custom_area.set_draw_func(glib::clone!(
         #[strong] ctx,
         move |_, cr, _, _| {
             let cfg = ctx.cfg();
             let custom = custom_colour(&cfg);
             let active = custom.as_deref().is_some_and(|c| c.eq_ignore_ascii_case(&cfg.border_color));
-            let tau = std::f64::consts::TAU;
-            cr.arc(13.0, 13.0, 12.0, 0.0, tau);
-            if active { cr.set_source_rgb(1.0, 1.0, 1.0) } else { cr.set_source_rgba(1.0, 1.0, 1.0, 0.35) }
-            cr.set_line_width(2.0);
-            let _ = cr.stroke();
-            if let Some(c) = custom.as_deref().and_then(|c| gdk::RGBA::parse(c).ok()) {
-                cr.arc(13.0, 13.0, 9.0, 0.0, tau);
-                cr.set_source_rgb(c.red() as f64, c.green() as f64, c.blue() as f64);
-                let _ = cr.fill();
-            }
-            cr.set_operator(gtk::cairo::Operator::Clear);
-            cr.arc(22.0, 22.0, 7.5, 0.0, tau);
-            let _ = cr.fill();
-            cr.set_operator(gtk::cairo::Operator::Over);
-            cr.arc(22.0, 22.0, 6.0, 0.0, tau);
-            cr.set_source_rgb(0.15, 0.15, 0.17);
-            let _ = cr.fill_preserve();
-            cr.set_source_rgba(1.0, 1.0, 1.0, 0.25);
-            cr.set_line_width(1.0);
-            let _ = cr.stroke();
+            let rgb = custom
+                .as_deref()
+                .and_then(|c| gdk::RGBA::parse(c).ok())
+                .map(|c| (c.red() as f64, c.green() as f64, c.blue() as f64));
+            draw_custom_swatch(cr, rgb, active);
         }
     ));
-    let pencil = gtk::Image::builder()
-        .icon_name("document-edit-symbolic")
-        .pixel_size(8)
-        .halign(gtk::Align::End)
-        .valign(gtk::Align::End)
-        .margin_end(2)
-        .margin_bottom(2)
-        .can_target(false)
-        .build();
-    // 28 px tall with the circle in its top 26: a 2 px top margin puts the
-    // circle's centre level with the presets'.
-    let custom_overlay = gtk::Overlay::builder()
-        .valign(gtk::Align::Center)
-        .halign(gtk::Align::Center)
-        .margin_top(2)
-        .build();
-    custom_overlay.set_child(Some(&custom_area));
-    custom_overlay.add_overlay(&pencil);
+    let custom_overlay = gtk::Box::builder().valign(gtk::Align::Center).halign(gtk::Align::Center).build();
+    custom_overlay.append(&custom_area);
     custom_overlay.set_cursor_from_name(Some("pointer"));
     let pick = glib::clone!(
         #[strong] ctx, #[weak] custom_overlay,
@@ -507,15 +537,12 @@ pub fn glow(ctx: &Ctx) -> gtk::Box {
     let custom_click = gtk::GestureClick::new();
     custom_click.connect_released(glib::clone!(
         #[strong] ctx,
-        move |_, _, x, y| {
+        move |_, _, _, _| {
             let cfg = ctx.cfg();
-            let on_badge = x >= 15.0 && y >= 15.0;
             match custom_colour(&cfg) {
-                // A saved custom colour that isn't in use: the circle selects
-                // it, the badge edits it.
-                Some(c) if !on_badge && !c.eq_ignore_ascii_case(&cfg.border_color) => {
-                    ctx.update(|cfg| cfg.border_color = c);
-                }
+                // A saved custom colour that isn't in use: a click selects
+                // it; clicking it again, once in use, changes it.
+                Some(c) if !c.eq_ignore_ascii_case(&cfg.border_color) => ctx.update(|cfg| cfg.border_color = c),
                 _ => pick(),
             }
         }
@@ -526,7 +553,8 @@ pub fn glow(ctx: &Ctx) -> gtk::Box {
         move || {
             let cfg = ctx.cfg();
             custom_overlay.set_tooltip_text(Some(match custom_colour(&cfg) {
-                Some(_) => "Custom colour · pencil to change it",
+                Some(c) if c.eq_ignore_ascii_case(&cfg.border_color) => "Custom colour · click to change it",
+                Some(_) => "Custom colour",
                 None => "Choose a custom colour",
             }));
             custom_area.queue_draw();
@@ -682,4 +710,67 @@ pub fn access(ctx: &Ctx) -> gtk::ListBox {
         }
     ));
     list
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rgb(hex: &str) -> (f64, f64, f64) {
+        let c = gdk::RGBA::parse(hex).unwrap();
+        (c.red() as f64, c.green() as f64, c.blue() as f64)
+    }
+
+    #[test]
+    fn pencil_contrasts_with_the_custom_colour() {
+        for dark in ["#000000", "#101014", "#1A237E", "#63452C", "#8B5CF6", "#E01B24", "#808080"] {
+            let (r, g, b) = rgb(dark);
+            assert!(!needs_dark_pencil(r, g, b), "{dark} should get a white pencil");
+        }
+        for light in ["#FFFFFF", "#F9E2AF", "#F6D32D", "#A8E6CF", "#D0D0D8"] {
+            let (r, g, b) = rgb(light);
+            assert!(needs_dark_pencil(r, g, b), "{light} should get a dark pencil");
+        }
+    }
+
+    /// Renders the custom swatch (empty, then a run of colours from dark to
+    /// light, in use and not) on the card colour to raw RGB files
+    /// (BEEUST_SWATCH_DUMP=dir), at 1× and 12×, for eyeballing.
+    #[test]
+    fn dump_custom_swatch() {
+        let Some(dir) = std::env::var_os("BEEUST_SWATCH_DUMP") else { return };
+        let colours = ["#000000", "#1A237E", "#63452C", "#E01B24", "#8B5CF6", "#808080", "#FF7800", "#2EC27E", "#F6D32D", "#F9E2AF", "#FFFFFF"];
+        let mut cells: Vec<(Option<(f64, f64, f64)>, bool)> = vec![(None, false)];
+        cells.extend(colours.iter().map(|c| (Some(rgb(c)), false)));
+        cells.push((None, false));
+        cells.extend(colours.iter().map(|c| (Some(rgb(c)), true)));
+        for scale in [1, 6] {
+            let (w, h) = (12 * 40 * scale, 2 * 40 * scale);
+            let mut surface = gtk::cairo::ImageSurface::create(gtk::cairo::Format::Rgb24, w, h).unwrap();
+            {
+                let cr = gtk::cairo::Context::new(&surface).unwrap();
+                cr.set_source_rgb(0.18, 0.18, 0.196);
+                let _ = cr.paint();
+                cr.scale(scale as f64, scale as f64);
+                for (i, (colour, active)) in cells.iter().enumerate() {
+                    // Own group per swatch, as GTK gives each widget.
+                    cr.push_group();
+                    cr.translate((i % 12) as f64 * 40.0 + 5.0, (i / 12) as f64 * 40.0 + 5.0);
+                    draw_custom_swatch(&cr, *colour, *active);
+                    let _ = cr.pop_group_to_source();
+                    let _ = cr.paint();
+                }
+            }
+            let stride = surface.stride() as usize;
+            let data = surface.data().unwrap();
+            let mut rgb = Vec::with_capacity((w * h * 3) as usize);
+            for y in 0..h as usize {
+                for x in 0..w as usize {
+                    let p = &data[y * stride + x * 4..];
+                    rgb.extend_from_slice(&[p[2], p[1], p[0]]);
+                }
+            }
+            std::fs::write(std::path::Path::new(&dir).join(format!("swatch_{w}x{h}.rgb")), rgb).unwrap();
+        }
+    }
 }

@@ -5130,6 +5130,40 @@
                                           "fill": "$swatch5"
                                         }
                                       ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "bXBFj",
+                                      "name": "Swatch custom",
+                                      "width": 30,
+                                      "height": 30,
+                                      "cornerRadius": 15,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "Edfcn",
+                                          "width": 12,
+                                          "height": 12,
+                                          "library": "lucide",
+                                          "name": "Swatch custom pencil",
+                                          "icon": "pencil",
+                                          "x": 9,
+                                          "y": 9,
+                                          "fill": "$inkDim"
+                                        },
+                                        {
+                                          "type": "ellipse",
+                                          "id": "O2ALX",
+                                          "width": 22,
+                                          "height": 22,
+                                          "name": "Custom empty outline 2",
+                                          "x": 4,
+                                          "y": 4,
+                                          "stroke": "$edgeStrong",
+                                          "strokeWidth": 2
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -9239,8 +9273,8 @@
       "type": "frame",
       "id": "Jf6G4",
       "name": "Beeust Settings • 09 • Scrolled (sections pass behind the card)",
-      "x": 0,
-      "y": "0fit_content160",
+      "x": 5400,
+      "y": 0,
       "width": 600,
       "height": 337,
       "layout": "vertical",
@@ -9944,1491 +9978,511 @@
       "type": "text",
       "id": "ihbHR",
       "name": "Label • 09 • Scrolled",
-      "x": 0,
+      "x": 5400,
       "content": "09 • Scrolled: the status card stays put, sections slide underneath it",
       "fontFamily": "$ui",
       "fontSize": 20,
       "fontWeight": "700",
       "fill": "$canvasInk",
-      "y": -2
+      "y": -50
     },
     {
       "type": "text",
-      "id": "FMUmb",
-      "name": "Title • Colour picker redesigns",
-      "x": 0,
-      "content": "Colour picker: 5 ways to reach more colours than the 6 presets",
+      "id": "rSyO1",
+      "name": "Label • 10 • Colour swatches",
+      "x": 2040,
+      "y": 1190,
+      "content": "10 • Colour swatches: every state",
       "fontFamily": "$ui",
-      "fontSize": 28,
-      "fontWeight": "700",
-      "fill": "$canvasInk"
-    },
-    {
-      "type": "text",
-      "id": "TmSip",
-      "name": "Label 0",
-      "x": 0,
-      "content": "1 · Plus button replaces the swatch",
-      "fontFamily": "$ui",
-      "fontSize": 18,
+      "fontSize": 20,
       "fontWeight": "700",
       "fill": "$canvasInk"
     },
     {
       "type": "frame",
-      "id": "WCcb0",
-      "name": "Picker 0",
-      "x": 0,
-      "y": "0fit_content16033720030",
-      "width": 420,
+      "id": "PbtuO",
+      "name": "Beeust Settings • 10 • Colour swatch states",
+      "x": 2040,
+      "y": 1240,
+      "width": 600,
       "layout": "vertical",
-      "gap": 14,
-      "padding": 18,
+      "gap": 24,
+      "padding": 24,
       "fill": "$card",
-      "cornerRadius": 14,
+      "cornerRadius": "$radiusCard",
       "stroke": "$edge",
       "strokeWidth": 1,
+      "placeholder": false,
       "children": [
         {
           "type": "text",
-          "id": "BprDf",
-          "name": "Heading 0",
-          "content": "Screen glow",
+          "id": "cLKba",
+          "name": "States heading",
+          "content": "Custom colour",
           "fontFamily": "$ui",
           "fontSize": 16,
           "fontWeight": "700",
           "fill": "$ink"
         },
         {
-          "type": "text",
-          "id": "fHpGd",
-          "name": "Sub 0",
-          "content": "A clear add action, not a colour that might already be “selected”.",
-          "fontFamily": "$ui",
-          "fontSize": 12,
-          "fill": "$inkDim"
-        },
-        {
           "type": "frame",
-          "id": "S3uMa",
-          "name": "Preset row",
-          "layout": "horizontal",
-          "gap": 8,
-          "alignItems": "center",
-          "children": [
-            {
-              "type": "frame",
-              "id": "Z87jz",
-              "name": "Swatch 0",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "stroke": "$ink",
-              "strokeWidth": 2,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "vNWFX",
-                  "width": 20,
-                  "height": 20,
-                  "name": "Swatch fill 0",
-                  "fill": "$accent"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "FIzvC",
-              "name": "Swatch 1",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "mfOIH",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 1",
-                  "fill": "#3584E4"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "BsLo2",
-              "name": "Swatch 2",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "zFhQ8",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 2",
-                  "fill": "#2EC27E"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "roPUI",
-              "name": "Swatch 3",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "CJsiP",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 3",
-                  "fill": "#F6D32D"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "Rjlkz",
-              "name": "Swatch 4",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "N4ZOA",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 4",
-                  "fill": "#FF7800"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "JngP7",
-              "name": "Swatch 5",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "59oYP",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 5",
-                  "fill": "#E01B24"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "6PKKC",
-              "name": "Plus btn",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "fill": "$button",
-              "stroke": "$edgeStrong",
-              "strokeWidth": 1,
-              "children": [
-                {
-                  "type": "icon",
-                  "id": "SdSlu",
-                  "width": 14,
-                  "height": 14,
-                  "library": "lucide",
-                  "name": "Plus icon",
-                  "icon": "plus",
-                  "fill": "$ink"
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "id": "MJVPj",
-      "name": "Label 1",
-      "x": 480,
-      "content": "2 · “More colours” expands a second row",
-      "fontFamily": "$ui",
-      "fontSize": 18,
-      "fontWeight": "700",
-      "fill": "$canvasInk"
-    },
-    {
-      "type": "frame",
-      "id": "kAkQd",
-      "name": "Picker 1",
-      "x": 480,
-      "y": "0fit_content16033720030",
-      "width": 420,
-      "layout": "vertical",
-      "gap": 14,
-      "padding": 18,
-      "fill": "$card",
-      "cornerRadius": 14,
-      "stroke": "$edge",
-      "strokeWidth": 1,
-      "children": [
-        {
-          "type": "text",
-          "id": "P0zIr",
-          "name": "Heading 1",
-          "content": "Screen glow",
-          "fontFamily": "$ui",
-          "fontSize": 16,
-          "fontWeight": "700",
-          "fill": "$ink"
-        },
-        {
-          "type": "text",
-          "id": "VAAWe",
-          "name": "Sub 1",
-          "content": "Tapping the link reveals 10 more hues plus a hex field, in place.",
-          "fontFamily": "$ui",
-          "fontSize": 12,
-          "fill": "$inkDim"
-        },
-        {
-          "type": "frame",
-          "id": "rB2pS",
-          "name": "Preset row",
-          "layout": "horizontal",
-          "gap": 8,
-          "alignItems": "center",
-          "children": [
-            {
-              "type": "frame",
-              "id": "QRRgw",
-              "name": "Swatch 0",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "stroke": "$ink",
-              "strokeWidth": 2,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "AdFKn",
-                  "width": 20,
-                  "height": 20,
-                  "name": "Swatch fill 0",
-                  "fill": "$accent"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "roFRa",
-              "name": "Swatch 1",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "XbER1",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 1",
-                  "fill": "#3584E4"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "vtJP8",
-              "name": "Swatch 2",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "7WlLH",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 2",
-                  "fill": "#2EC27E"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "Mvtv3",
-              "name": "Swatch 3",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "qSWVe",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 3",
-                  "fill": "#F6D32D"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "E6PLX",
-              "name": "Swatch 4",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "aIszN",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 4",
-                  "fill": "#FF7800"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "7iYuo",
-              "name": "Swatch 5",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "BY6LP",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 5",
-                  "fill": "#E01B24"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "id": "1piBF",
-              "name": "More link",
-              "content": "More ›",
-              "fontFamily": "$ui",
-              "fontSize": 13,
-              "fontWeight": "700",
-              "fill": "$accentInk"
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "8nj5t",
-          "name": "Extra row",
-          "layout": "vertical",
-          "gap": 10,
-          "padding": [
-            10,
-            0,
-            0,
-            0
-          ],
-          "stroke": "$separator",
-          "strokeWidth": {
-            "top": 1
-          },
+          "id": "c2YU9",
+          "name": "States grid",
           "width": "fill_container",
+          "layout": "horizontal",
+          "gap": 12,
           "children": [
             {
               "type": "frame",
-              "id": "L2t5J",
-              "name": "Extra swatches",
-              "layout": "horizontal",
-              "gap": 8,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "G7xoL",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 0",
-                  "fill": "#F472B6"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "kLjma",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 1",
-                  "fill": "#FB923C"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "VdBYq",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 2",
-                  "fill": "#A3E635"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "gCj1T",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 3",
-                  "fill": "#2DD4BF"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "7q0K7",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 4",
-                  "fill": "#60A5FA"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "XONuN",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 5",
-                  "fill": "#818CF8"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "Q7NFm",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 6",
-                  "fill": "#C084FC"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "hVPTb",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 7",
-                  "fill": "#F87171"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "jPICK",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 8",
-                  "fill": "#94A3B8"
-                },
-                {
-                  "type": "ellipse",
-                  "id": "Fs75H",
-                  "width": 22,
-                  "height": 22,
-                  "name": "Extra 9",
-                  "fill": "#FACC15"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "AEONP",
-              "name": "Hex row",
-              "layout": "horizontal",
-              "gap": 8,
-              "alignItems": "center",
+              "id": "uR02b",
+              "name": "Custom empty column",
               "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
               "children": [
                 {
                   "type": "frame",
-                  "id": "Nc98X",
-                  "name": "Hex field",
-                  "width": "fill_container",
-                  "height": 32,
-                  "cornerRadius": 8,
-                  "fill": "$button",
-                  "layout": "horizontal",
-                  "alignItems": "center",
-                  "padding": [
-                    0,
-                    10
-                  ],
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "5EpoD",
-                      "name": "Hex text",
-                      "content": "#8B5CF6",
-                      "fontFamily": "$mono",
-                      "fontSize": 13,
-                      "fill": "$ink",
-                      "width": "fill_container"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "3WKGI",
-                  "name": "Eyedropper",
-                  "width": 32,
-                  "height": 32,
-                  "cornerRadius": 8,
-                  "fill": "$button",
-                  "layout": "horizontal",
-                  "alignItems": "center",
-                  "justifyContent": "center",
+                  "id": "4125u",
+                  "name": "Custom empty",
+                  "width": 30,
+                  "height": 30,
+                  "cornerRadius": 15,
+                  "layout": "none",
                   "children": [
                     {
                       "type": "icon",
-                      "id": "vaR39",
-                      "width": 15,
-                      "height": 15,
+                      "id": "3Xxeq",
+                      "width": 12,
+                      "height": 12,
                       "library": "lucide",
-                      "name": "Eyedrop icon",
-                      "icon": "pipette",
-                      "fill": "$ink"
+                      "name": "Custom empty pencil",
+                      "icon": "pencil",
+                      "x": 9,
+                      "y": 9,
+                      "fill": "$inkDim"
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "jSEPt",
+                      "width": 22,
+                      "height": 22,
+                      "name": "Custom empty outline 0",
+                      "x": 4,
+                      "y": 4,
+                      "stroke": "$edgeStrong",
+                      "strokeWidth": 2
                     }
                   ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "id": "aXQIs",
-      "name": "Label 2",
-      "x": 960,
-      "content": "3 · Custom swatch with an edit badge",
-      "fontFamily": "$ui",
-      "fontSize": 18,
-      "fontWeight": "700",
-      "fill": "$canvasInk"
-    },
-    {
-      "type": "frame",
-      "id": "CLDE5",
-      "name": "Picker 2",
-      "x": 960,
-      "y": "0fit_content16033720030",
-      "width": 420,
-      "layout": "vertical",
-      "gap": 14,
-      "padding": 18,
-      "fill": "$card",
-      "cornerRadius": 14,
-      "stroke": "$edge",
-      "strokeWidth": 1,
-      "children": [
-        {
-          "type": "text",
-          "id": "VDUpb",
-          "name": "Heading 2",
-          "content": "Screen glow",
-          "fontFamily": "$ui",
-          "fontSize": 16,
-          "fontWeight": "700",
-          "fill": "$ink"
-        },
-        {
-          "type": "text",
-          "id": "2IEKB",
-          "name": "Sub 2",
-          "content": "Looks like the others at rest; the badge says it opens a picker.",
-          "fontFamily": "$ui",
-          "fontSize": 12,
-          "fill": "$inkDim"
-        },
-        {
-          "type": "frame",
-          "id": "vxi89",
-          "name": "Preset row",
-          "layout": "horizontal",
-          "gap": 8,
-          "alignItems": "center",
-          "children": [
-            {
-              "type": "frame",
-              "id": "QpdsW",
-              "name": "Swatch 0",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "stroke": "$ink",
-              "strokeWidth": 2,
-              "children": [
+                },
                 {
-                  "type": "ellipse",
-                  "id": "MLZ14",
-                  "width": 20,
-                  "height": 20,
-                  "name": "Swatch fill 0",
-                  "fill": "$accent"
+                  "type": "text",
+                  "id": "2VldG",
+                  "name": "Custom empty title",
+                  "content": "None picked",
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "700",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "qylJa",
+                  "name": "Custom empty sub",
+                  "content": "Outlined circle, same size as the colours",
+                  "width": "fill_container",
+                  "textGrowth": "fixed-width",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fill": "$inkDim"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "KIlBz",
-              "name": "Swatch 1",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "8mMOH",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 1",
-                  "fill": "#3584E4"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "RSOgf",
-              "name": "Swatch 2",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "iRvnF",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 2",
-                  "fill": "#2EC27E"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "1jevC",
-              "name": "Swatch 3",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "PxIhc",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 3",
-                  "fill": "#F6D32D"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "u7BT7",
-              "name": "Swatch 4",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "bZPZI",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 4",
-                  "fill": "#FF7800"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "6FI3T",
-              "name": "Swatch 5",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "mNdeu",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 5",
-                  "fill": "#E01B24"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "ep595",
-              "name": "Custom wrap",
-              "width": 26,
-              "height": 26,
-              "layout": "none",
+              "id": "0plbO",
+              "name": "Custom saved column",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
               "children": [
                 {
                   "type": "frame",
-                  "id": "oqwPS",
-                  "name": "Custom ring",
-                  "x": 0,
-                  "y": 0,
-                  "width": 26,
-                  "height": 26,
-                  "cornerRadius": 999,
-                  "stroke": "$edgeStrong",
-                  "strokeWidth": 2,
-                  "layout": "horizontal",
-                  "alignItems": "center",
-                  "justifyContent": "center",
+                  "id": "uE5pd",
+                  "name": "Custom saved",
+                  "width": 30,
+                  "height": 30,
+                  "cornerRadius": 15,
+                  "layout": "none",
+                  "stroke": "$edge",
+                  "strokeWidth": 1,
                   "children": [
                     {
                       "type": "ellipse",
-                      "id": "8XUgK",
+                      "id": "hCH1Y",
                       "width": 22,
                       "height": 22,
-                      "name": "Custom fill",
-                      "fill": "#D946EF"
+                      "name": "Custom saved fill",
+                      "x": 4,
+                      "y": 4,
+                      "fill": "$customDemo"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "Io6pW",
+                      "width": 12,
+                      "height": 12,
+                      "library": "lucide",
+                      "name": "Custom saved pencil",
+                      "icon": "pencil",
+                      "x": 9,
+                      "y": 9,
+                      "fill": "$ink"
                     }
                   ]
                 },
                 {
+                  "type": "text",
+                  "id": "SqYKD",
+                  "name": "Custom saved title",
+                  "content": "Picked, not in use",
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "700",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "YGDCI",
+                  "name": "Custom saved sub",
+                  "content": "Looks like the other colours, plus the pencil",
+                  "width": "fill_container",
+                  "textGrowth": "fixed-width",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fill": "$inkDim"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "eP1RV",
+              "name": "Custom active column",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
                   "type": "frame",
-                  "id": "UzyK0",
-                  "name": "Pencil badge",
-                  "x": 13,
-                  "y": 13,
-                  "width": 14,
-                  "height": 14,
-                  "cornerRadius": 999,
-                  "fill": "$window",
-                  "stroke": "$card",
-                  "strokeWidth": 1,
-                  "layout": "horizontal",
-                  "alignItems": "center",
-                  "justifyContent": "center",
+                  "id": "JeT5P",
+                  "name": "Custom active",
+                  "width": 30,
+                  "height": 30,
+                  "cornerRadius": 15,
+                  "layout": "none",
+                  "stroke": "$ink",
+                  "strokeWidth": 2,
                   "children": [
                     {
+                      "type": "ellipse",
+                      "id": "A46eR",
+                      "width": 22,
+                      "height": 22,
+                      "name": "Custom active fill",
+                      "x": 4,
+                      "y": 4,
+                      "fill": "$customDemo"
+                    },
+                    {
                       "type": "icon",
-                      "id": "z0Q4Z",
-                      "width": 8,
-                      "height": 8,
+                      "id": "H0hBi",
+                      "width": 12,
+                      "height": 12,
                       "library": "lucide",
-                      "name": "Pencil icon",
+                      "name": "Custom active pencil",
                       "icon": "pencil",
+                      "x": 9,
+                      "y": 9,
                       "fill": "$ink"
                     }
                   ]
+                },
+                {
+                  "type": "text",
+                  "id": "fECa6",
+                  "name": "Custom active title",
+                  "content": "In use",
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "700",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "OFant",
+                  "name": "Custom active sub",
+                  "content": "White outline, like a preset",
+                  "width": "fill_container",
+                  "textGrowth": "fixed-width",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fill": "$inkDim"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zE3mw",
+              "name": "Custom light column",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "voJsq",
+                  "name": "Custom light",
+                  "width": 30,
+                  "height": 30,
+                  "cornerRadius": 15,
+                  "layout": "none",
+                  "stroke": "$ink",
+                  "strokeWidth": 2,
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "E8Qq7",
+                      "width": 22,
+                      "height": 22,
+                      "name": "Custom light fill",
+                      "x": 4,
+                      "y": 4,
+                      "fill": "$customDemoLight"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "t28gV",
+                      "width": 12,
+                      "height": 12,
+                      "library": "lucide",
+                      "name": "Custom light pencil",
+                      "icon": "pencil",
+                      "x": 9,
+                      "y": 9,
+                      "fill": "$window"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "slEC9",
+                  "name": "Custom light title",
+                  "content": "Light colour",
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "700",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "text",
+                  "id": "pw2Eq",
+                  "name": "Custom light sub",
+                  "content": "Pencil turns dark to stay readable",
+                  "width": "fill_container",
+                  "textGrowth": "fixed-width",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fill": "$inkDim"
                 }
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "id": "XCmKQ",
-      "name": "Label 3",
-      "x": 1440,
-      "content": "4 · Separate “Choose custom colour” button",
-      "fontFamily": "$ui",
-      "fontSize": 18,
-      "fontWeight": "700",
-      "fill": "$canvasInk"
-    },
-    {
-      "type": "frame",
-      "id": "zc3GJ",
-      "name": "Picker 3",
-      "x": 1440,
-      "y": "0fit_content16033720030",
-      "width": 420,
-      "layout": "vertical",
-      "gap": 14,
-      "padding": 18,
-      "fill": "$card",
-      "cornerRadius": 14,
-      "stroke": "$edge",
-      "strokeWidth": 1,
-      "children": [
+        },
         {
           "type": "text",
-          "id": "xb9We",
-          "name": "Heading 3",
-          "content": "Screen glow",
+          "id": "0WXAb",
+          "name": "Row heading",
+          "content": "In the row",
           "fontFamily": "$ui",
           "fontSize": 16,
           "fontWeight": "700",
           "fill": "$ink"
         },
         {
-          "type": "text",
-          "id": "L8V8z",
-          "name": "Sub 3",
-          "content": "The row stays a clean set of presets; picking a custom one is its own action.",
-          "fontFamily": "$ui",
-          "fontSize": 12,
-          "fill": "$inkDim",
-          "width": "fill_container"
-        },
-        {
           "type": "frame",
-          "id": "svmqx",
-          "name": "Preset row",
+          "id": "Oh7Iu",
+          "name": "Row example",
           "layout": "horizontal",
           "gap": 8,
-          "alignItems": "center",
           "children": [
             {
               "type": "frame",
-              "id": "80gSW",
-              "name": "Swatch 0",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
+              "id": "uyovG",
+              "name": "Row preset 0",
+              "width": 30,
+              "height": 30,
+              "cornerRadius": 15,
+              "layout": "none",
               "stroke": "$ink",
               "strokeWidth": 2,
               "children": [
                 {
                   "type": "ellipse",
-                  "id": "LuhZ9",
-                  "width": 20,
-                  "height": 20,
-                  "name": "Swatch fill 0",
-                  "fill": "$accent"
+                  "id": "WK3s0",
+                  "width": 22,
+                  "height": 22,
+                  "name": "Row preset 0 fill",
+                  "x": 4,
+                  "y": 4,
+                  "fill": "$swatch0"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "EC0Ue",
-              "name": "Swatch 1",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
+              "id": "JBQ6T",
+              "name": "Row preset 1",
+              "width": 30,
+              "height": 30,
+              "cornerRadius": 15,
+              "layout": "none",
+              "stroke": "$edge",
+              "strokeWidth": 1,
               "children": [
                 {
                   "type": "ellipse",
-                  "id": "xlBYf",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 1",
-                  "fill": "#3584E4"
+                  "id": "xeex4",
+                  "width": 22,
+                  "height": 22,
+                  "name": "Row preset 1 fill",
+                  "x": 4,
+                  "y": 4,
+                  "fill": "$swatch1"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "64Msr",
-              "name": "Swatch 2",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
+              "id": "CEQlY",
+              "name": "Row preset 2",
+              "width": 30,
+              "height": 30,
+              "cornerRadius": 15,
+              "layout": "none",
+              "stroke": "$edge",
+              "strokeWidth": 1,
               "children": [
                 {
                   "type": "ellipse",
-                  "id": "DxNQE",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 2",
-                  "fill": "#2EC27E"
+                  "id": "bAQ3O",
+                  "width": 22,
+                  "height": 22,
+                  "name": "Row preset 2 fill",
+                  "x": 4,
+                  "y": 4,
+                  "fill": "$swatch2"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "EEhPp",
-              "name": "Swatch 3",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
+              "id": "DvIjd",
+              "name": "Row preset 3",
+              "width": 30,
+              "height": 30,
+              "cornerRadius": 15,
+              "layout": "none",
+              "stroke": "$edge",
+              "strokeWidth": 1,
               "children": [
                 {
                   "type": "ellipse",
-                  "id": "74Zub",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 3",
-                  "fill": "#F6D32D"
+                  "id": "ShC2n",
+                  "width": 22,
+                  "height": 22,
+                  "name": "Row preset 3 fill",
+                  "x": 4,
+                  "y": 4,
+                  "fill": "$swatch3"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "FGNpL",
-              "name": "Swatch 4",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
+              "id": "vKn3m",
+              "name": "Row preset 4",
+              "width": 30,
+              "height": 30,
+              "cornerRadius": 15,
+              "layout": "none",
+              "stroke": "$edge",
+              "strokeWidth": 1,
               "children": [
                 {
                   "type": "ellipse",
-                  "id": "Owjm5",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 4",
-                  "fill": "#FF7800"
+                  "id": "17Fq7",
+                  "width": 22,
+                  "height": 22,
+                  "name": "Row preset 4 fill",
+                  "x": 4,
+                  "y": 4,
+                  "fill": "$swatch4"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "5yj3O",
-              "name": "Swatch 5",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
+              "id": "jOhOY",
+              "name": "Row preset 5",
+              "width": 30,
+              "height": 30,
+              "cornerRadius": 15,
+              "layout": "none",
+              "stroke": "$edge",
+              "strokeWidth": 1,
               "children": [
                 {
                   "type": "ellipse",
-                  "id": "hLjV4",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 5",
-                  "fill": "#E01B24"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "bXIZs",
-          "name": "Custom button",
-          "layout": "horizontal",
-          "gap": 8,
-          "alignItems": "center",
-          "padding": [
-            8,
-            12
-          ],
-          "cornerRadius": 8,
-          "fill": "$button",
-          "children": [
-            {
-              "type": "ellipse",
-              "id": "La8va",
-              "width": 16,
-              "height": 16,
-              "name": "Dot",
-              "fill": "#D946EF",
-              "stroke": "$ink",
-              "strokeWidth": 1
-            },
-            {
-              "type": "text",
-              "id": "WfmqA",
-              "name": "Custom button text",
-              "content": "Choose custom colour…",
-              "fontFamily": "$ui",
-              "fontSize": 13,
-              "fontWeight": "700",
-              "fill": "$ink"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "id": "itBEW",
-      "name": "Label 4",
-      "x": 1920,
-      "content": "5 · Chevron opens a full picker popover",
-      "fontFamily": "$ui",
-      "fontSize": 18,
-      "fontWeight": "700",
-      "fill": "$canvasInk"
-    },
-    {
-      "type": "frame",
-      "id": "4mswc",
-      "name": "Picker 4",
-      "x": 1920,
-      "y": "0fit_content16033720030",
-      "width": 420,
-      "layout": "vertical",
-      "gap": 14,
-      "padding": 18,
-      "fill": "$card",
-      "cornerRadius": 14,
-      "stroke": "$edge",
-      "strokeWidth": 1,
-      "children": [
-        {
-          "type": "text",
-          "id": "HGKuo",
-          "name": "Heading 4",
-          "content": "Screen glow",
-          "fontFamily": "$ui",
-          "fontSize": 16,
-          "fontWeight": "700",
-          "fill": "$ink"
-        },
-        {
-          "type": "text",
-          "id": "Fmazl",
-          "name": "Sub 4",
-          "content": "The deepest option: saturation, hue, hex, and “add to presets”.",
-          "fontFamily": "$ui",
-          "fontSize": 12,
-          "fill": "$inkDim",
-          "width": "fill_container"
-        },
-        {
-          "type": "frame",
-          "id": "XneRj",
-          "name": "Preset row",
-          "layout": "horizontal",
-          "gap": 8,
-          "alignItems": "center",
-          "children": [
-            {
-              "type": "frame",
-              "id": "lHDwO",
-              "name": "Swatch 0",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "stroke": "$ink",
-              "strokeWidth": 2,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "NFMgK",
-                  "width": 20,
-                  "height": 20,
-                  "name": "Swatch fill 0",
-                  "fill": "$accent"
+                  "id": "r8RGt",
+                  "width": 22,
+                  "height": 22,
+                  "name": "Row preset 5 fill",
+                  "x": 4,
+                  "y": 4,
+                  "fill": "$swatch5"
                 }
               ]
             },
             {
               "type": "frame",
-              "id": "LLH5C",
-              "name": "Swatch 1",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "OgYZx",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 1",
-                  "fill": "#3584E4"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "mlnCF",
-              "name": "Swatch 2",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "YqWZC",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 2",
-                  "fill": "#2EC27E"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "9l3UJ",
-              "name": "Swatch 3",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "NTkzX",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 3",
-                  "fill": "#F6D32D"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "8kKTv",
-              "name": "Swatch 4",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "i36B9",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 4",
-                  "fill": "#FF7800"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "HD5Bj",
-              "name": "Swatch 5",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "strokeWidth": 0,
-              "children": [
-                {
-                  "type": "ellipse",
-                  "id": "2IWMV",
-                  "width": 26,
-                  "height": 26,
-                  "name": "Swatch fill 5",
-                  "fill": "#E01B24"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "fjQfq",
-              "name": "Chevron btn",
-              "width": 26,
-              "height": 26,
-              "cornerRadius": 999,
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "fill": "$button",
+              "id": "Hko6g",
+              "name": "Row custom",
+              "width": 30,
+              "height": 30,
+              "cornerRadius": 15,
+              "layout": "none",
               "children": [
                 {
                   "type": "icon",
-                  "id": "pNa01",
-                  "width": 14,
-                  "height": 14,
+                  "id": "L3ayK",
+                  "width": 12,
+                  "height": 12,
                   "library": "lucide",
-                  "name": "Chevron icon",
-                  "icon": "chevron-down",
-                  "fill": "$ink"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "Fbhsa",
-          "name": "Popover",
-          "layout": "vertical",
-          "gap": 10,
-          "padding": 12,
-          "fill": "$window",
-          "cornerRadius": 10,
-          "stroke": "$edgeStrong",
-          "strokeWidth": 1,
-          "width": "fill_container",
-          "children": [
-            {
-              "type": "frame",
-              "id": "1EHZi",
-              "name": "Saturation field",
-              "width": "fill_container",
-              "height": 90,
-              "cornerRadius": 8,
-              "clip": true,
-              "fill": [
-                {
-                  "type": "gradient",
-                  "gradientType": "linear",
-                  "rotation": 0,
-                  "colors": [
-                    {
-                      "color": "#FFFFFF",
-                      "position": 0
-                    },
-                    {
-                      "color": "#D946EF",
-                      "position": 1
-                    }
-                  ]
-                }
-              ],
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "rPGb1",
-                  "name": "Saturation shade",
-                  "x": 0,
-                  "y": 0,
-                  "width": "fill_container",
-                  "height": "fill_container",
-                  "layoutPosition": "absolute",
-                  "fill": [
-                    {
-                      "type": "gradient",
-                      "gradientType": "linear",
-                      "rotation": 90,
-                      "colors": [
-                        {
-                          "color": "#00000000",
-                          "position": 0
-                        },
-                        {
-                          "color": "#000000",
-                          "position": 1
-                        }
-                      ]
-                    }
-                  ]
+                  "name": "Row custom pencil",
+                  "icon": "pencil",
+                  "x": 9,
+                  "y": 9,
+                  "fill": "$inkDim"
                 },
                 {
                   "type": "ellipse",
-                  "id": "HdaHZ",
-                  "width": 12,
-                  "height": 12,
-                  "name": "Sat cursor",
-                  "x": 60,
-                  "y": 30,
-                  "layoutPosition": "absolute",
-                  "stroke": "$ink",
+                  "id": "w6wVA",
+                  "width": 22,
+                  "height": 22,
+                  "name": "Custom empty outline 1",
+                  "x": 4,
+                  "y": 4,
+                  "stroke": "$edgeStrong",
                   "strokeWidth": 2
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "86biB",
-              "name": "Hue slider",
-              "width": "fill_container",
-              "height": 14,
-              "cornerRadius": 999,
-              "fill": [
-                {
-                  "type": "gradient",
-                  "gradientType": "linear",
-                  "rotation": 0,
-                  "colors": [
-                    {
-                      "color": "#FF0000",
-                      "position": 0
-                    },
-                    {
-                      "color": "#FFFF00",
-                      "position": 0.17
-                    },
-                    {
-                      "color": "#00FF00",
-                      "position": 0.33
-                    },
-                    {
-                      "color": "#00FFFF",
-                      "position": 0.5
-                    },
-                    {
-                      "color": "#0000FF",
-                      "position": 0.67
-                    },
-                    {
-                      "color": "#FF00FF",
-                      "position": 0.83
-                    },
-                    {
-                      "color": "#FF0000",
-                      "position": 1
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "G1MXI",
-              "name": "Popover bottom",
-              "layout": "horizontal",
-              "gap": 8,
-              "alignItems": "center",
-              "width": "fill_container",
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "BLZ59",
-                  "name": "Hex field 2",
-                  "width": "fill_container",
-                  "height": 30,
-                  "cornerRadius": 8,
-                  "fill": "$button",
-                  "layout": "horizontal",
-                  "alignItems": "center",
-                  "padding": [
-                    0,
-                    10
-                  ],
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "3IKN0",
-                      "name": "Hex text 2",
-                      "content": "#D946EF",
-                      "fontFamily": "$mono",
-                      "fontSize": 12,
-                      "fill": "$ink"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "CGr8H",
-                  "name": "Add preset btn",
-                  "height": 30,
-                  "layout": "horizontal",
-                  "alignItems": "center",
-                  "justifyContent": "center",
-                  "padding": [
-                    0,
-                    10
-                  ],
-                  "cornerRadius": 8,
-                  "fill": "$accentSoft",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "4n4e7",
-                      "name": "Add preset text",
-                      "content": "Add",
-                      "fontFamily": "$ui",
-                      "fontSize": 12,
-                      "fontWeight": "700",
-                      "fill": "$accentInk"
-                    }
-                  ]
                 }
               ]
             }
@@ -11617,6 +10671,14 @@
     "statusEdge": {
       "type": "color",
       "value": "#FFFFFF29"
+    },
+    "customDemo": {
+      "type": "color",
+      "value": "#D946EF"
+    },
+    "customDemoLight": {
+      "type": "color",
+      "value": "#F9E2AF"
     }
   }
 }

@@ -21,6 +21,13 @@ export interface IndicatorState {
     task: string;
 }
 
+/** Text/icon colour that reads on top of `hex` (#RRGGBB): dark on light colours, white otherwise. */
+export function inkOn(hex: string): string {
+    const n = parseInt(hex.slice(1), 16);
+    const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+    return lum > 0.6 ? '#222226' : 'white';
+}
+
 export const CONFIG_PATH = GLib.build_filenamev([GLib.get_user_config_dir(), 'beeust', 'config.toml']);
 
 /** Read one boolean from Beeust's config.toml (top-level key); `fallback` if absent. */
@@ -122,9 +129,9 @@ export class BeeustIndicator {
             this._activeSince = GLib.get_monotonic_time();
         this._state = s;
         this._icon.gicon = s.active ? this._activeIcon : this._idleIcon;
-        this._icon.style = s.active ? `color: ${s.acting ? 'white' : s.color};` : '';
+        this._icon.style = 'transition-duration: 300ms;' + (s.active ? `color: ${s.acting ? inkOn(s.color) : s.color};` : '');
         this._icon.opacity = s.active ? 255 : 170;
-        this._iconChip.style = `border-radius: 999px; padding: 2px;` +
+        this._iconChip.style = 'border-radius: 999px; padding: 2px; transition-duration: 300ms;' +
             (s.acting ? `background-color: ${s.color};` : '');
         this._end.visible = s.active;
         this._renderStatus();
@@ -135,7 +142,7 @@ export class BeeustIndicator {
         const paused = configPaused();
         this._statusIcon.gicon = s.active ? this._activeIcon : this._idleIcon;
         this._statusTile.style = 'border-radius: 8px;' + (s.active
-            ? `background-color: ${s.color}; color: white;`
+            ? `background-color: ${s.color}; color: ${inkOn(s.color)};`
             : 'background-color: rgba(255,255,255,0.08);');
         this._statusTitle.text = s.active
             ? (s.acting ? 'Agent in control' : 'Agent session')
