@@ -405,6 +405,62 @@ fn write_json(path: &Path, m: &Map<String, Value>) -> Result<()> {
     Ok(())
 }
 
+/// Formats for `beeust config`, for agent apps Beeust can't set up itself.
+pub const CONFIG_FORMATS: &[(&str, &str)] = &[
+    ("json", "mcpServers JSON (Claude Desktop, Cursor, Windsurf, Cline, most apps)"),
+    ("vscode", "VS Code style \"servers\" JSON"),
+    ("opencode", "opencode \"mcp\" JSON"),
+    ("toml", "Codex style TOML"),
+    ("command", "just the command to run (stdio, no arguments)"),
+];
+
+/// The manual-setup snippet for one format (see CONFIG_FORMATS).
+pub fn config_snippet(format: &str, bin: &str) -> Result<String> {
+    let wrap = |key: &str, style| {
+        let mut text = serde_json::to_string_pretty(&json!({ key: { NAME: entry(style, bin) } })).unwrap();
+        text.push('\n');
+        text
+    };
+    Ok(match format {
+        "json" => wrap("mcpServers", JsonStyle::Plain),
+        "vscode" => wrap("servers", JsonStyle::VsCode),
+        "opencode" => wrap("mcp", JsonStyle::OpenCode),
+        "toml" => codex_table(bin).trim_start().to_owned(),
+        "command" => format!("{bin}\n"),
+        x => bail!(
+            "unknown format {x} (one of {})",
+            CONFIG_FORMATS.iter().map(|f| f.0).collect::<Vec<_>>().join(", ")
+        ),
+    })
+}
+
+/// `beeust config [--format F] [--skill]`: print setup for any other MCP client.
+pub fn print_config(args: &[String]) -> Result<()> {
+    let mut format = "json".to_owned();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--format" | "-f" => format = it.next().context("--format needs a value")?.clone(),
+            "--skill" => {
+                print!("{SKILL_MD}");
+                return Ok(());
+            }
+            "-h" | "--help" => {
+                println!("usage: beeust config [--format FORMAT] [--skill]\n\nFormats:");
+                for (f, d) in CONFIG_FORMATS {
+                    println!("  {f:<9} {d}");
+                }
+                println!("\n--skill prints the usage guide (SKILL.md) to give the agent.");
+                return Ok(());
+            }
+            x => bail!("unknown option {x}"),
+        }
+    }
+    let bin = std::env::current_exe()?.canonicalize()?;
+    print!("{}", config_snippet(&format, bin.to_str().context("binary path isn't UTF-8")?)?);
+    Ok(())
+}
+
 fn codex_table(bin: &str) -> String {
     format!("\n[mcp_servers.{NAME}]\ncommand = {}\nargs = []\n", serde_json::to_string(bin).unwrap())
 }
@@ -549,6 +605,18 @@ mod tests {
         assert!(!out.contains("beeust"), "{out}");
         assert!(out.contains("[mcp_servers.paper]\ncommand = \"/p\"") && out.contains("[other]\nk = 1"));
         assert!(remove_codex_table(original).is_none());
+    }
+
+    #[test]
+    fn config_snippets_parse() {
+        for (f, _) in CONFIG_FORMATS {
+            let text = config_snippet(f, "/opt/beeust").unwrap();
+            assert!(text.contains("/opt/beeust"), "{f}");
+            if !matches!(*f, "toml" | "command") {
+                serde_json::from_str::<Value>(&text).unwrap();
+            }
+        }
+        assert!(config_snippet("nope", "x").is_err());
     }
 
     #[test]

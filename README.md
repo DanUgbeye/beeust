@@ -55,7 +55,7 @@ For every agent tool it finds, this registers the MCP server and installs the `b
 | opencode | `~/.config/opencode/opencode.json` | `~/.config/opencode/skills/` |
 | VS Code (Copilot) | `~/.config/Code/User/mcp.json` | `~/.claude/skills/` (shared) |
 
-Only harnesses that are already installed are touched. Each config file is backed up once as `<file>.beeust-backup` before it's first changed, and JSON files with comments are skipped with manual instructions. `--only codex,cursor` limits it to some harnesses, and `beeust uninstall` reverses everything. Any other MCP client can read the same guide as the MCP prompt `beeust-computer-use`.
+Only harnesses that are already installed are touched. Each config file is backed up once as `<file>.beeust-backup` before it's first changed, and JSON files with comments are skipped with manual instructions. `--only codex,cursor` limits it to some harnesses, and `beeust uninstall` reverses everything. For any other agent app, `beeust config` prints a ready-to-paste MCP config (`--format json|vscode|opencode|toml|command`, `--skill` prints the usage guide); Settings → Agent apps → Other app shows the same. Any other MCP client can read the same guide as the MCP prompt `beeust-computer-use`.
 Tools: `start_session`, `end_session`, `screenshot`, `list_windows`, `mouse_move`, `click`, `drag`, `scroll`, `type_text`, `key`, `wait` (all except `start_session` take the `session` token), and `screen_info` (status; no token). Coordinates are in the pixel space of the latest screenshot.
 
 ## Testing without touching your desktop

@@ -34,6 +34,16 @@ fn main() -> glib::ExitCode {
             cfg.paused = flag == "--pause";
             return exit(cfg.save());
         }
+        // "Quit" in the top-bar menu: stop everything and hide the icon.
+        // Agents stay paused until the user allows them again.
+        Some("--quit") => {
+            let mut cfg = Config::load().unwrap_or_default();
+            cfg.paused = true;
+            cfg.quit = true;
+            let saved = cfg.save();
+            let _ = beeust_config::request_end_session();
+            return exit(saved);
+        }
         Some("--end-session") => return exit(beeust_config::request_end_session().map(|_| ())),
         _ => {}
     }
@@ -68,6 +78,14 @@ fn build_ui(app: &adw::Application) {
     if let Some(w) = app.active_window() {
         w.present();
         return;
+    }
+    // Opening Settings brings Beeust back after "Quit" (the icon returns;
+    // the allow switch is still off until the user turns it on).
+    if let Ok(mut cfg) = Config::load() {
+        if cfg.quit {
+            cfg.quit = false;
+            let _ = cfg.save();
+        }
     }
     if Config::load().map(|c| c.onboarding_done).unwrap_or(false) {
         build_main(app);

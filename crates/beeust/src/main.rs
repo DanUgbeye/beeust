@@ -795,6 +795,7 @@ async fn main() -> anyhow::Result<()> {
     match args.get(1).map(String::as_str) {
         Some("--border-test") => return border_test().await,
         Some("status") => return install::print_status(args.iter().any(|a| a == "--json")),
+        Some("config") => return install::print_config(&args[2..]),
         Some(cmd @ ("install" | "uninstall")) => {
             let mut opts = install::parse_args(&args[2..])?;
             opts.uninstall = cmd == "uninstall";

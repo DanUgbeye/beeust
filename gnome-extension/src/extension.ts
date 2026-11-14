@@ -128,9 +128,9 @@ export default class BeeustExtension extends Extension {
         this._configMonitor.connect('changed', () => this._syncIndicator());
     }
 
-    /** Show or hide the top-bar icon per `show_topbar_icon`, and refresh its menu. */
+    /** Show or hide the top-bar icon per `show_topbar_icon` (and "Quit"), and refresh its menu. */
     private _syncIndicator(): void {
-        const want = configFlag('show_topbar_icon', true);
+        const want = configFlag('show_topbar_icon', true) && !configFlag('quit', false);
         if (want && !this._indicator) {
             this._indicator = new BeeustIndicator(this.dir);
             this._indicator.update(this._lastIndicatorState);

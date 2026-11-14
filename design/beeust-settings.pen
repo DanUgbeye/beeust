@@ -8,20 +8,20 @@
       "reusable": true,
       "x": 0,
       "y": 1900,
-      "width": 48,
-      "height": 26,
-      "cornerRadius": 13,
+      "width": 36,
+      "height": 20,
+      "cornerRadius": 10,
       "fill": "$accent",
       "layout": "horizontal",
       "alignItems": "center",
       "justifyContent": "end",
-      "padding": 3,
+      "padding": 2,
       "children": [
         {
           "type": "ellipse",
           "id": "nGEaM",
-          "width": 20,
-          "height": 20,
+          "width": 16,
+          "height": 16,
           "name": "Knob",
           "fill": "$ink"
         }
@@ -34,20 +34,20 @@
       "reusable": true,
       "x": 80,
       "y": 1900,
-      "width": 48,
-      "height": 26,
-      "cornerRadius": 13,
+      "width": 36,
+      "height": 20,
+      "cornerRadius": 10,
       "fill": "$switchOff",
       "layout": "horizontal",
       "alignItems": "center",
       "justifyContent": "start",
-      "padding": 3,
+      "padding": 2,
       "children": [
         {
           "type": "ellipse",
           "id": "mnpIA",
-          "width": 20,
-          "height": 20,
+          "width": 16,
+          "height": 16,
           "name": "Knob",
           "fill": "$ink"
         }
@@ -323,7 +323,7 @@
               "width": 320,
               "layout": "vertical",
               "padding": 8,
-              "gap": 2,
+              "gap": 6,
               "fill": "$popover",
               "cornerRadius": 14,
               "stroke": "$edge",
@@ -449,37 +449,96 @@
                   ]
                 },
                 {
+                  "type": "rectangle",
+                  "id": "7ng0O",
+                  "width": "fill_container",
+                  "height": 1,
+                  "name": "Idle footer sep",
+                  "fill": "$separator"
+                },
+                {
                   "type": "frame",
-                  "id": "WrluT",
-                  "name": "Idle: outline icon, dimmed open",
+                  "id": "JmozL",
+                  "name": "Idle footer",
                   "width": "fill_container",
                   "layout": "horizontal",
-                  "alignItems": "center",
-                  "gap": 10,
+                  "gap": 8,
                   "padding": [
-                    9,
-                    12
+                    8,
+                    4,
+                    4,
+                    4
                   ],
-                  "cornerRadius": 8,
                   "children": [
                     {
-                      "type": "icon",
-                      "id": "lu2je",
-                      "width": 15,
-                      "height": 15,
-                      "library": "lucide",
-                      "name": "Idle: outline icon, dimmed open icon",
-                      "icon": "settings",
-                      "fill": "$ink"
+                      "type": "frame",
+                      "id": "P6cBh",
+                      "name": "Idle settings button",
+                      "width": "fill_container",
+                      "height": 34,
+                      "layout": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                      "gap": 8,
+                      "cornerRadius": 8,
+                      "fill": "$button",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "9uBuu",
+                          "width": 14,
+                          "height": 14,
+                          "library": "lucide",
+                          "name": "Idle settings icon",
+                          "icon": "settings",
+                          "fill": "$inkDim"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Cg9Yv",
+                          "name": "Idle settings text",
+                          "content": "Settings",
+                          "fontFamily": "$ui",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "fill": "$ink"
+                        }
+                      ]
                     },
                     {
-                      "type": "text",
-                      "id": "MxJTr",
-                      "name": "Idle: outline icon, dimmed open text",
-                      "content": "Beeust Settings…",
-                      "fontFamily": "$ui",
-                      "fontSize": 14,
-                      "fill": "$ink"
+                      "type": "frame",
+                      "id": "kdQ9Z",
+                      "name": "Idle quit button",
+                      "width": "fill_container",
+                      "height": 34,
+                      "layout": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                      "gap": 8,
+                      "cornerRadius": 8,
+                      "fill": "$button",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "6FCz1",
+                          "width": 14,
+                          "height": 14,
+                          "library": "lucide",
+                          "name": "Idle quit icon",
+                          "icon": "power",
+                          "fill": "$inkDim"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xKuwf",
+                          "name": "Idle quit text",
+                          "content": "Quit",
+                          "fontFamily": "$ui",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "fill": "$ink"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -615,7 +674,7 @@
               "width": 320,
               "layout": "vertical",
               "padding": 8,
-              "gap": 2,
+              "gap": 6,
               "fill": "$popover",
               "cornerRadius": 14,
               "stroke": "$edge",
@@ -706,12 +765,14 @@
                   "width": "fill_container",
                   "layout": "horizontal",
                   "alignItems": "center",
-                  "gap": 10,
+                  "gap": 8,
                   "padding": [
-                    9,
+                    8,
                     12
                   ],
                   "cornerRadius": 8,
+                  "fill": "$dangerSoft",
+                  "justifyContent": "center",
                   "children": [
                     {
                       "type": "icon",
@@ -729,8 +790,9 @@
                       "name": "Agent active: filled, tinted with the glow colour end text",
                       "content": "End session now",
                       "fontFamily": "$ui",
-                      "fontSize": 14,
-                      "fill": "$danger"
+                      "fontSize": 13,
+                      "fill": "$danger",
+                      "fontWeight": "700"
                     }
                   ]
                 },
@@ -776,37 +838,96 @@
                   ]
                 },
                 {
+                  "type": "rectangle",
+                  "id": "2y7Q6",
+                  "width": "fill_container",
+                  "height": 1,
+                  "name": "Active footer sep",
+                  "fill": "$separator"
+                },
+                {
                   "type": "frame",
-                  "id": "oxdYe",
-                  "name": "Agent active: filled, tinted with the glow colour open",
+                  "id": "PaLXN",
+                  "name": "Active footer",
                   "width": "fill_container",
                   "layout": "horizontal",
-                  "alignItems": "center",
-                  "gap": 10,
+                  "gap": 8,
                   "padding": [
-                    9,
-                    12
+                    8,
+                    4,
+                    4,
+                    4
                   ],
-                  "cornerRadius": 8,
                   "children": [
                     {
-                      "type": "icon",
-                      "id": "WCD8A",
-                      "width": 15,
-                      "height": 15,
-                      "library": "lucide",
-                      "name": "Agent active: filled, tinted with the glow colour open icon",
-                      "icon": "settings",
-                      "fill": "$ink"
+                      "type": "frame",
+                      "id": "38A3p",
+                      "name": "Active settings button",
+                      "width": "fill_container",
+                      "height": 34,
+                      "layout": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                      "gap": 8,
+                      "cornerRadius": 8,
+                      "fill": "$button",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "igCas",
+                          "width": 14,
+                          "height": 14,
+                          "library": "lucide",
+                          "name": "Active settings icon",
+                          "icon": "settings",
+                          "fill": "$inkDim"
+                        },
+                        {
+                          "type": "text",
+                          "id": "OyGpm",
+                          "name": "Active settings text",
+                          "content": "Settings",
+                          "fontFamily": "$ui",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "fill": "$ink"
+                        }
+                      ]
                     },
                     {
-                      "type": "text",
-                      "id": "8r6vA",
-                      "name": "Agent active: filled, tinted with the glow colour open text",
-                      "content": "Beeust Settings…",
-                      "fontFamily": "$ui",
-                      "fontSize": 14,
-                      "fill": "$ink"
+                      "type": "frame",
+                      "id": "QqUF8",
+                      "name": "Active quit button",
+                      "width": "fill_container",
+                      "height": 34,
+                      "layout": "horizontal",
+                      "alignItems": "center",
+                      "justifyContent": "center",
+                      "gap": 8,
+                      "cornerRadius": 8,
+                      "fill": "$button",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "wyIEC",
+                          "width": 14,
+                          "height": 14,
+                          "library": "lucide",
+                          "name": "Active quit icon",
+                          "icon": "power",
+                          "fill": "$inkDim"
+                        },
+                        {
+                          "type": "text",
+                          "id": "88gXD",
+                          "name": "Active quit text",
+                          "content": "Quit",
+                          "fontFamily": "$ui",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "fill": "$ink"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1622,6 +1743,48 @@
                                   "id": "bsCdf",
                                   "ref": "SNWYr",
                                   "name": "VS Code (Copilot) switch"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "ref",
+                          "id": "9RYjX",
+                          "ref": "W7HwC",
+                          "name": "Other app row",
+                          "width": "fill_container",
+                          "descendants": {
+                            "xU011": {
+                              "content": "Other app"
+                            },
+                            "EhQ99": {
+                              "icon": "plus"
+                            },
+                            "oEsFI": {
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "C5wqC",
+                                  "name": "Subtitle",
+                                  "content": "Any MCP client: copy a config and paste it into its settings",
+                                  "fontFamily": "$ui",
+                                  "fontSize": 13,
+                                  "fill": "$inkDim"
+                                }
+                              ]
+                            },
+                            "qUZnr": {
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "kg2mT",
+                                  "name": "Other chevron",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "chevron-right",
+                                  "fill": "$inkDim"
                                 }
                               ]
                             }
@@ -10489,6 +10652,289 @@
           ]
         }
       ]
+    },
+    {
+      "type": "frame",
+      "id": "P7rDQ",
+      "name": "Beeust Settings • 10 • Connect another app",
+      "x": 6080,
+      "y": 0,
+      "width": 560,
+      "height": "fit_content",
+      "layout": "vertical",
+      "fill": "$window",
+      "cornerRadius": "$radiusWindow",
+      "clip": true,
+      "placeholder": false,
+      "stroke": "$edge",
+      "strokeWidth": 1,
+      "effect": {
+        "type": "shadow",
+        "shadowType": "outer",
+        "offset": {
+          "x": 0,
+          "y": 12
+        },
+        "blur": 40,
+        "color": "#00000066"
+      },
+      "children": [
+        {
+          "type": "frame",
+          "id": "2OEEk",
+          "name": "Dialog header",
+          "width": "fill_container",
+          "height": 47,
+          "layout": "horizontal",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "padding": [
+            0,
+            12
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "pJR6g",
+              "name": "Dialog title",
+              "content": "Connect another app",
+              "fontFamily": "$ui",
+              "fontSize": 15,
+              "fill": "$ink",
+              "fontWeight": "700"
+            },
+            {
+              "type": "icon",
+              "id": "ZZjHn",
+              "width": 16,
+              "height": 16,
+              "library": "lucide",
+              "name": "Close",
+              "icon": "x",
+              "fill": "$inkDim",
+              "layoutPosition": "absolute",
+              "x": 528,
+              "y": 15
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fqzmE",
+          "name": "Dialog body",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 14,
+          "padding": [
+            6,
+            20,
+            20,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "UzQ23",
+              "name": "Intro",
+              "content": "Add this to the app's MCP settings, then restart it. Beeust runs over stdio and needs no arguments.",
+              "fontFamily": "$ui",
+              "fontSize": 13,
+              "fill": "$inkDim",
+              "width": "fill_container",
+              "textGrowth": "fixed-width",
+              "lineHeight": 1.4
+            },
+            {
+              "type": "frame",
+              "id": "1OKNl",
+              "name": "Format row",
+              "width": "fill_container",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "padding": [
+                12,
+                16
+              ],
+              "fill": "$card",
+              "cornerRadius": 12,
+              "stroke": "$edgeStrong",
+              "strokeWidth": 1,
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "3pfhL",
+                  "name": "Format label",
+                  "content": "Format",
+                  "fontFamily": "$ui",
+                  "fontSize": 15,
+                  "fill": "$ink",
+                  "width": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "Ge4FA",
+                  "name": "Format dropdown",
+                  "layout": "horizontal",
+                  "alignItems": "center",
+                  "gap": 8,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "fill": "$button",
+                  "cornerRadius": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GJ0sL",
+                      "name": "Format value",
+                      "content": "mcpServers JSON (most apps)",
+                      "fontFamily": "$ui",
+                      "fontSize": 13,
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "6Y4yu",
+                      "width": 14,
+                      "height": 14,
+                      "library": "lucide",
+                      "name": "Dropdown chevron",
+                      "icon": "chevron-down",
+                      "fill": "$inkDim"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "fGuZ0",
+              "name": "Config block",
+              "width": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                14,
+                16
+              ],
+              "fill": "$card",
+              "cornerRadius": 10,
+              "stroke": "$separator",
+              "strokeWidth": 1,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "raBfS",
+                  "name": "Config text",
+                  "content": "{\n  \"mcpServers\": {\n    \"beeust\": {\n      \"command\": \"/home/you/.local/bin/beeust\",\n      \"args\": []\n    }\n  }\n}",
+                  "fontFamily": "$mono",
+                  "fontSize": 12,
+                  "fill": "$ink",
+                  "lineHeight": 1.5
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Text2",
+              "name": "Buttons",
+              "width": "fill_container",
+              "layout": "horizontal",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Iln97",
+                  "name": "Copy usage guide",
+                  "width": "fill_container",
+                  "layout": "horizontal",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    16
+                  ],
+                  "fill": "$button",
+                  "cornerRadius": 999,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "BEFtT",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "name": "Guide icon",
+                      "icon": "book-open",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "text",
+                      "id": "G7F21",
+                      "name": "Guide label",
+                      "content": "Copy usage guide",
+                      "fontFamily": "$ui",
+                      "fontSize": 14,
+                      "fill": "$ink",
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gngC1",
+                  "name": "Copy config",
+                  "width": "fill_container",
+                  "layout": "horizontal",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    16
+                  ],
+                  "fill": "$accentStrong",
+                  "cornerRadius": 999,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "S9hK6",
+                      "width": 15,
+                      "height": 15,
+                      "library": "lucide",
+                      "name": "Copy icon",
+                      "icon": "copy",
+                      "fill": "$ink"
+                    },
+                    {
+                      "type": "text",
+                      "id": "8ituE",
+                      "name": "Copy label",
+                      "content": "Copy config",
+                      "fontFamily": "$ui",
+                      "fontSize": 14,
+                      "fill": "$ink",
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "phaKS",
+      "name": "Label • 10 • Connect another app",
+      "content": "10 • Connect another app",
+      "x": 6080,
+      "y": -50,
+      "fontFamily": "$ui",
+      "fontSize": 20,
+      "fill": "$canvasInk"
     }
   ],
   "variables": {

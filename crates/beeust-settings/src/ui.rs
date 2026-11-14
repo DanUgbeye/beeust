@@ -69,6 +69,7 @@ pub const CSS: &str = r#"
 .bs-rows > row { border-bottom: 1px solid alpha(white,0.07); }
 .bs-rows > row:last-child { border-bottom: none; }
 .bs-pill { border-radius: 999px; padding: 1px 8px; font-weight: bold; font-size: 12px; }
+.bs-config { background-color: alpha(white,0.04); border-radius: 10px; font-size: 12px; }
 .bs-mono { font-family: monospace; font-size: 12px; opacity: 0.6; }
 .bs-onboarding-title { font-size: 22px; font-weight: bold; }
 .bs-onboarding-sub { opacity: 0.75; font-size: 14px; }

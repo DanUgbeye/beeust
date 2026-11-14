@@ -38,6 +38,9 @@ pub struct Config {
     /// Has the first-run setup (extension, apps) been shown? Once true, the
     /// everyday UI stops asking and only speaks up if something breaks.
     pub onboarding_done: bool,
+    /// Set by "Quit" in the top-bar menu (together with `paused`): hides the
+    /// top-bar icon until Beeust Settings is opened again.
+    pub quit: bool,
 }
 
 impl Default for Config {
@@ -56,6 +59,7 @@ impl Default for Config {
             show_topbar_icon: true,
             open_sections: vec!["agents".into()],
             onboarding_done: false,
+            quit: false,
         }
     }
 }

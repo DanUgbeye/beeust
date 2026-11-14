@@ -211,6 +211,7 @@ impl Ui {
             row.set_activatable_widget(Some(&switch));
             self.list.append(&row);
         }
+        self.list.append(&other_row());
     }
     /// Install (connect) or uninstall (disconnect) for one harness or all.
     fn run(&self, connect: bool, only: Option<String>) {
@@ -237,4 +238,95 @@ impl Ui {
             ui.reload();
         });
     }
+}
+
+/// Formats `beeust config --format` understands, as (id, label).
+const FORMATS: &[(&str, &str)] = &[
+    ("json", "mcpServers JSON (most apps)"),
+    ("vscode", "VS Code style JSON"),
+    ("opencode", "opencode JSON"),
+    ("toml", "Codex style TOML"),
+    ("command", "Command only"),
+];
+
+/// Last row: set up any MCP client Beeust doesn't know about by hand.
+fn other_row() -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title("Other app")
+        .subtitle("Any MCP client: copy a config and paste it into its settings")
+        .activatable(true)
+        .build();
+    let icon = gtk::Image::builder().icon_name("list-add-symbolic").valign(gtk::Align::Center).halign(gtk::Align::Center).build();
+    icon.add_css_class("bs-app-fallback");
+    let tile = gtk::Box::builder().css_classes(["bs-app-tile"]).valign(gtk::Align::Center).homogeneous(true).build();
+    tile.append(&icon);
+    row.add_prefix(&tile);
+    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    row.connect_activated(|row| config_dialog(row));
+    row
+}
+
+fn copy(w: &impl IsA<gtk::Widget>, text: &str) {
+    w.as_ref().clipboard().set_text(text);
+}
+
+fn config_dialog(parent: &adw::ActionRow) {
+    let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12)
+        .margin_start(18).margin_end(18).margin_top(6).margin_bottom(18).build();
+    content.append(&gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["bs-summary"])
+        .label("Add this to the app's MCP settings, then restart it. Beeust runs over stdio and needs no arguments.").build());
+
+    let labels: Vec<&str> = FORMATS.iter().map(|f| f.1).collect();
+    let format = gtk::DropDown::from_strings(&labels);
+    let format_row = adw::ActionRow::builder().title("Format").build();
+    format.set_valign(gtk::Align::Center);
+    format_row.add_suffix(&format);
+    let fmt_list = crate::ui::rows();
+    fmt_list.append(&format_row);
+    content.append(&fmt_list);
+
+    let view = gtk::TextView::builder().editable(false).monospace(true).wrap_mode(gtk::WrapMode::Char)
+        .top_margin(12).bottom_margin(12).left_margin(12).right_margin(12).css_classes(["bs-config"]).build();
+    let scroll = gtk::ScrolledWindow::builder().child(&view).min_content_height(150).max_content_height(260)
+        .propagate_natural_height(true).build();
+    content.append(&scroll);
+
+    let buttons = gtk::Box::builder().spacing(8).homogeneous(true).build();
+    let copy_cfg = gtk::Button::builder().label("Copy config").css_classes(["suggested-action", "pill"]).build();
+    let copy_skill = gtk::Button::builder().label("Copy usage guide").css_classes(["pill"])
+        .tooltip_text("SKILL.md: paste into the app's rules or skills so the agent knows the session rules").build();
+    buttons.append(&copy_skill);
+    buttons.append(&copy_cfg);
+    content.append(&buttons);
+
+    let toasts = adw::ToastOverlay::new();
+    toasts.set_child(Some(&content));
+    let toolbar = adw::ToolbarView::builder().content(&toasts).build();
+    toolbar.add_top_bar(&adw::HeaderBar::new());
+    let dialog = adw::Dialog::builder().title("Connect another app").content_width(520).child(&toolbar).build();
+
+    let load = glib::clone!(#[weak] view, move |i: u32| {
+        let id = FORMATS[i as usize].0;
+        glib::spawn_future_local(async move {
+            let text = beeust(vec!["config", "--format", id], None).await.unwrap_or_else(|e| e);
+            view.buffer().set_text(text.trim_end());
+        });
+    });
+    load(0);
+    format.connect_selected_notify(move |d| load(d.selected()));
+    copy_cfg.connect_clicked(glib::clone!(#[weak] view, #[weak] toasts, move |b| {
+        let buf = view.buffer();
+        copy(b, &buf.text(&buf.start_iter(), &buf.end_iter(), false));
+        toasts.add_toast(adw::Toast::new("Config copied"));
+    }));
+    copy_skill.connect_clicked(glib::clone!(#[weak] toasts, move |b| {
+        let b = b.clone();
+        glib::spawn_future_local(async move {
+            match beeust(vec!["config", "--skill"], None).await {
+                Ok(text) => { copy(&b, &text); toasts.add_toast(adw::Toast::new("Usage guide copied")) }
+                Err(e) => toasts.add_toast(adw::Toast::new(&e)),
+            }
+        });
+    }));
+    dialog.present(Some(parent));
 }
