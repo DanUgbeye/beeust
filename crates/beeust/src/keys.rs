@@ -66,3 +66,54 @@ mod tests {
         assert!(name_to_keysym("nope").is_err());
     }
 }
+
+/// A chord as people write it: "ctrl+shift+t" → "Ctrl + Shift + T".
+pub fn display_combo(combo: &str) -> String {
+    combo.split('+').map(|k| display_key(k.trim())).collect::<Vec<_>>().join(" + ")
+}
+
+fn display_key(name: &str) -> String {
+    let lower = name.to_ascii_lowercase();
+    let fixed = match lower.as_str() {
+        "ctrl" | "control" => "Ctrl",
+        "shift" => "Shift",
+        "alt" | "option" => "Alt",
+        "super" | "meta" | "win" | "cmd" | "command" => "Super",
+        "enter" | "return" => "Enter",
+        "esc" | "escape" => "Esc",
+        "backspace" => "Backspace",
+        "delete" | "del" => "Delete",
+        "insert" | "ins" => "Insert",
+        "pageup" | "page_up" => "Page Up",
+        "pagedown" | "page_down" => "Page Down",
+        "capslock" => "Caps Lock",
+        "printscreen" | "print" => "Print Screen",
+        _ => "",
+    };
+    if !fixed.is_empty() {
+        return fixed.to_owned();
+    }
+    // Letters, digits, F-keys ("f4" → "F4") and the rest ("tab" → "Tab").
+    let mut chars = lower.chars();
+    match chars.next() {
+        Some(first) if lower.len() == 1 || (first == 'f' && chars.clone().all(|c| c.is_ascii_digit())) => lower.to_uppercase(),
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod display_tests {
+    use super::*;
+
+    #[test]
+    fn chords_read_like_sentences() {
+        assert_eq!(display_combo("ctrl+shift+t"), "Ctrl + Shift + T");
+        assert_eq!(display_combo("super"), "Super");
+        assert_eq!(display_combo("alt+F4"), "Alt + F4");
+        assert_eq!(display_combo("Return"), "Enter");
+        assert_eq!(display_combo("ctrl+c"), "Ctrl + C");
+        assert_eq!(display_combo("Page_Up"), "Page Up");
+        assert_eq!(display_combo("tab"), "Tab");
+    }
+}

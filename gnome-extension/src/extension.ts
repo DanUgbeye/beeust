@@ -28,6 +28,10 @@ const IFACE = `
     <method name="GetWindows">
       <arg type="s" direction="out" name="json"/>
     </method>
+    <method name="GetPointer">
+      <arg type="d" direction="out" name="x"/>
+      <arg type="d" direction="out" name="y"/>
+    </method>
     <method name="ShowHint">
       <arg type="d" direction="in" name="x"/>
       <arg type="d" direction="in" name="y"/>
@@ -180,6 +184,11 @@ export default class BeeustExtension extends Extension {
      * now (the same idea as Claude Desktop's own computer-use overlay), plus
      * a small ripple at the exact point so the cursor's target is unambiguous.
      * `x`/`y` are logical (monitor-space) coordinates, same as pointer motion. */
+    GetPointer(): [number, number] {
+        const [x, y] = global.get_pointer();
+        return [x, y];
+    }
+
     ShowHint(x: number, y: number, text: string): void {
         if (this._hintTimeoutId) {
             GLib.source_remove(this._hintTimeoutId);

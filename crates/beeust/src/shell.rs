@@ -13,6 +13,7 @@ trait BeeustShell {
     fn set_state(&self, state: u32, color: &str, size: u32, label: &str) -> zbus::Result<()>;
     fn get_windows(&self) -> zbus::Result<String>;
     fn show_hint(&self, x: f64, y: f64, text: &str) -> zbus::Result<()>;
+    fn get_pointer(&self) -> zbus::Result<(f64, f64)>;
 }
 
 /// Mirrors `WindowInfo` in gnome-extension/src/extension.ts.
@@ -76,6 +77,12 @@ impl Shell {
     pub async fn show_hint(&self, x: f64, y: f64, text: &str) -> Result<()> {
         self.proxy.show_hint(x, y, text).await?;
         Ok(())
+    }
+
+    /// Where the pointer is right now, in the same logical coordinates as
+    /// pointer motion. Fails on an extension from before this was added.
+    pub async fn pointer(&self) -> Result<(f64, f64)> {
+        Ok(self.proxy.get_pointer().await?)
     }
 
     /// Windows, topmost first.

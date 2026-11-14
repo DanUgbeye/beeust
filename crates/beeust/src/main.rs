@@ -228,11 +228,44 @@ impl Beeust {
         }
     }
 
-    async fn hint_at_last(&self, text: impl Into<String>) {
-        let (x, y) = *self.last_xy.lock().unwrap();
+    /// A hint for an action with no position of its own (typing, keys):
+    /// shown by the pointer, wherever it really is.
+    async fn hint_at_pointer(&self, text: impl Into<String>) {
+        let (x, y) = self.pointer().await;
         if let Ok(shell) = self.shell().await {
             let _ = shell.show_hint(x, y, &text.into()).await;
         }
+    }
+
+    /// The pointer's real position, or the last place we put it if the
+    /// extension can't say.
+    async fn pointer(&self) -> (f64, f64) {
+        if let Ok(shell) = self.shell().await {
+            if let Ok(at) = shell.pointer().await {
+                return at;
+            }
+        }
+        *self.last_xy.lock().unwrap()
+    }
+
+    /// Move the pointer to (x, y) the way a hand would: travelling there,
+    /// easing in and out, rather than vanishing and reappearing. Longer
+    /// trips take longer, up to under half a second.
+    async fn glide_to(&self, d: &Desktop, x: f64, y: f64) -> anyhow::Result<()> {
+        let (x0, y0) = self.pointer().await;
+        let dist = (x - x0).hypot(y - y0);
+        if dist > 2.0 {
+            let steps = ((90.0 + dist * 0.35).min(420.0) / 8.0) as u32;
+            for i in 1..steps {
+                let t = i as f64 / steps as f64;
+                let e = t * t * (3.0 - 2.0 * t);
+                d.move_to(x0 + (x - x0) * e, y0 + (y - y0) * e).await?;
+                tokio::time::sleep(Duration::from_millis(8)).await;
+            }
+        }
+        d.move_to(x, y).await?;
+        *self.last_xy.lock().unwrap() = (x, y);
+        Ok(())
     }
 
     fn load_unpaused() -> anyhow::Result<Config> {
@@ -566,9 +599,8 @@ impl Beeust {
         self.run(async {
             let ctx = self.ctx(&p.session).await?;
             let (x, y) = self.xy(&ctx, p.x, p.y);
-            *self.last_xy.lock().unwrap() = (x, y);
             let _g = self.input.lock().await;
-            ctx.desk.move_to(x, y).await?;
+            self.glide_to(&ctx.desk, x, y).await?;
             ok()
         })
         .await
@@ -594,8 +626,8 @@ impl Beeust {
                 ("middle", _) => "Middle click".to_owned(),
                 _ => "Left click".to_owned(),
             };
+            self.glide_to(&d, x, y).await?;
             self.hint(x, y, what).await;
-            d.move_to(x, y).await?;
             tokio::time::sleep(Duration::from_millis(30)).await;
             for _ in 0..a.count.unwrap_or(1).clamp(1, 3) {
                 d.button(btn, true).await?;
@@ -617,8 +649,8 @@ impl Beeust {
             ctx.check_point(x2, y2)?;
             let d = ctx.desk.clone();
             let _g = self.input.lock().await;
+            self.glide_to(&d, x1, y1).await?;
             self.hint(x1, y1, "Dragging").await;
-            d.move_to(x1, y1).await?;
             d.button(BTN_LEFT, true).await?;
             const STEPS: u32 = 20;
             for i in 1..=STEPS {
@@ -640,8 +672,8 @@ impl Beeust {
             ctx.check_point(x, y)?;
             let d = ctx.desk.clone();
             let _g = self.input.lock().await;
+            self.glide_to(&d, x, y).await?;
             self.hint(x, y, "Scrolling").await;
-            d.move_to(x, y).await?;
             d.scroll(a.dx, a.dy).await?;
             ok()
         })
@@ -655,9 +687,8 @@ impl Beeust {
             ctx.check_keyboard()?;
             let d = ctx.desk.clone();
             let _g = self.input.lock().await;
-            let shown: String = a.text.chars().take(40).collect();
-            let ellipsis = if a.text.chars().count() > 40 { "…" } else { "" };
-            self.hint_at_last(format!("Typing “{shown}{ellipsis}”")).await;
+            // Never the text itself: it may be a password or something private.
+            self.hint_at_pointer("Typing").await;
             for c in a.text.chars() {
                 let sym = keys::char_to_keysym(c);
                 d.keysym(sym, true).await?;
@@ -681,7 +712,7 @@ impl Beeust {
             ctx.check_keyboard()?;
             let d = ctx.desk.clone();
             let _g = self.input.lock().await;
-            self.hint_at_last(format!("Pressing {}", a.combo)).await;
+            self.hint_at_pointer(format!("Pressing {}", keys::display_combo(&a.combo))).await;
             for &s in &syms {
                 d.keysym(s, true).await?;
             }
