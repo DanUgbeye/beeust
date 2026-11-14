@@ -118,7 +118,7 @@ export class BeeustIndicator {
         this._statusIcon = new St.Icon({gicon: this._idleIcon, icon_size: 16});
         this._statusTile = new St.Bin({child: this._statusIcon, width: 32, height: 32, y_align: Clutter.ActorAlign.CENTER});
         const words = new St.BoxLayout({vertical: true, style: 'spacing: 2px;', y_align: Clutter.ActorAlign.CENTER});
-        this._statusTitle = new St.Label({style: 'font-weight: bold; font-size: 14px;'});
+        this._statusTitle = new St.Label({style: 'font-weight: bold; font-size: 14px; color: white;'});
         this._statusSub = new St.Label({style: 'font-size: 12px;'});
         words.add_child(this._statusTitle);
         words.add_child(this._statusSub);
@@ -148,7 +148,7 @@ export class BeeustIndicator {
         });
         const allowRow = new St.BoxLayout({style: 'spacing: 10px;', x_expand: true});
         allowRow.add_child(new St.Label({
-            text: 'Allow agents to use this computer', style: 'font-size: 14px;',
+            text: 'Allow agents to use this computer', style: 'font-size: 14px; color: white;',
             x_expand: true, y_align: Clutter.ActorAlign.CENTER,
         }));
         allowRow.add_child(this._allowTrack);
@@ -221,7 +221,7 @@ export class BeeustIndicator {
             sub = paused ? 'Turn on the switch below to allow them again' : 'Agents can start a session when needed';
         }
         this._statusSub.text = sub;
-        this._statusSub.style = 'font-size: 12px;' + (s.active ? 'color: #C4B5FD;' : 'opacity: 0.7;');
+        this._statusSub.style = 'font-size: 12px;' + (s.active ? 'color: #C4B5FD;' : `color: ${INK_DIM};`);
     }
 
     /** Re-read settings changed elsewhere (Beeust Settings, the CLI). */
@@ -234,7 +234,7 @@ export class BeeustIndicator {
     }
 
     private _syncAllow(): void {
-        this._setAllow(!configPaused(), this._button.menu.isOpen);
+        this._setAllow(!configPaused(), (this._button.menu as PopupMenu.PopupMenu).isOpen);
         this._renderStatus();
     }
 
@@ -244,7 +244,7 @@ export class BeeustIndicator {
         const x = on ? 18 : 2;
         this._allowKnob.remove_all_transitions();
         if (animate)
-            this._allowKnob.ease({translation_x: x, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            this._allowKnob.ease({translationX: x, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         else
             this._allowKnob.translation_x = x;
     }

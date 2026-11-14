@@ -58,6 +58,10 @@ pub const CSS: &str = r#"
 .tone-green { background-color: #26392F; color: #57E389; }
 .bs-app-tile { min-width: 36px; min-height: 36px; }
 .bs-app-fallback { background-color: alpha(white,0.07); border-radius: 9px; min-width: 36px; min-height: 36px; }
+/* The design's switch: a 36×20 track with a 16 px knob (GTK sizes the
+   track as two knobs wide plus the padding). */
+.bs-root switch { min-width: 0; min-height: 0; padding: 2px; border-radius: 10px; }
+.bs-root switch > slider { min-width: 16px; min-height: 16px; margin: 0; }
 .bs-root switch:checked { background-color: #8B5CF6; }
 .bs-refresh { min-width: 26px; min-height: 26px; padding: 0; }
 .bs-refresh image { -gtk-icon-size: 13px; }
