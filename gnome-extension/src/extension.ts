@@ -417,8 +417,13 @@ export default class BeeustExtension extends Extension {
             const pill = new St.Label({
                 reactive: false,
                 opacity: 0,
-                style: `background-color: ${rgba(c, 0.82)}; color: ${inkOn(c)}; font-size: 11px; font-weight: bold;` +
-                       'padding: 3px 12px; border-radius: 0 0 10px 10px;',
+                // Solid dark pill with white text: readable over any content
+                // and any glow colour; the colour stays in the dot and border.
+                style: 'background-color: rgba(24, 24, 28, 0.94); color: #f4f4f6;' +
+                       'font-size: 13px; font-weight: 600; letter-spacing: 0.2px;' +
+                       'padding: 7px 18px 8px 16px; border-radius: 0 0 14px 14px;' +
+                       `border: 1px solid ${rgba(c, 0.7)}; border-top-width: 0;` +
+                       `box-shadow: 0 2px 10px ${rgba(c, 0.35)};`,
             });
             Main.uiGroup.add_child(glow);
             Main.uiGroup.add_child(pill);
@@ -431,9 +436,12 @@ export default class BeeustExtension extends Extension {
     private _animate(): void {
         const acting = this._state === GlowState.Acting;
         for (const {monitor: m, glow, pill} of this._overlays) {
-            pill.text = this._label
-                ? `●  ${PREFIX[this._state]} · ${this._label}`
-                : `●  ${PREFIX[this._state]}`;
+            const esc = (t: string) => GLib.markup_escape_text(t, -1);
+            const task = this._label
+                ? `<span foreground="#a1a1aa">   ·   </span>${esc(this._label)}`
+                : '';
+            pill.clutter_text.set_markup(
+                `<span foreground="${this._color}">●</span>   <b>${esc(PREFIX[this._state])}</b>${task}`);
             if (m) {
                 const [, natWidth] = pill.get_preferred_width(-1);
                 const x = m.x + Math.floor((m.width - natWidth) / 2);
