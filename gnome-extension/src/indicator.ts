@@ -17,6 +17,8 @@ const CHIP_STYLE = 'border-radius: 999px; padding: 4px; transition-duration: 300
 
 // Colours from design/beeust-settings.pen.
 const ACCENT = '#8B5CF6';
+const ACCENT_SOFT = '#3A2F55';
+const ACCENT_INK = '#C4B5FD';
 const SWITCH_OFF = '#545459';
 const BUTTON = 'rgba(255,255,255,0.13)';
 const BUTTON_HOVER = 'rgba(255,255,255,0.2)';
@@ -201,8 +203,7 @@ export class BeeustIndicator {
             this._activeSince = GLib.get_monotonic_time();
         this._state = s;
         this._icon.gicon = s.active ? this._activeIcon : this._idleIcon;
-        this._icon.style = 'transition-duration: 300ms;' + (s.active ? `color: ${s.acting ? inkOn(s.color) : s.color};` : '');
-        this._icon.opacity = s.active ? 255 : 170;
+        this._icon.style = 'transition-duration: 300ms;' + `color: ${s.active ? (s.acting ? inkOn(s.color) : s.color) : ACCENT};`;
         this._iconChip.style = CHIP_STYLE +
             (s.acting ? `background-color: ${s.color};` : '');
         this._end.visible = s.active;
@@ -215,7 +216,7 @@ export class BeeustIndicator {
         this._statusIcon.gicon = s.active ? this._activeIcon : this._idleIcon;
         this._statusTile.style = 'border-radius: 8px;' + (s.active
             ? `background-color: ${s.color}; color: ${inkOn(s.color)};`
-            : 'background-color: rgba(255,255,255,0.08);');
+            : `background-color: ${ACCENT_SOFT}; color: ${ACCENT_INK};`);
         this._statusTitle.text = s.active
             ? (s.acting ? 'Agent in control' : 'Agent session')
             : (paused ? 'Agents are paused' : 'No agent is using the screen');
