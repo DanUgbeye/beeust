@@ -37,6 +37,12 @@ const IFACE = `
       <arg type="d" direction="in" name="y"/>
       <arg type="s" direction="in" name="text"/>
     </method>
+    <method name="SetArea">
+      <arg type="i" direction="in" name="x"/>
+      <arg type="i" direction="in" name="y"/>
+      <arg type="i" direction="in" name="w"/>
+      <arg type="i" direction="in" name="h"/>
+    </method>
     <property name="Version" type="u" access="read"/>
   </interface>
 </node>`;
@@ -92,6 +98,7 @@ function rgba(hex: string, alpha: number): string {
 }
 
 interface MonitorOverlay {
+    monitor: {x: number; y: number; width: number; height: number};
     glow: St.Widget;
     pill: St.Label;
 }
@@ -102,6 +109,8 @@ export default class BeeustExtension extends Extension {
     private _color = DEFAULT_COLOR;
     private _size = 6;
     private _label = '';
+    /** The screen the agent was given (logical); null lights every screen. */
+    private _area: {x: number; y: number; w: number; h: number} | null = null;
     private _dbus: Gio.DBusExportedObject | null = null;
     private _nameId = 0;
     private _monitorsId = 0;
@@ -339,6 +348,7 @@ export default class BeeustExtension extends Extension {
         this._color = color;
         this._size = size;
         if (state === GlowState.Off) {
+            this._area = null;
             this._fadeOut();
             return;
         }
@@ -355,12 +365,34 @@ export default class BeeustExtension extends Extension {
         this._overlays = [];
     }
 
+    SetArea(x: number, y: number, w: number, h: number): void {
+        this._area = w > 0 && h > 0 ? {x, y, w, h} : null;
+        if (this._state !== GlowState.Off) {
+            this._build();
+            this._animate();
+        }
+    }
+
+    /** Monitors to light: those whose centre lies in the shared area, or all
+     * of them if there's no area or it matches none (never go unlit). */
+    private _glowMonitors() {
+        const all = Main.layoutManager.monitors;
+        const a = this._area;
+        if (!a)
+            return all;
+        const hit = all.filter(m => {
+            const cx = m.x + m.width / 2, cy = m.y + m.height / 2;
+            return cx >= a.x && cx < a.x + a.w && cy >= a.y && cy < a.y + a.h;
+        });
+        return hit.length > 0 ? hit : all;
+    }
+
     private _build(): void {
         this._clear();
         if (this._state === GlowState.Off)
             return;
         const c = this._color, s = this._size;
-        for (const m of Main.layoutManager.monitors) {
+        for (const m of this._glowMonitors()) {
             // Edge glow: a hairline plus four gradient strips that fade to
             // transparent toward the centre. Only the edges are tinted (an
             // inset box-shadow spread across the whole monitor). Click-through.
@@ -392,14 +424,13 @@ export default class BeeustExtension extends Extension {
             Main.uiGroup.add_child(pill);
             Main.uiGroup.set_child_above_sibling(glow, null);
             Main.uiGroup.set_child_above_sibling(pill, null);
-            this._overlays.push({glow, pill});
+            this._overlays.push({monitor: m, glow, pill});
         }
     }
 
     private _animate(): void {
         const acting = this._state === GlowState.Acting;
-        for (const [i, {glow, pill}] of this._overlays.entries()) {
-            const m = Main.layoutManager.monitors[i];
+        for (const {monitor: m, glow, pill} of this._overlays) {
             pill.text = this._label
                 ? `●  ${PREFIX[this._state]} · ${this._label}`
                 : `●  ${PREFIX[this._state]}`;

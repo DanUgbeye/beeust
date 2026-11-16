@@ -383,6 +383,7 @@ impl Beeust {
         }
         let lock = SessionLock::acquire(&task)?;
         let desk = Desktop::connect().await.context("couldn't connect to the screen")?;
+        let area = desk.area.unwrap_or((0, 0, 0, 0));
         let token = new_token()?;
         *guard = Some(Session {
             token: token.clone(),
@@ -398,7 +399,11 @@ impl Beeust {
         // Never hand out control the user can't see: the glow must come on.
         let label = self.glow.lock().unwrap().1.clone();
         let lit = match self.shell().await {
-            Ok(shell) => shell.set_state(GlowState::Session, &cfg.border_color, cfg.border_width, &label).await,
+            Ok(shell) => {
+                // Only the shared screen glows; older extensions light them all.
+                let _ = shell.set_area(area.0, area.1, area.2, area.3).await;
+                shell.set_state(GlowState::Session, &cfg.border_color, cfg.border_width, &label).await
+            }
             Err(e) => Err(e),
         };
         if let Err(e) = lit {

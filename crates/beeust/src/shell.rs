@@ -14,6 +14,7 @@ trait BeeustShell {
     fn get_windows(&self) -> zbus::Result<String>;
     fn show_hint(&self, x: f64, y: f64, text: &str) -> zbus::Result<()>;
     fn get_pointer(&self) -> zbus::Result<(f64, f64)>;
+    fn set_area(&self, x: i32, y: i32, w: i32, h: i32) -> zbus::Result<()>;
 }
 
 /// Mirrors `WindowInfo` in gnome-extension/src/extension.ts.
@@ -76,6 +77,14 @@ impl Shell {
     /// to ignore, since a missing hint is never worth failing the real action.
     pub async fn show_hint(&self, x: f64, y: f64, text: &str) -> Result<()> {
         self.proxy.show_hint(x, y, text).await?;
+        Ok(())
+    }
+
+    /// Limit the glow to the screen at this logical rectangle (the one the
+    /// agent was given). A zero-size area means every screen. Fails on an
+    /// extension from before this was added; it then lights every screen.
+    pub async fn set_area(&self, x: i32, y: i32, w: i32, h: i32) -> Result<()> {
+        self.proxy.set_area(x, y, w, h).await?;
         Ok(())
     }
 

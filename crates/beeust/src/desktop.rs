@@ -38,6 +38,9 @@ pub struct Desktop {
     pub node: u32,
     /// Logical stream size: the coordinate space for absolute pointer motion.
     pub size: (u32, u32),
+    /// Where the shared monitor sits in the desktop layout (logical), if the
+    /// portal said. Lets the glow light only that screen.
+    pub area: Option<(i32, i32, i32, i32)>,
     latest: Latest,
     quit: capture::Quit,
 }
@@ -97,6 +100,7 @@ impl Desktop {
         };
         let node = stream.pipe_wire_node_id();
         let (w, h) = stream.size().unwrap_or((0, 0));
+        let area = stream.position().filter(|_| w > 0 && h > 0).map(|(x, y)| (x, y, w, h));
 
         let fd = sc.open_pipe_wire_remote(&session, Default::default()).await?;
         let (latest, quit) = capture::spawn(fd, node);
@@ -106,6 +110,7 @@ impl Desktop {
             session,
             node,
             size: (w as u32, h as u32),
+            area,
             latest,
             quit,
         };
