@@ -203,7 +203,7 @@ export class BeeustIndicator {
             this._activeSince = GLib.get_monotonic_time();
         this._state = s;
         this._icon.gicon = s.active ? this._activeIcon : this._idleIcon;
-        this._icon.style = 'transition-duration: 300ms;' + `color: ${s.active ? (s.acting ? inkOn(s.color) : s.color) : ACCENT};`;
+        this._icon.style = 'transition-duration: 300ms;' + `color: ${s.active ? (s.acting ? inkOn(s.color) : s.color) : 'white'};`;
         this._iconChip.style = CHIP_STYLE +
             (s.acting ? `background-color: ${s.color};` : '');
         this._end.visible = s.active;
