@@ -97,6 +97,13 @@ function rgba(hex: string, alpha: number): string {
     return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+/** `hex` darkened toward black by `k` (1 = unchanged), as #RRGGBB. */
+function shade(hex: string, k: number): string {
+    const n = parseInt(hex.slice(1), 16);
+    const ch = (v: number) => Math.round(v * k).toString(16).padStart(2, '0');
+    return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+
 interface MonitorOverlay {
     monitor: {x: number; y: number; width: number; height: number};
     glow: St.Widget;
@@ -417,13 +424,12 @@ export default class BeeustExtension extends Extension {
             const pill = new St.Label({
                 reactive: false,
                 opacity: 0,
-                // Solid dark pill with white text: readable over any content
-                // and any glow colour; the colour stays in the dot and border.
-                style: 'background-color: rgba(24, 24, 28, 0.94); color: #f4f4f6;' +
+                // Solid (not see-through) glow colour, deepened a little so
+                // the text keeps its contrast over any screen content.
+                style: `background-color: ${shade(c, 0.8)}; color: ${inkOn(shade(c, 0.8))};` +
                        'font-size: 13px; font-weight: 600; letter-spacing: 0.2px;' +
                        'padding: 7px 18px 8px 16px; border-radius: 0 0 14px 14px;' +
-                       `border: 1px solid ${rgba(c, 0.7)}; border-top-width: 0;` +
-                       `box-shadow: 0 2px 10px ${rgba(c, 0.35)};`,
+                       `box-shadow: 0 2px 10px ${rgba(c, 0.4)};`,
             });
             Main.uiGroup.add_child(glow);
             Main.uiGroup.add_child(pill);
@@ -438,10 +444,9 @@ export default class BeeustExtension extends Extension {
         for (const {monitor: m, glow, pill} of this._overlays) {
             const esc = (t: string) => GLib.markup_escape_text(t, -1);
             const task = this._label
-                ? `<span foreground="#a1a1aa">   ·   </span>${esc(this._label)}`
+                ? `<span alpha="70%">   ·   </span>${esc(this._label)}`
                 : '';
-            pill.clutter_text.set_markup(
-                `<span foreground="${this._color}">●</span>   <b>${esc(PREFIX[this._state])}</b>${task}`);
+            pill.clutter_text.set_markup(`●   <b>${esc(PREFIX[this._state])}</b>${task}`);
             if (m) {
                 const [, natWidth] = pill.get_preferred_width(-1);
                 const x = m.x + Math.floor((m.width - natWidth) / 2);
