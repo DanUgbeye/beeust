@@ -14,6 +14,7 @@ trait BeeustShell {
     fn get_windows(&self) -> zbus::Result<String>;
     fn show_hint(&self, x: f64, y: f64, text: &str) -> zbus::Result<()>;
     fn get_pointer(&self) -> zbus::Result<(f64, f64)>;
+    fn get_layout_generation(&self) -> zbus::Result<u32>;
     fn set_area(&self, x: i32, y: i32, w: i32, h: i32) -> zbus::Result<()>;
 }
 
@@ -92,6 +93,12 @@ impl Shell {
     /// pointer motion. Fails on an extension from before this was added.
     pub async fn pointer(&self) -> Result<(f64, f64)> {
         Ok(self.proxy.get_pointer().await?)
+    }
+
+    /// Counter that changes whenever monitors are added, removed or moved.
+    /// Fails on an extension from before this was added.
+    pub async fn layout_generation(&self) -> Result<u32> {
+        Ok(self.proxy.get_layout_generation().await?)
     }
 
     /// Windows, topmost first.

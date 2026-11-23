@@ -118,7 +118,8 @@ pub fn body(toasts: &adw::ToastOverlay, report: Rc<dyn Fn(usize, usize)>) -> (gt
     let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
     let list = crate::ui::rows();
     body.append(&list);
-    let foot = gtk::Box::builder().spacing(8).margin_start(16).margin_end(10).margin_top(6).margin_bottom(6).build();
+    let foot = gtk::Box::builder().spacing(8).css_classes(["bs-foot"]).build();
+    foot.append(&gtk::Image::builder().icon_name("network-server-symbolic").pixel_size(14).build());
     let server = gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::Middle).selectable(true).css_classes(["bs-mono"]).build();
     let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text("Check again").css_classes(["flat", "circular", "bs-refresh"]).valign(gtk::Align::Center).build();
     foot.append(&server);

@@ -37,6 +37,9 @@ const IFACE = `
       <arg type="d" direction="in" name="y"/>
       <arg type="s" direction="in" name="text"/>
     </method>
+    <method name="GetLayoutGeneration">
+      <arg type="u" direction="out" name="generation"/>
+    </method>
     <method name="SetArea">
       <arg type="i" direction="in" name="x"/>
       <arg type="i" direction="in" name="y"/>
@@ -121,6 +124,9 @@ export default class BeeustExtension extends Extension {
     private _dbus: Gio.DBusExportedObject | null = null;
     private _nameId = 0;
     private _monitorsId = 0;
+    /** Bumped whenever monitors are added, removed or rearranged, so Beeust
+     * can tell its screen-share stream and offsets have gone stale. */
+    private _layoutGeneration = 0;
     private _watchId = 0;
     private _watchedOwner = '';
     private _watchdogId = 0;
@@ -130,6 +136,8 @@ export default class BeeustExtension extends Extension {
     /** The cursor-following action caption (e.g. "Left click") and its ripple. */
     private _hintLabel: St.Label | null = null;
     private _hintTimeoutId = 0;
+    /** Timer that keeps the caption next to the pointer while it shows. */
+    private _hintFollowId = 0;
 
     enable(): void {
         this._overlays = [];
@@ -138,7 +146,10 @@ export default class BeeustExtension extends Extension {
         this._dbus.export(Gio.DBus.session, '/org/beeust/Shell');
         this._nameId = Gio.bus_own_name_on_connection(
             Gio.DBus.session, 'org.beeust.Shell', Gio.BusNameOwnerFlags.REPLACE, null, null);
-        this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._build());
+        this._monitorsId = Main.layoutManager.connect('monitors-changed', () => {
+            this._layoutGeneration++;
+            this._build();
+        });
         this._syncIndicator();
         this._configMonitor = Gio.File.new_for_path(CONFIG_PATH).monitor_file(Gio.FileMonitorFlags.NONE, null);
         this._configMonitor.connect('changed', () => this._syncIndicator());
@@ -171,6 +182,7 @@ export default class BeeustExtension extends Extension {
         if (this._hintTimeoutId)
             GLib.source_remove(this._hintTimeoutId);
         this._hintTimeoutId = 0;
+        this._stopHintFollow();
         this._hintLabel?.destroy();
         this._hintLabel = null;
     }
@@ -178,7 +190,11 @@ export default class BeeustExtension extends Extension {
     // ---- D-Bus interface (invoked by wrapJSObject) ----
 
     get Version(): number {
-        return 3;
+        return 4;
+    }
+
+    GetLayoutGeneration(): number {
+        return this._layoutGeneration;
     }
 
     // Async form so we learn which bus client lit the screen.
@@ -205,7 +221,28 @@ export default class BeeustExtension extends Extension {
         return [x, y];
     }
 
+    private _stopHintFollow(): void {
+        if (this._hintFollowId)
+            GLib.source_remove(this._hintFollowId);
+        this._hintFollowId = 0;
+    }
+
+    /** Where the caption goes for a pointer at (x, y): below-right of the tip,
+     * kept inside the shared screen (or the pointer's own monitor if none). */
+    private _hintPosition(x: number, y: number, w: number, h: number): [number, number] {
+        const shared = this._area ? this._glowMonitors()[0] : undefined;
+        const m = shared ?? Main.layoutManager.monitors.find(
+            m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height) ?? Main.layoutManager.monitors[0];
+        let lx = x + 18, ly = y + 18;
+        if (m) {
+            lx = Math.max(m.x + 4, Math.min(lx, m.x + m.width - w - 4));
+            ly = Math.max(m.y + 4, Math.min(ly, m.y + m.height - h - 4));
+        }
+        return [lx, ly];
+    }
+
     ShowHint(x: number, y: number, text: string): void {
+        this._stopHintFollow();
         if (this._hintTimeoutId) {
             GLib.source_remove(this._hintTimeoutId);
             this._hintTimeoutId = 0;
@@ -241,18 +278,22 @@ export default class BeeustExtension extends Extension {
         // if that would run off its right/bottom edge.
         const [, natWidth] = label.get_preferred_width(-1);
         const [, natHeight] = label.get_preferred_height(-1);
-        const m = Main.layoutManager.monitors.find(m => x >= m.x && x < m.x + m.width && y >= m.y && y < m.y + m.height)
-            ?? Main.layoutManager.monitors[0];
-        let lx = x + 18, ly = y + 18;
-        if (m) {
-            lx = Math.min(lx, m.x + m.width - natWidth - 4);
-            ly = Math.min(ly, m.y + m.height - natHeight - 4);
-        }
+        const [lx, ly] = this._hintPosition(x, y, natWidth, natHeight);
         label.set_position(lx, ly);
+        // Follow the real pointer (about one frame behind) until the hint ends.
+        this._hintFollowId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+            if (this._hintLabel !== label)
+                return GLib.SOURCE_REMOVE;
+            const [px, py] = global.get_pointer();
+            const [fx, fy] = this._hintPosition(px, py, natWidth, natHeight);
+            label.set_position(fx, fy);
+            return GLib.SOURCE_CONTINUE;
+        });
         label.ease({opacity: 255, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         this._hintLabel = label;
         this._hintTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, HINT_MS, () => {
             this._hintTimeoutId = 0;
+            this._stopHintFollow();
             label.ease({
                 opacity: 0, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
                 onComplete: () => {
@@ -298,6 +339,7 @@ export default class BeeustExtension extends Extension {
         if (this._hintTimeoutId)
             GLib.source_remove(this._hintTimeoutId);
         this._hintTimeoutId = 0;
+        this._stopHintFollow();
         this._hintLabel?.destroy();
         this._hintLabel = null;
     }

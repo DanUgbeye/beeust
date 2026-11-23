@@ -45,6 +45,9 @@ struct Session {
     task: String,
     started: Instant,
     last_call: Instant,
+    /// Shell layout counter when `desk` was connected; a change means the
+    /// monitors moved and the portal stream and offsets are stale.
+    layout_gen: Option<u32>,
 }
 
 /// 128-bit random token from the kernel CSPRNG.
@@ -78,6 +81,12 @@ struct Beeust {
     /// pixels. Lets `type_text`/`key` — which have no coordinates of their
     /// own — still show their action hint somewhere sensible.
     last_xy: Arc<std::sync::Mutex<(f64, f64)>>,
+    /// Top-left of the shared screen in the desktop layout. Tool coordinates
+    /// are relative to it; the Shell's pointer, hints and windows are global.
+    origin: Arc<std::sync::Mutex<(i32, i32)>>,
+    /// Set after a mid-session reconnect until the next screenshot, so the
+    /// agent never acts on coordinates from the old layout.
+    stale_view: Arc<AtomicBool>,
     #[allow(dead_code, reason = "read by #[tool_handler]")]
     tool_router: ToolRouter<Self>,
 }
@@ -210,6 +219,8 @@ impl Beeust {
             heartbeat_running: Arc::new(AtomicBool::new(false)),
             input: Arc::new(Mutex::new(())),
             last_xy: Arc::new(std::sync::Mutex::new((0.0, 0.0))),
+            origin: Arc::new(std::sync::Mutex::new((0, 0))),
+            stale_view: Arc::new(AtomicBool::new(false)),
             tool_router: Self::tool_router(),
         }
     }
@@ -223,8 +234,9 @@ impl Beeust {
     /// for the next hint that has no coordinates of its own (type_text/key).
     async fn hint(&self, x: f64, y: f64, text: impl Into<String>) {
         *self.last_xy.lock().unwrap() = (x, y);
+        let (ox, oy) = *self.origin.lock().unwrap();
         if let Ok(shell) = self.shell().await {
-            let _ = shell.show_hint(x, y, &text.into()).await;
+            let _ = shell.show_hint(x + ox as f64, y + oy as f64, &text.into()).await;
         }
     }
 
@@ -232,17 +244,23 @@ impl Beeust {
     /// shown by the pointer, wherever it really is.
     async fn hint_at_pointer(&self, text: impl Into<String>) {
         let (x, y) = self.pointer().await;
-        if let Ok(shell) = self.shell().await {
-            let _ = shell.show_hint(x, y, &text.into()).await;
-        }
+        self.hint(x, y, text).await;
     }
 
-    /// The pointer's real position, or the last place we put it if the
-    /// extension can't say.
+    /// The pointer's real position in shared-screen coordinates, or the last
+    /// place we put it if the extension can't say. Off the shared screen it
+    /// is clamped onto it, so a glide never starts from another monitor.
     async fn pointer(&self) -> (f64, f64) {
         if let Ok(shell) = self.shell().await {
-            if let Ok(at) = shell.pointer().await {
-                return at;
+            if let Ok((gx, gy)) = shell.pointer().await {
+                let (ox, oy) = *self.origin.lock().unwrap();
+                let size = match self.session.lock().await.as_ref() {
+                    Some(s) => s.desk.size,
+                    None => (u32::MAX, u32::MAX),
+                };
+                let x = (gx - ox as f64).clamp(0.0, (size.0 as f64 - 1.0).max(0.0));
+                let y = (gy - oy as f64).clamp(0.0, (size.1 as f64 - 1.0).max(0.0));
+                return (x, y);
             }
         }
         *self.last_xy.lock().unwrap()
@@ -321,6 +339,12 @@ impl Beeust {
                 }
             }
         };
+        self.refresh_layout().await?;
+        // Re-read: a reconnect swaps the desktop out.
+        let desk = match self.session.lock().await.as_ref() {
+            Some(s) => s.desk.clone(),
+            None => desk,
+        };
         if acting {
             self.flash_acting(&cfg).await;
         }
@@ -328,10 +352,73 @@ impl Beeust {
     }
 
     /// Everything an acting tool needs: session check, settings, windows, glow.
+    /// Coordinates here are shared-screen pixels, so refuse until the agent
+    /// has re-screenshotted after a display change.
     async fn ctx(&self, token: &str) -> anyhow::Result<Ctx> {
+        self.ctx_inner(token, true).await
+    }
+
+    /// For tools that take no coordinates (typing, keys, screenshots).
+    async fn ctx_inner(&self, token: &str, needs_fresh_view: bool) -> anyhow::Result<Ctx> {
         let (cfg, desk) = self.touch(token, true).await?;
-        let windows = self.windows(&cfg).await?;
+        if needs_fresh_view && self.stale_view.load(Ordering::SeqCst) {
+            bail!(
+                "The display layout changed (a monitor was added, removed or moved) and \
+                 Beeust reconnected to your screen. Take a new screenshot and use its \
+                 coordinates before continuing."
+            );
+        }
+        let mut windows = self.windows(&cfg).await?;
+        // The Shell reports desktop-global rectangles; the rest of Beeust
+        // works relative to the shared screen.
+        let (ox, oy) = desk.origin();
+        for w in windows.iter_mut().flatten() {
+            w.x -= ox;
+            w.y -= oy;
+        }
         Ok(Ctx { cfg, windows, desk })
+    }
+
+    /// If monitors changed since the portal stream was set up, swap in a
+    /// fresh one for the same screen. On failure the session ends with a
+    /// reason rather than leaving the agent with a dead mouse.
+    async fn refresh_layout(&self) -> anyhow::Result<()> {
+        let Ok(shell) = self.shell().await else { return Ok(()) };
+        let Ok(generation) = shell.layout_generation().await else { return Ok(()) };
+        let mut guard = self.session.lock().await;
+        let Some(s) = guard.as_mut() else { return Ok(()) };
+        match s.layout_gen {
+            None => {
+                s.layout_gen = Some(generation);
+                return Ok(());
+            }
+            Some(g) if g == generation => return Ok(()),
+            _ => {}
+        }
+        eprintln!("beeust: display layout changed (generation {generation}); reconnecting the screen");
+        s.desk.close().await;
+        match Desktop::reconnect().await {
+            Ok(d) => {
+                let area = d.area.unwrap_or((0, 0, 0, 0));
+                *self.origin.lock().unwrap() = d.origin();
+                s.desk = Arc::new(d);
+                s.layout_gen = Some(generation);
+                drop(guard);
+                self.scale.store(0, Ordering::Relaxed);
+                self.stale_view.store(true, Ordering::SeqCst);
+                let _ = shell.set_area(area.0, area.1, area.2, area.3).await;
+                Ok(())
+            }
+            Err(e) => {
+                drop(guard);
+                eprintln!("beeust: reconnect failed: {e:#}");
+                self.release("the display layout changed and the screen couldn't be re-shared").await;
+                Err(e.context(
+                    "The display layout changed and Beeust couldn't re-share the screen. \
+                     Your session has ended; call start_session again.",
+                ))
+            }
+        }
     }
 
     // ---------------- glow ----------------
@@ -384,6 +471,12 @@ impl Beeust {
         let lock = SessionLock::acquire(&task)?;
         let desk = Desktop::connect().await.context("couldn't connect to the screen")?;
         let area = desk.area.unwrap_or((0, 0, 0, 0));
+        *self.origin.lock().unwrap() = desk.origin();
+        self.stale_view.store(false, Ordering::SeqCst);
+        let layout_gen = match self.shell().await {
+            Ok(sh) => sh.layout_generation().await.ok(),
+            Err(_) => None,
+        };
         let token = new_token()?;
         *guard = Some(Session {
             token: token.clone(),
@@ -392,6 +485,7 @@ impl Beeust {
             task: task.clone(),
             started: Instant::now(),
             last_call: Instant::now(),
+            layout_gen,
         });
         drop(guard);
         self.ended_reason.lock().unwrap().take();
@@ -526,7 +620,7 @@ impl Beeust {
                           Apps the user has blocked appear blacked out.")]
     async fn screenshot(&self, Parameters(a): Parameters<SessionArgs>) -> R {
         self.run(async {
-            let ctx = self.ctx(&a.session).await?;
+            let ctx = self.ctx_inner(&a.session, false).await?;
             let redact = if ctx.cfg.redact_blocked {
                 ctx.windows
                     .iter()
@@ -541,6 +635,7 @@ impl Beeust {
             let max_w = ctx.cfg.max_screenshot_width.clamp(320, 3840);
             let (png, scale, (w, h)) = d.screenshot_png(max_w, redact).await?;
             self.scale.store(scale.to_bits(), Ordering::Relaxed);
+            self.stale_view.store(false, Ordering::SeqCst);
             let b64 = base64::engine::general_purpose::STANDARD.encode(png);
             Ok(vec![ContentBlock::image(b64, "image/png"), ContentBlock::text(format!("{w}x{h} screenshot"))])
         })
@@ -688,7 +783,7 @@ impl Beeust {
     #[tool(description = "Type text into the focused window.")]
     async fn type_text(&self, Parameters(a): Parameters<TextArgs>) -> R {
         self.run(async {
-            let ctx = self.ctx(&a.session).await?;
+            let ctx = self.ctx_inner(&a.session, false).await?;
             ctx.check_keyboard()?;
             let d = ctx.desk.clone();
             let _g = self.input.lock().await;
@@ -713,7 +808,7 @@ impl Beeust {
                 .split('+')
                 .map(|k| keys::name_to_keysym(k.trim()))
                 .collect::<anyhow::Result<Vec<_>>>()?;
-            let ctx = self.ctx(&a.session).await?;
+            let ctx = self.ctx_inner(&a.session, false).await?;
             ctx.check_keyboard()?;
             let d = ctx.desk.clone();
             let _g = self.input.lock().await;

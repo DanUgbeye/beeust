@@ -75,6 +75,11 @@ pub const CSS: &str = r#"
 .bs-pill { border-radius: 999px; padding: 1px 8px; font-weight: bold; font-size: 12px; }
 .bs-config { background-color: alpha(white,0.04); border-radius: 10px; font-size: 12px; }
 .bs-mono { font-family: monospace; font-size: 12px; opacity: 0.6; }
+/* Server path strip at the bottom of the Agent apps card: window colour,
+   faint ink, rounded to sit inside the card's 14 px border. */
+.bs-foot { background-color: @window_bg_color; color: #8A8A92; padding: 4px 10px 4px 16px;
+           border-top: 1px solid alpha(white,0.07); border-radius: 0 0 13px 13px; }
+.bs-foot .bs-mono { opacity: 1; }
 .bs-onboarding-title { font-size: 22px; font-weight: bold; }
 .bs-onboarding-sub { opacity: 0.75; font-size: 14px; }
 /* Swatch: a 30 px slot (set in code) holding a 22 px colour. The 2 px

@@ -20,17 +20,31 @@ pub const BTN_RIGHT: i32 = 0x111;
 pub const BTN_MIDDLE: i32 = 0x112;
 
 
-/// The portal session started but granted no screen stream.
+/// The consent dialog (or a saved approval) went through but left out part
+/// of what Beeust needs: the screen, or keyboard and mouse control ("Allow
+/// remote interaction" unchecked).
 #[derive(Debug)]
-struct NoStream;
+struct NotGranted {
+    screen: bool,
+    input: bool,
+}
 
-impl std::fmt::Display for NoStream {
+impl std::fmt::Display for NotGranted {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("no screen stream granted")
+        let what = match (self.screen, self.input) {
+            (false, false) => "neither the screen nor keyboard and mouse control was shared",
+            (false, true) => "no screen was shared",
+            _ => "keyboard and mouse control wasn't allowed",
+        };
+        write!(
+            f,
+            "{what}. Beeust needs both. Start a new session: in the screen-sharing \
+             dialog pick a screen and leave \"Allow remote interaction\" checked."
+        )
     }
 }
 
-impl std::error::Error for NoStream {}
+impl std::error::Error for NotGranted {}
 
 pub struct Desktop {
     rd: RemoteDesktop,
@@ -46,18 +60,35 @@ pub struct Desktop {
 }
 
 impl Desktop {
-    /// Connect using the saved approval. If GNOME accepts it but grants no
-    /// screen (the saved monitor is gone, e.g. after a display change), drop
-    /// it and ask again with the consent dialog.
+    /// Connect using the saved approval. If GNOME accepts it but grants less
+    /// than Beeust needs (the saved monitor is gone after a display change, or
+    /// the approval was made without keyboard and mouse), drop it and ask
+    /// again with the consent dialog.
     pub async fn connect() -> Result<Self> {
         let token = std::fs::read_to_string(token_path()).ok().map(|s| s.trim().to_owned());
         match Self::connect_with(token.as_deref()).await {
-            Err(e) if token.is_some() && e.is::<NoStream>() => {
+            Err(e) if token.is_some() && e.is::<NotGranted>() => {
                 let _ = std::fs::remove_file(token_path());
                 Self::connect_with(None).await
             }
             r => r,
         }
+    }
+
+    /// Re-share the same screen after a display change, using the saved
+    /// approval only. Never shows the consent dialog's fallback path or
+    /// deletes the approval: failure just means the caller ends the session.
+    pub async fn reconnect() -> Result<Self> {
+        let token = std::fs::read_to_string(token_path())
+            .map(|s| s.trim().to_owned())
+            .context("no saved screen-sharing approval to reconnect with")?;
+        Self::connect_with(Some(&token)).await
+    }
+
+    /// Top-left of the shared screen in the desktop layout. Pointer motion
+    /// and `size` are relative to this; the Shell reports global coordinates.
+    pub fn origin(&self) -> (i32, i32) {
+        self.area.map_or((0, 0), |(x, y, _, _)| (x, y))
     }
 
     async fn connect_with(token: Option<&str>) -> Result<Self> {
@@ -87,6 +118,14 @@ impl Desktop {
             .await?
             .response()
             .context("access was denied in the consent dialog")?;
+        // Check both grants before saving the approval, so a partial one is
+        // never remembered and the dialog comes back next time.
+        let input = started.devices().contains(DeviceType::KEYBOARD | DeviceType::POINTER);
+        let screen = !started.streams().is_empty();
+        if !(input && screen) {
+            let _ = session.close().await;
+            return Err(NotGranted { screen, input }.into());
+        }
         if let Some(tok) = started.restore_token() {
             let p = token_path();
             if let Some(dir) = p.parent() {
@@ -94,10 +133,7 @@ impl Desktop {
             }
             std::fs::write(&p, tok)?;
         }
-        let Some(stream) = started.streams().first() else {
-            let _ = session.close().await;
-            return Err(NoStream.into());
-        };
+        let stream = &started.streams()[0];
         let node = stream.pipe_wire_node_id();
         let (w, h) = stream.size().unwrap_or((0, 0));
         let area = stream.position().filter(|_| w > 0 && h > 0).map(|(x, y)| (x, y, w, h));
