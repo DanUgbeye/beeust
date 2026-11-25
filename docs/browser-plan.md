@@ -31,12 +31,12 @@ Findings:
 - `browser-extension/` TypeScript project, one source for Chrome and Firefox MV3.
 - Exit: the MCP server reports connected browsers and capabilities.
 
-### Phase 1 status (2026-11-25): done on Chrome, Firefox pending a manual check
+### Phase 1 status (2026-11-25): done and verified on Chrome 158 and Firefox 158 (snap)
 - Protocol v1 is specified in `docs/browser-protocol.md`; `crates/beeust-browser` implements it (host, client, `BrowserBackend` trait, 8 unit tests); `browser-extension/` builds Chrome and Firefox from one source.
 - **Design change:** the native host owns the Unix socket and MCP servers connect to it (not the other way round). Several agents each run their own MCP process, and the browser spawns exactly one host per extension connection, so this gives many-clients-to-one-browser with no broker. The socket lives in `$XDG_RUNTIME_DIR/beeust/browser/` (dir 0700, socket 0600).
 - The `beeust` binary doubles as the host: it detects the browser's launch arguments (`chrome-extension://…` or a `native-messaging-hosts/*.json` path) and switches mode.
 - `browser_status` MCP tool lists connected browsers, capabilities and ping latency.
-- Verified: a browserless end-to-end test (`browser-extension/scripts/e2e-fake-extension.py`) and real Chrome 158 (ping 3 ms). Not yet verified: Firefox with the new host name and extension.
+- Verified: a browserless end-to-end test (`browser-extension/scripts/e2e-fake-extension.py`) and real Chrome 158 (ping 3 ms). Firefox 158 (snap) also verified (ping 4 ms) with both browsers connected at once; Firefox shows its one-time host consent prompt on first load.
 - Dev setup: `cd browser-extension && npm install && npm run build`, `./dev-install.sh`, then load `dist/chrome` unpacked (pinned dev ID `opkofllfnbfhjfjmgojogmenedhphgch`) or `dist/firefox` as a temporary add-on.
 - Known gaps for later phases: events are relayed by the host but the client drops them; a dev key is baked into `scripts/build.mjs` and must not ship.
 
