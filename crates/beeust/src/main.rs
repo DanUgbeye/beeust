@@ -824,6 +824,44 @@ impl Beeust {
         .await
     }
 
+    #[tool(description = "List the web browsers whose Beeust extension is connected, with their \
+                          capabilities. Needs no token. An empty list means no browser is \
+                          connected: the user has to install and enable the Beeust browser \
+                          extension.")]
+    async fn browser_status(&self) -> R {
+        self.run(async {
+            let mut browsers = Vec::new();
+            for b in beeust_browser::client::discover().await {
+                let h = &b.hello;
+                let mut info = serde_json::json!({
+                    "id": b.id, "browser": h.browser.name, "version": h.browser.version,
+                    "extension_version": h.extension.version, "protocol": h.protocol,
+                    "capabilities": h.capabilities,
+                });
+                let started = Instant::now();
+                let ping = async {
+                    let c = beeust_browser::Connection::connect(&b.socket).await?;
+                    c.request("ping", serde_json::Value::Null, Duration::from_secs(3)).await
+                };
+                match ping.await {
+                    Ok(_) => info["ping_ms"] = (started.elapsed().as_millis() as u64).into(),
+                    Err(e) => info["error"] = format!("{e:#}").into(),
+                }
+                browsers.push(info);
+            }
+            let out = if browsers.is_empty() {
+                serde_json::json!({
+                    "browsers": [],
+                    "hint": "no browser extension is connected; install the Beeust extension in Chrome or Firefox",
+                })
+            } else {
+                serde_json::json!({ "browsers": browsers })
+            };
+            Ok(vec![ContentBlock::text(serde_json::to_string_pretty(&out)?)])
+        })
+        .await
+    }
+
     #[tool(description = "Wait (max 30 s), e.g. while an app launches.")]
     async fn wait(&self, Parameters(a): Parameters<WaitArgs>) -> R {
         self.run(async {
@@ -892,6 +930,11 @@ impl ServerHandler for Beeust {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
+    // A browser launched us as its native-messaging host (stdout is the
+    // protocol channel, so this must run before anything can print).
+    if beeust_browser::host::is_launch(&args[1..]) {
+        return beeust_browser::host::run().await;
+    }
     match args.get(1).map(String::as_str) {
         Some("--border-test") => return border_test().await,
         Some("status") => return install::print_status(args.iter().any(|a| a == "--json")),

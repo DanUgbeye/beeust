@@ -1,0 +1,76 @@
+# Browser control: phased plan (Ubuntu, Chrome + Firefox)
+
+Goal: any MCP agent can control the user's real, logged-in browser through beeust. One MV3 WebExtension codebase, native messaging to the beeust binary, a `BrowserBackend` trait, no vendor lock-in. Safari is out of scope until a macOS port.
+
+## Ubuntu caveat
+Ubuntu ships Firefox and Chromium as snaps. Snap confinement can block native messaging. Chrome/Brave `.deb` and non-snap Firefox are the safe baseline. Phase 0 decides the supported install matrix.
+
+## Phase 0: Spike
+- Test native messaging end to end: Chrome `.deb`, snap Firefox, non-snap Firefox.
+- Hello-world extension plus stub host. See `spike/native-messaging/`.
+- Exit: a table of what works per install type.
+
+### Phase 0 results (2026-11-25, Ubuntu 26.04, Wayland)
+
+| Browser / install | Native messaging | Notes |
+|---|---|---|
+| Chrome 158 `.deb` | Works | Host launched per `sendNativeMessage`, no sandbox. Manifest in `~/.config/google-chrome/NativeMessagingHosts/`, `allowed_origins` needs the extension ID. |
+| Firefox 158 snap | Works | Reads `~/.mozilla/native-messaging-hosts/`, host ran with no snap sandbox. Firefox shows a one-time "Allow Firefox to start WebExtension backend?" prompt for the host. Temporary add-on only so far. |
+| Non-snap Firefox | Not tested | |
+| Chromium snap, Brave, Edge | Not tested | |
+
+Findings:
+- Loaded Chrome extensions need no sudo and no root-owned paths.
+- The Firefox consent prompt must be handled in the install flow (Phase 6).
+- Each `sendNativeMessage` spawns a new host process. Phase 1 should use `connectNative` for a long-lived port.
+- Chrome's profile picker lists many profiles; install must target an explicit profile.
+
+## Phase 1: Protocol and skeleton
+- `beeust-browser` crate, `BrowserBackend` trait, versioned JSON protocol spec in `docs/`.
+- Native-messaging host mode in the binary, bridging to the MCP server over a Unix socket.
+- `browser-extension/` TypeScript project, one source for Chrome and Firefox MV3.
+- Exit: the MCP server reports connected browsers and capabilities.
+
+### Phase 1 status (2026-11-25): done on Chrome, Firefox pending a manual check
+- Protocol v1 is specified in `docs/browser-protocol.md`; `crates/beeust-browser` implements it (host, client, `BrowserBackend` trait, 8 unit tests); `browser-extension/` builds Chrome and Firefox from one source.
+- **Design change:** the native host owns the Unix socket and MCP servers connect to it (not the other way round). Several agents each run their own MCP process, and the browser spawns exactly one host per extension connection, so this gives many-clients-to-one-browser with no broker. The socket lives in `$XDG_RUNTIME_DIR/beeust/browser/` (dir 0700, socket 0600).
+- The `beeust` binary doubles as the host: it detects the browser's launch arguments (`chrome-extension://…` or a `native-messaging-hosts/*.json` path) and switches mode.
+- `browser_status` MCP tool lists connected browsers, capabilities and ping latency.
+- Verified: a browserless end-to-end test (`browser-extension/scripts/e2e-fake-extension.py`) and real Chrome 158 (ping 3 ms). Not yet verified: Firefox with the new host name and extension.
+- Dev setup: `cd browser-extension && npm install && npm run build`, `./dev-install.sh`, then load `dist/chrome` unpacked (pinned dev ID `opkofllfnbfhjfjmgojogmenedhphgch`) or `dist/firefox` as a temporary add-on.
+- Known gaps for later phases: events are relayed by the host but the client drops them; a dev key is baked into `scripts/build.mjs` and must not ship.
+
+## Phase 2: Core tools on Chrome
+- `browser_tabs`, `browser_navigate`, `browser_snapshot` (DOM/ARIA with stable refs), `browser_click`, `browser_type`, `browser_press_key`, `browser_screenshot`, `browser_wait`.
+- `chrome.debugger` for trusted input, behind a capability flag.
+- Exit: an agent completes a multi-step task on a real site.
+
+## Phase 3: Firefox parity
+- Same tools via the shared content script; synthetic input.
+- OS-level input fallback: element rect -> screen coordinates -> existing beeust mouse/keyboard (handle window offset and fractional scaling on Wayland).
+- Honest capability flags and clear "unsupported" errors.
+- Exit: same scenarios pass on both browsers.
+
+## Phase 4: Safety and sessions
+- Browser tools take the existing `session` token; glow and top label show browser control.
+- Per-origin allow/block lists in `beeust-settings`; default blocklist for banking and password managers.
+- Page text wrapped as untrusted; skill tells agents to treat it as data.
+- Confirmation for downloads, uploads and `browser_eval`; `browser_eval` off by default.
+- Panic button/hotkey that revokes browser access.
+- Exit: a prompt-injection test page cannot push the agent off its allowed origins.
+
+## Phase 5: Remaining tools and polish
+- `browser_select`, `browser_scroll`, `browser_eval`, iframes, shadow DOM, file chooser, multi-window.
+- Survive MV3 service-worker restarts and reconnects.
+- Extend the `beeust-computer-use` skill.
+
+## Phase 6: Packaging
+- Install/uninstall writing host manifests for each browser path (Chrome, Chromium, Brave, Edge, Firefox).
+- Stable Chrome extension ID (pinned key) and fixed Firefox gecko ID.
+- Chrome Web Store and addons.mozilla.org, with sideload fallback.
+- Headless CI integration tests plus a manual snap checklist.
+
+## Risks
+- Snap confinement (Phase 0).
+- Wayland coordinate mapping with fractional scaling.
+- Chrome Web Store review of `debugger` and host permissions; request optionally at runtime.

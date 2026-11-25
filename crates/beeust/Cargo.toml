@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+beeust-browser = { path = "../beeust-browser" }
 beeust-config = { path = "../beeust-config" }
 zbus = { version = "6.2.1", default-features = false, features = ["tokio", "proxy"] }
 anyhow = "1.0.104"

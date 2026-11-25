@@ -102,6 +102,12 @@ pub fn session_lock_path() -> PathBuf {
     runtime_dir().join("session.lock")
 }
 
+/// Directory holding one Unix socket per live browser-extension connection
+/// (see docs/browser-protocol.md). Created 0700 by the native host.
+pub fn browser_socket_dir() -> PathBuf {
+    runtime_dir().join("browser")
+}
+
 /// The user asks the holder to end its session by writing its pid here.
 pub fn end_request_path() -> PathBuf {
     runtime_dir().join("end-session")

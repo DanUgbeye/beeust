@@ -186,6 +186,7 @@ dependencies = [
  "anyhow",
  "ashpd",
  "base64",
+ "beeust-browser",
  "beeust-config",
  "image",
  "pipewire",
@@ -196,6 +197,17 @@ dependencies = [
  "tokio",
  "xkeysym",
  "zbus",
+]
+
+[[package]]
+name = "beeust-browser"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "beeust-config",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
