@@ -9,8 +9,11 @@ use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWri
 pub const MAX_TO_BROWSER: usize = 1 << 20;
 /// Browsers allow far more from the extension; we stop at 256 MiB.
 pub const MAX_FROM_BROWSER: usize = 256 << 20;
-/// Longest line accepted on a client socket.
+/// Longest request line accepted from a client (it must fit the browser's
+/// 1 MiB limit anyway).
 pub const MAX_LINE: usize = 1 << 20;
+/// Longest response line a client accepts; screenshots are the big ones.
+pub const MAX_RESPONSE_LINE: usize = 64 << 20;
 
 /// Read one native-messaging frame (4-byte native-endian length, then JSON).
 /// `Ok(None)` means the browser closed the pipe.

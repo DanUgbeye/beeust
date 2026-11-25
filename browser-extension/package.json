@@ -3,11 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc && node scripts/build.mjs",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "build:release": "tsc --noEmit && node scripts/build.mjs --release",
     "check": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/chrome": "^0.1.0",
+    "esbuild": "^0.25.0",
     "typescript": "^5.9.3"
   }
 }

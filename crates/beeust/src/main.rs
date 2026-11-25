@@ -8,6 +8,7 @@
 //! `session_idle_secs` without tool calls. Every call re-reads the user's
 //! settings, so the pause switch and block list apply immediately.
 
+mod browser;
 mod capture;
 mod desktop;
 mod install;
@@ -87,7 +88,6 @@ struct Beeust {
     /// Set after a mid-session reconnect until the next screenshot, so the
     /// agent never acts on coordinates from the old layout.
     stale_view: Arc<AtomicBool>,
-    #[allow(dead_code, reason = "read by #[tool_handler]")]
     tool_router: ToolRouter<Self>,
 }
 
@@ -221,7 +221,7 @@ impl Beeust {
             last_xy: Arc::new(std::sync::Mutex::new((0.0, 0.0))),
             origin: Arc::new(std::sync::Mutex::new((0, 0))),
             stale_view: Arc::new(AtomicBool::new(false)),
-            tool_router: Self::tool_router(),
+            tool_router: Self::tool_router() + Self::browser_router(),
         }
     }
 
@@ -885,7 +885,9 @@ fn skill_body() -> &'static str {
         .unwrap_or(SKILL_MD)
 }
 
-#[tool_handler]
+// Serve the combined router held in the struct (screen tools + browser tools),
+// not just the default one.
+#[tool_handler(router = self.tool_router)]
 impl ServerHandler for Beeust {
     async fn list_prompts(
         &self,

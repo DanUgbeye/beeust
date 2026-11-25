@@ -5,30 +5,32 @@
 // documented in docs/browser-protocol.md; nothing here is specific to one
 // agent or vendor.
 
-// Firefox exposes `browser`, Chromium browsers expose `chrome`; both give the
-// same promise-based API in Manifest V3.
-declare const browser: typeof chrome | undefined;
-const ext: typeof chrome = typeof browser !== "undefined" ? browser : chrome;
+import { ext, ProtoError, type Params } from "./ext.js";
+import { trustedSupported } from "./input.js";
+import { pageMethods } from "./page.js";
+import { hasSiteAccess, tabsMethods } from "./tabs.js";
+
+declare const __DEV__: boolean;
 
 const HOST = "dev.beeust.browser";
 const PROTOCOL = 1;
-/** Method groups this build implements. Grows as phases land. */
-const CAPABILITIES = ["ping"];
 
-class ProtoError extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-type Handler = (params: Record<string, unknown>) => unknown | Promise<unknown>;
+type Handler = (params: Params) => unknown | Promise<unknown>;
 
 const handlers: Record<string, Handler> = {
-  ping: () => ({ pong: true, time: Date.now() }),
+  ping: async () => ({ pong: true, time: Date.now(), site_access: await hasSiteAccess() }),
+  ...tabsMethods,
+  ...pageMethods,
+  // Development builds can be reloaded over the protocol after a rebuild.
+  ...(__DEV__ ? { "extension.reload": () => (setTimeout(() => ext.runtime.reload(), 50), {}) } : {}),
 };
+
+/** Method groups this build implements, named as in docs/browser-protocol.md. */
+function capabilities(): string[] {
+  const caps = ["ping", "tabs", "page", "snapshot", "screenshot"];
+  if (trustedSupported) caps.push("input.trusted");
+  return caps;
+}
 
 function browserInfo(): { name: string; version: string } {
   const ua = navigator.userAgent;
@@ -45,7 +47,7 @@ function hello() {
     protocol: PROTOCOL,
     browser: browserInfo(),
     extension: { id: ext.runtime.id, version: ext.runtime.getManifest().version },
-    capabilities: CAPABILITIES,
+    capabilities: capabilities(),
   };
 }
 
@@ -63,7 +65,7 @@ async function onMessage(msg: { type?: string; id?: unknown; method?: unknown; p
   try {
     const handler = typeof msg.method === "string" ? handlers[msg.method] : undefined;
     if (!handler) throw new ProtoError("unsupported", `unknown method '${String(msg.method)}'`);
-    const params = (msg.params && typeof msg.params === "object" ? msg.params : {}) as Record<string, unknown>;
+    const params = (msg.params && typeof msg.params === "object" ? msg.params : {}) as Params;
     send({ type: "response", id, result: (await handler(params)) ?? null });
   } catch (e) {
     const err = e instanceof ProtoError ? e : new ProtoError("internal", e instanceof Error ? e.message : String(e));
@@ -106,7 +108,13 @@ function connect(): void {
 // A service worker can be stopped and restarted; every wake-up path reconnects.
 ext.runtime.onStartup.addListener(connect);
 ext.runtime.onInstalled.addListener(connect);
-ext.action.onClicked.addListener(connect);
+ext.action.onClicked.addListener(() => {
+  connect();
+  // Firefox does not grant site access at install: the user grants it by
+  // clicking the toolbar button, which is the gesture this request needs.
+  // Chromium already has it, so this resolves at once there.
+  void ext.permissions.request({ origins: ["<all_urls>"] }).catch(() => undefined);
+});
 ext.alarms.create("beeust-reconnect", { periodInMinutes: 1 });
 ext.alarms.onAlarm.addListener((a) => {
   if (a.name === "beeust-reconnect") connect();

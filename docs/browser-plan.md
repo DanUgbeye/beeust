@@ -45,6 +45,13 @@ Findings:
 - `chrome.debugger` for trusted input, behind a capability flag.
 - Exit: an agent completes a multi-step task on a real site.
 
+### Phase 2 status (2026-11-25): done on Chrome, Firefox needs one user click
+- Tools: `browser_tabs`, `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_scroll`, `browser_wait`, `browser_screenshot` (methods and snapshot format in `docs/browser-protocol.md`).
+- Same session token, pause switch and blocked-app list as the screen tools. Page text is wrapped as untrusted and cannot close its own wrapper. `tab` is always explicit; only tabs Beeust opened can be closed; only http(s) URLs load; password values are never shown.
+- Verified on real Chrome 158 with `browser-extension/scripts/e2e-browser.py` (20 checks incl. trusted input, covered-element refusal, stale refs). Run it against a fixture server: see the script header.
+- Firefox: the extension now asks for site access when the toolbar button is clicked (Firefox grants none at install). Until clicked, tools return a clear `denied` message. Firefox e2e not yet run.
+- Findings: a heavily loaded machine made page loads exceed 30 s, so `tabs.open`/`page.navigate` now return `loading: true` after 20 s instead of failing.
+
 ## Phase 3: Firefox parity
 - Same tools via the shared content script; synthetic input.
 - OS-level input fallback: element rect -> screen coordinates -> existing beeust mouse/keyboard (handle window offset and fractional scaling on Wayland).

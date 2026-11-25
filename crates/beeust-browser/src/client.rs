@@ -16,7 +16,7 @@ use tokio::sync::{Mutex, oneshot};
 use tokio::task::JoinHandle;
 
 use crate::proto::{self, Hello, ProtoError};
-use crate::wire::{MAX_LINE, read_line_limited};
+use crate::wire::{MAX_LINE, MAX_RESPONSE_LINE, read_line_limited};
 
 const HELLO_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -56,6 +56,20 @@ pub async fn discover_in(dir: &Path) -> Vec<Browser> {
     }
     found.sort_by(|a, b| a.id.cmp(&b.id));
     found
+}
+
+/// Connect to the browser a tool call asked for. With no id, that is the only
+/// connected browser; with several, the caller has to choose.
+pub async fn connect_to(browser: Option<&str>) -> Result<Connection> {
+    let all = discover().await;
+    let ids = || all.iter().map(|b| b.id.as_str()).collect::<Vec<_>>().join(", ");
+    let chosen = match (browser, all.len()) {
+        (_, 0) => bail!("no browser extension is connected; call browser_status, and ask the user to install the Beeust extension"),
+        (Some(id), _) => all.iter().find(|b| b.id == id).ok_or_else(|| anyhow!("no connected browser '{id}' (connected: {})", ids()))?,
+        (None, 1) => &all[0],
+        (None, _) => bail!("several browsers are connected ({}); pass `browser` to choose one", ids()),
+    };
+    Connection::connect(&chosen.socket).await
 }
 
 async fn probe(path: &Path) -> io::Result<Hello> {
@@ -136,7 +150,7 @@ impl Drop for Connection {
 }
 
 async fn read_responses(mut lines: BufReader<OwnedReadHalf>, pending: Pending) {
-    while let Ok(Some(line)) = read_line_limited(&mut lines, MAX_LINE).await {
+    while let Ok(Some(line)) = read_line_limited(&mut lines, MAX_RESPONSE_LINE).await {
         let Ok(msg) = serde_json::from_str::<Value>(&line) else { continue };
         if msg.get("type").and_then(Value::as_str) != Some("response") {
             continue;

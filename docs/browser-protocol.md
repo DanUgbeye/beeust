@@ -65,7 +65,42 @@ Exactly one of `result` or `error`:
 
 ## Methods
 
-Version 1 defines only the transport and `ping` (capability `ping`, result `{ "pong": true, "time": <ms since epoch> }`). Tab, snapshot and input methods are added in later phases under capability names such as `tabs`, `snapshot`, `input.trusted` and `screenshot`, and are documented here as they land.
+All methods below are part of protocol 1. A browser advertises a method group in `hello.capabilities`; calling a method whose group is missing returns `unsupported`. Every `tab` parameter is a browser tab id (integer) and is **required**: there is deliberately no "current tab" default, so an agent never acts on whatever the user happens to be looking at. `tabs.close` only closes tabs the extension itself opened (`denied` otherwise), because closing a user's tab can lose their unsaved work.
+
+| Capability | Method | Params | Result |
+|---|---|---|---|
+| `ping` | `ping` | none | `{ pong: true, time }` |
+| `tabs` | `tabs.list` | none | `{ tabs: [{ id, window, active, title, url }] }` |
+| `tabs` | `tabs.open` | `url`, `active?` (default true) | `{ tab, loading }`; waits up to 20 s for the page to load, and `loading: true` means it is still going (the tab exists and can be used or closed) |
+| `tabs` | `tabs.close` | `tab` (only tabs `tabs.open` created) | `{}` |
+| `tabs` | `tabs.activate` | `tab` | `{}` |
+| `page` | `page.navigate` | `tab`, `url` or `action` (`back`/`forward`/`reload`) | `{ tab, url, title, loading }`; same loading rule as `tabs.open` |
+| `snapshot` | `page.snapshot` | `tab` | `{ tab, url, title, text, truncated }` |
+| `page` | `page.click` | `tab`, `ref`, `double?` | `{ tab, trusted }` |
+| `page` | `page.type` | `tab`, `ref`, `text`, `clear?`, `submit?` | `{ tab, trusted }` |
+| `page` | `page.press_key` | `tab`, `key` (`Enter`, `ctrl+a`, …) | `{ tab, trusted }` |
+| `page` | `page.scroll` | `tab`, `ref?`, `dy` (px, + is down) | `{ tab }` |
+| `page` | `page.wait` | `tab`, `text?`, `text_gone?`, `ms?`, `timeout_ms?` (≤ 30000) | `{ tab, matched }` |
+| `screenshot` | `page.screenshot` | `tab`, `format?` (`png`/`jpeg`) | `{ tab, mime, data }` (base64) |
+
+Capability `input.trusted` is advertised when the browser can send trusted input events (Chromium, through the debugger API). `trusted` in a result says which path was used; without it the extension falls back to synthetic DOM events, which some sites ignore.
+
+### Snapshot format
+
+`text` is an indented outline of what a user can see and use, one node per line:
+
+```
+- heading "Sign in" [level=1]
+- textbox "Email" [ref=e4] value="a@b.c"
+- button "Continue" [ref=e5]
+- link "Forgot password?" [ref=e6] href="/reset"
+```
+
+- Roles come from an explicit `role` attribute, else from the element type. Names come from `aria-label`, `aria-labelledby`, an associated `<label>`, `alt`, `title`, `placeholder`, then text content (shortened).
+- Only elements an agent can act on carry a `[ref=eN]`. A ref stays the same for the same element while the page lives; a ref whose element was removed returns `not_found` and the caller takes a new snapshot.
+- Hidden elements (`display:none`, `visibility:hidden`, `aria-hidden`, zero size) are left out. Open shadow roots are included; frames are not yet.
+- Output is capped (2000 nodes, 100 KB); `truncated` says so.
+- Everything in `text` comes from the website. Clients must present it to a model as untrusted data.
 
 ## Compatibility rules
 
