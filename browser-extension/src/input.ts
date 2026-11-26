@@ -37,6 +37,9 @@ async function ensureAttached(tabId: number): Promise<boolean> {
   else {
     try {
       await ext.debugger.attach({ tabId }, "1.3");
+      // Make a background tab behave as if it had focus, so input and
+      // rendering work without ever bringing it to the front.
+      await ext.debugger.sendCommand({ tabId }, "Emulation.setFocusEmulationEnabled", { enabled: true });
     } catch (e) {
       // After a background restart we may still hold our own attachment.
       if (!String(e instanceof Error ? e.message : e).includes("already attached")) return false;
@@ -46,12 +49,26 @@ async function ensureAttached(tabId: number): Promise<boolean> {
   return true;
 }
 
-async function send(tabId: number, method: string, params: Record<string, unknown>): Promise<void> {
-  await ext.debugger.sendCommand({ tabId }, method, params);
+async function send(tabId: number, method: string, params: Record<string, unknown>): Promise<unknown> {
+  return ext.debugger.sendCommand({ tabId }, method, params);
+}
+
+/** Capture a tab's page without showing it. `null` when the debugger is unavailable. */
+export async function trustedScreenshot(tabId: number, format: "png" | "jpeg"): Promise<string | null> {
+  if (!(await ensureAttached(tabId))) return null;
+  try {
+    const r = (await send(tabId, "Page.captureScreenshot", { format, quality: 80, fromSurface: true })) as {
+      data?: string;
+    };
+    return r.data ?? null;
+  } catch {
+    await detach(tabId);
+    return null;
+  }
 }
 
 /** Run trusted input, returning whether it was sent. */
-async function trusted(tabId: number, run: () => Promise<void>): Promise<boolean> {
+async function trusted(tabId: number, run: () => Promise<unknown>): Promise<boolean> {
   if (!(await ensureAttached(tabId))) return false;
   try {
     await run();

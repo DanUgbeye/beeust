@@ -15,6 +15,24 @@ export class ProtoError extends Error {
 
 export type Params = Record<string, unknown>;
 
+/** Who is asking. Every agent has its own id; the label is only for people. */
+export interface Agent {
+  id: string;
+  name: string;
+}
+
+/** The user's rules, sent with each request so they apply as soon as they change. */
+export interface Policy {
+  blocked_sites?: string[];
+}
+
+export interface Caller {
+  agent?: Agent;
+  policy: Policy;
+}
+
+export type Handler = (params: Params, caller: Caller) => unknown | Promise<unknown>;
+
 export function tabParam(p: Params): number {
   if (typeof p.tab !== "number" || !Number.isInteger(p.tab)) {
     throw new ProtoError("invalid_params", "`tab` (an integer tab id) is required; list tabs with tabs.list");

@@ -88,6 +88,9 @@ struct Beeust {
     /// Set after a mid-session reconnect until the next screenshot, so the
     /// agent never acts on coordinates from the old layout.
     stale_view: Arc<AtomicBool>,
+    /// This agent's identity for browser tools: a random id, and the MCP
+    /// client's name once it has introduced itself.
+    agent: Arc<std::sync::Mutex<(String, String)>>,
     tool_router: ToolRouter<Self>,
 }
 
@@ -221,6 +224,10 @@ impl Beeust {
             last_xy: Arc::new(std::sync::Mutex::new((0.0, 0.0))),
             origin: Arc::new(std::sync::Mutex::new((0, 0))),
             stale_view: Arc::new(AtomicBool::new(false)),
+            agent: Arc::new(std::sync::Mutex::new((
+                new_token().map(|t| t[4..20].to_owned()).unwrap_or_else(|_| format!("{:x}", std::process::id())),
+                "an agent".into(),
+            ))),
             tool_router: Self::tool_router() + Self::browser_router(),
         }
     }
@@ -910,6 +917,19 @@ impl ServerHandler for Beeust {
             return Err(ErrorData::invalid_params(format!("unknown prompt {}", request.name), None));
         }
         Ok(GetPromptResult::new(vec![PromptMessage::new_text(Role::User, skill_body())]).into())
+    }
+
+    async fn initialize(
+        &self,
+        request: InitializeRequestParams,
+        context: rmcp::service::RequestContext<rmcp::RoleServer>,
+    ) -> Result<InitializeResult, ErrorData> {
+        let name: String = request.client_info.name.chars().filter(|c| !c.is_control()).take(40).collect();
+        if !name.trim().is_empty() {
+            self.agent.lock().unwrap().1 = name;
+        }
+        context.peer.set_peer_info(request.clone());
+        self.negotiate_initialize(&request)
     }
 
     fn get_info(&self) -> ServerConfig {

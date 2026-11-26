@@ -20,6 +20,13 @@
   const clean = (s: string) => s.replace(/\s+/g, " ").trim();
   const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
+  let glowHost: HTMLElement | undefined;
+  let glowTimer: ReturnType<typeof setTimeout> | undefined;
+  // The tab's own favicon links, set aside while Beeust's icon is shown.
+  let savedIcons: Element[] | undefined;
+  let ourIcon: HTMLLinkElement | undefined;
+  let iconWatch: MutationObserver | undefined;
+
   // ---- element references -------------------------------------------------
   // A ref names the same element for as long as it lives in the page.
   const refOf = new WeakMap<Element, string>();
@@ -246,7 +253,9 @@
     const y = Math.round((top + bottom) / 2);
     const hit = topElementAt(x, y);
     let covered: string | undefined;
-    if (hit && hit !== el && !el.contains(hit) && !hit.contains(el)) {
+    if (hit && hit === glowHost) {
+      covered = "the Beeust agent label";
+    } else if (hit && hit !== el && !el.contains(hit) && !hit.contains(el)) {
       const role = roleOf(hit, getComputedStyle(hit)) ?? hit.tagName.toLowerCase();
       covered = `${role} ${q(nameOf(hit))}`;
     }
@@ -359,5 +368,113 @@
     return done((document.body?.innerText ?? "").includes(a.text));
   }
 
-  g.__beeust = { version: VERSION, snapshot, locate, focus, synthClick, synthType, synthKey, scroll, hasText } as never;
+  // ---- in-tab indicator -----------------------------------------------------
+  // A glow around the page and a label while an agent holds this tab. It
+  // lives in a shadow root so the page cannot style it, ignores the mouse
+  // except for its Stop button, and is left out of snapshots (it is not in
+  // <body>). It removes itself if the agent goes quiet.
+  const GLOW_MS = 125_000;
+
+  // Beeust's hexagon-and-pointer mark, so a controlled tab is easy to spot in the tab strip.
+  const ICON_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#8b5cf6" fill-rule="evenodd" ' +
+    'd="M8 .6 14.4 4.3v7.4L8 15.4 1.6 11.7V4.3ZM6.2 4.6v6.3l1.55-1.45 1.1 2.35 1.05-.5-1.1-2.3h2.1Z"/>' +
+    '<path fill="#fff" d="M6.2 4.6v6.3l1.55-1.45 1.1 2.35 1.05-.5-1.1-2.3h2.1Z"/></svg>';
+  const isIcon = (n: Node): n is HTMLLinkElement =>
+    n instanceof HTMLLinkElement && /(^|\s)(shortcut\s+)?icon(\s|$)/i.test(n.rel) && n !== ourIcon;
+
+  function setIcon() {
+    const head = document.head ?? document.documentElement;
+    if (!savedIcons) {
+      savedIcons = Array.from(document.querySelectorAll("link[rel~='icon'],link[rel='shortcut icon']"));
+      savedIcons.forEach((l) => l.remove());
+    }
+    if (!ourIcon) {
+      ourIcon = document.createElement("link");
+      ourIcon.rel = "icon";
+      ourIcon.type = "image/svg+xml";
+      ourIcon.href = `data:image/svg+xml,${encodeURIComponent(ICON_SVG)}`;
+    }
+    if (!ourIcon.isConnected) head.append(ourIcon);
+    // Single-page apps swap their icon at will: set aside whatever they add.
+    iconWatch ??= new MutationObserver((muts) => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (isIcon(n)) {
+            (savedIcons ??= []).push(n);
+            n.remove();
+          }
+        }
+      }
+    });
+    iconWatch.disconnect();
+    iconWatch.observe(head, { childList: true });
+  }
+
+  function restoreIcon() {
+    iconWatch?.disconnect();
+    iconWatch = undefined;
+    ourIcon?.remove();
+    ourIcon = undefined;
+    const head = document.head ?? document.documentElement;
+    if (savedIcons?.length) {
+      // Fresh copies: a browser may ignore a node it has already seen removed.
+      savedIcons.forEach((l) => head.append(l.cloneNode(true)));
+    } else {
+      // The page declared no icon, so the browser used /favicon.ico. Removing
+      // ours alone leaves ours showing, so ask for the default again.
+      const dflt = document.createElement("link");
+      dflt.rel = "icon";
+      dflt.href = new URL("/favicon.ico", location.href).href;
+      head.append(dflt);
+      setTimeout(() => dflt.remove(), 3_000);
+    }
+    savedIcons = undefined;
+  }
+
+  function glow(a: { label: string }) {
+    clearTimeout(glowTimer);
+    setIcon();
+    if (!glowHost || !glowHost.isConnected) {
+      const host = document.createElement("div");
+      host.setAttribute("style", "all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none");
+      const root = host.attachShadow({ mode: "closed" });
+      // One inset shadow: brightest at the screen edge, fading evenly inward
+      // all the way round (corners included), with no solid line.
+      root.innerHTML = `<style>
+        .glow{position:fixed;inset:0;pointer-events:none;animation:p 2.6s ease-in-out infinite;
+          box-shadow:inset 0 0 70px 6px rgba(139,92,246,.62),inset 0 0 160px 0 rgba(139,92,246,.22)}
+        @keyframes p{50%{opacity:.7}}
+        .pill{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;
+          padding:6px 8px 6px 14px;border-radius:999px;background:#8b5cf6;color:#fff;font:600 13px/1 system-ui,sans-serif;
+          box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:auto}
+        button{all:unset;cursor:pointer;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.28);font:600 12px/1 system-ui,sans-serif}
+        button:hover{background:rgba(0,0,0,.5)}
+      </style>
+      <div class="glow"></div>
+      <div class="pill"><span id="t"></span><button id="stop" type="button">Stop</button></div>`;
+      root.getElementById("stop")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const api = (globalThis as unknown as { browser?: typeof chrome; chrome?: typeof chrome });
+        void (api.browser ?? api.chrome)?.runtime.sendMessage({ beeustStop: true });
+      });
+      document.documentElement.append(host);
+      glowHost = host;
+      (host as unknown as { __t: Element | null }).__t = root.getElementById("t");
+    }
+    const t = (glowHost as unknown as { __t: Element | null }).__t;
+    if (t) t.textContent = `${a.label} is using this tab`;
+    glowTimer = setTimeout(unglow, GLOW_MS);
+    return done(null);
+  }
+
+  function unglow() {
+    clearTimeout(glowTimer);
+    restoreIcon();
+    glowHost?.remove();
+    glowHost = undefined;
+    return done(null);
+  }
+
+  g.__beeust = { version: VERSION, snapshot, locate, focus, synthClick, synthType, synthKey, scroll, hasText, glow, unglow } as never;
 })();

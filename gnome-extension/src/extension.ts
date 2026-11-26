@@ -470,8 +470,8 @@ export default class BeeustExtension extends Extension {
                 // the text keeps its contrast over any screen content.
                 style: `background-color: ${shade(c, 0.8)}; color: ${inkOn(shade(c, 0.8))};` +
                        'font-size: 13px; font-weight: 600; letter-spacing: 0.2px;' +
-                       'padding: 7px 18px 8px 16px; border-radius: 0 0 14px 14px;' +
-                       `box-shadow: 0 2px 10px ${rgba(c, 0.4)};`,
+                       'padding: 7px 18px 7px 16px; border-radius: 999px;' +
+                       `box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), 0 0 14px ${rgba(c, 0.45)};`,
             });
             Main.uiGroup.add_child(glow);
             Main.uiGroup.add_child(pill);
@@ -492,12 +492,16 @@ export default class BeeustExtension extends Extension {
             if (m) {
                 const [, natWidth] = pill.get_preferred_width(-1);
                 const x = m.x + Math.floor((m.width - natWidth) / 2);
+                // A floating pill, clear of the screen edge. On the primary
+                // monitor it sits just under the top bar so it never covers
+                // the clock.
+                const y = m.y + (m === Main.layoutManager.primaryMonitor ? Main.panel.height + 8 : 12);
                 // The label changes width with the state: slide to the new
                 // centre instead of jumping (unless it isn't on screen yet).
                 if (pill.opacity === 0)
-                    pill.set_position(x, m.y);
+                    pill.set_position(x, y);
                 else
-                    pill.ease({x, y: m.y, duration: GLOW_SHIFT_MS, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE});
+                    pill.ease({x, y, duration: GLOW_SHIFT_MS, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE});
             }
             // Stops the pulse where it is; every change below then eases
             // from that brightness, so nothing snaps.

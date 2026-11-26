@@ -52,11 +52,13 @@ Findings:
 - Firefox: the extension now asks for site access when the toolbar button is clicked (Firefox grants none at install). Until clicked, tools return a clear `denied` message. Firefox 158 also passes all 20 checks once site access is granted; input there is synthetic (`trusted: false`), so the OS-level fallback in Phase 3 still matters.
 - Findings: a heavily loaded machine made page loads exceed 30 s, so `tabs.open`/`page.navigate` now return `loading: true` after 20 s instead of failing.
 
-## Phase 3: Firefox parity
-- Same tools via the shared content script; synthetic input.
-- OS-level input fallback: element rect -> screen coordinates -> existing beeust mouse/keyboard (handle window offset and fractional scaling on Wayland).
-- Honest capability flags and clear "unsupported" errors.
-- Exit: same scenarios pass on both browsers.
+## Phase 3: Independent browser use (replaces "Firefox parity via OS input")
+- Decided 2026-11-25: browser use is its own thing, not computer use. Many agents drive many tabs at once, alongside a computer-use session; browser tools take no screen session and show no screen glow.
+- Per-agent identity, per-tab claims with a 2-minute idle lease, `in_use` errors, `tabs.release`, an in-tab glow, pill and favicon with a Stop button that interrupts the agent and tells it (`stopped_by_user`) so it can decide what to do (see `docs/browser-protocol.md`).
+- All input, scroll and screenshots are browser-native and work on background tabs; nothing raises a tab or touches the user's pointer. An OS-level input mode was built, tested and removed because it needed the browser visible and in front.
+- Firefox keeps synthetic DOM input (no debugger API), so sites that ignore untrusted events need computer use.
+- `blocked_sites` in `config.toml` is enforced by the extension. There is no Settings UI for it yet.
+- Verified on Chrome 158 and Firefox 158 by `browser-extension/scripts/e2e-browser.py`: every tool; two agents on two tabs at once while a third process holds a computer-use session; the user's front tabs unchanged; blocked sites refused.
 
 ## Phase 4: Safety and sessions
 - Browser tools take the existing `session` token; glow and top label show browser control.

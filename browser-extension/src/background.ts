@@ -5,7 +5,8 @@
 // documented in docs/browser-protocol.md; nothing here is specific to one
 // agent or vendor.
 
-import { ext, ProtoError, type Params } from "./ext.js";
+import { dropTab, refreshGlow, stopByUser, sweep } from "./claims.js";
+import { type Agent, type Caller, ext, type Handler, type Policy, ProtoError } from "./ext.js";
 import { trustedSupported } from "./input.js";
 import { pageMethods } from "./page.js";
 import { hasSiteAccess, tabsMethods } from "./tabs.js";
@@ -15,19 +16,23 @@ declare const __DEV__: boolean;
 const HOST = "dev.beeust.browser";
 const PROTOCOL = 1;
 
-type Handler = (params: Params) => unknown | Promise<unknown>;
-
 const handlers: Record<string, Handler> = {
   ping: async () => ({ pong: true, time: Date.now(), site_access: await hasSiteAccess() }),
   ...tabsMethods,
   ...pageMethods,
   // Development builds can be reloaded over the protocol after a rebuild.
-  ...(__DEV__ ? { "extension.reload": () => (setTimeout(() => ext.runtime.reload(), 50), {}) } : {}),
+  ...(__DEV__
+    ? {
+        "extension.reload": () => (setTimeout(() => ext.runtime.reload(), 50), {}),
+        // Stands in for the user pressing Stop in the tab, for tests.
+        "extension.stop": async (p: Record<string, unknown>) => (await stopByUser(Number(p.tab)), {}),
+      }
+    : {}),
 };
 
 /** Method groups this build implements, named as in docs/browser-protocol.md. */
 function capabilities(): string[] {
-  const caps = ["ping", "tabs", "page", "snapshot", "screenshot"];
+  const caps = ["ping", "tabs", "page", "snapshot", "screenshot", "claims"];
   if (trustedSupported) caps.push("input.trusted");
   return caps;
 }
@@ -59,14 +64,31 @@ function send(message: unknown): void {
   port?.postMessage(message);
 }
 
-async function onMessage(msg: { type?: string; id?: unknown; method?: unknown; params?: unknown }): Promise<void> {
+interface Request {
+  type?: string;
+  id?: unknown;
+  method?: unknown;
+  params?: unknown;
+  agent?: Partial<Agent>;
+  policy?: Policy;
+}
+
+async function onMessage(msg: Request): Promise<void> {
   if (msg?.type !== "request" || typeof msg.id !== "number") return; // unknown types are ignored
   const id = msg.id;
   try {
     const handler = typeof msg.method === "string" ? handlers[msg.method] : undefined;
     if (!handler) throw new ProtoError("unsupported", `unknown method '${String(msg.method)}'`);
-    const params = (msg.params && typeof msg.params === "object" ? msg.params : {}) as Params;
-    send({ type: "response", id, result: (await handler(params)) ?? null });
+    const params = (msg.params && typeof msg.params === "object" ? msg.params : {}) as Record<string, unknown>;
+    const a = msg.agent;
+    const caller: Caller = {
+      agent:
+        typeof a?.id === "string" && a.id
+          ? { id: a.id.slice(0, 64), name: String(a.name ?? "an agent").slice(0, 40) }
+          : undefined,
+      policy: msg.policy && typeof msg.policy === "object" ? msg.policy : {},
+    };
+    send({ type: "response", id, result: (await handler(params, caller)) ?? null });
   } catch (e) {
     const err = e instanceof ProtoError ? e : new ProtoError("internal", e instanceof Error ? e.message : String(e));
     send({ type: "response", id, error: { code: err.code, message: err.message } });
@@ -105,6 +127,17 @@ function connect(): void {
   }, 5_000);
 }
 
+// The user pressed Stop on a tab's indicator.
+ext.runtime.onMessage.addListener((msg: { beeustStop?: boolean }, sender) => {
+  if (msg?.beeustStop && sender.tab?.id !== undefined) void stopByUser(sender.tab.id);
+});
+
+ext.tabs.onRemoved.addListener((id) => void dropTab(id));
+// A navigation replaces the page, and the indicator with it.
+ext.tabs.onUpdated.addListener((id, info) => {
+  if (info.status === "complete") void refreshGlow(id);
+});
+
 // A service worker can be stopped and restarted; every wake-up path reconnects.
 ext.runtime.onStartup.addListener(connect);
 ext.runtime.onInstalled.addListener(connect);
@@ -117,6 +150,9 @@ ext.action.onClicked.addListener(() => {
 });
 ext.alarms.create("beeust-reconnect", { periodInMinutes: 1 });
 ext.alarms.onAlarm.addListener((a) => {
-  if (a.name === "beeust-reconnect") connect();
+  if (a.name === "beeust-reconnect") {
+    connect();
+    void sweep();
+  }
 });
 connect();

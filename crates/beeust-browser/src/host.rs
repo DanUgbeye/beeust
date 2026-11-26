@@ -158,11 +158,15 @@ async fn serve_client(stream: UnixStream, shared: Arc<Shared>) {
             let _ = tx.send(proto::error_response(id, "invalid_params", "request has no method").to_string());
             continue;
         };
-        let params = msg.get("params").cloned().unwrap_or(Value::Null);
+        let _ = method;
 
         let gid = shared.next_id.fetch_add(1, Ordering::SeqCst);
         shared.pending.lock().unwrap().insert(gid, (tx.clone(), id));
-        let frame = proto::request(gid, method, params).to_string();
+        // Forward the request as sent (the agent and policy fields ride along);
+        // only the id is replaced by the host-unique one.
+        let mut fwd = msg;
+        fwd["id"] = gid.into();
+        let frame = fwd.to_string();
         let sent = write_frame(&mut *shared.out.lock().await, frame.as_bytes()).await;
         if let Err(e) = sent {
             shared.pending.lock().unwrap().remove(&gid);

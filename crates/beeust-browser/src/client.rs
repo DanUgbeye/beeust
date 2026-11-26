@@ -89,6 +89,8 @@ async fn read_hello<R: tokio::io::AsyncBufRead + Unpin>(r: &mut R) -> io::Result
 /// An open connection to one browser's extension.
 pub struct Connection {
     hello: Hello,
+    /// Fields added to every request (who is asking, and the user's policy).
+    extra: Option<Value>,
     writer: Mutex<OwnedWriteHalf>,
     pending: Pending,
     next_id: AtomicU64,
@@ -105,11 +107,17 @@ impl Connection {
             .map_err(|_| anyhow!("the browser host did not say hello"))??;
         let pending: Pending = Default::default();
         let reader = tokio::spawn(read_responses(lines, pending.clone()));
-        Ok(Self { hello, writer: Mutex::new(writer), pending, next_id: AtomicU64::new(1), reader })
+        Ok(Self { hello, extra: None, writer: Mutex::new(writer), pending, next_id: AtomicU64::new(1), reader })
     }
 
     pub fn hello(&self) -> &Hello {
         &self.hello
+    }
+
+    /// Attach fields (for example `agent` and `policy`) to every request.
+    pub fn with_context(mut self, extra: Value) -> Self {
+        self.extra = Some(extra);
+        self
     }
 
     /// Send a request and wait for its response. A browser-side failure comes
@@ -119,7 +127,15 @@ impl Connection {
         let (tx, rx) = oneshot::channel();
         self.pending.lock().unwrap().insert(id, tx);
 
-        let line = proto::request(id, method, params).to_string();
+        let mut msg = proto::request(id, method, params);
+        if let Some(Value::Object(extra)) = &self.extra {
+            for (k, v) in extra {
+                if !matches!(k.as_str(), "type" | "id" | "method" | "params") {
+                    msg[k] = v.clone();
+                }
+            }
+        }
+        let line = msg.to_string();
         let sent = async {
             let mut w = self.writer.lock().await;
             w.write_all(line.as_bytes()).await?;

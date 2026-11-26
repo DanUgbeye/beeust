@@ -39,10 +39,13 @@ Every message is a JSON object with a `type` field.
 ### `request` (client -> host -> extension)
 
 ```json
-{ "type": "request", "id": 7, "method": "ping", "params": {} }
+{ "type": "request", "id": 7, "method": "page.click", "params": { "tab": 12, "ref": "e5" },
+  "agent": { "id": "9f2c41aa7b10", "name": "claude-code" },
+  "policy": { "blocked_sites": ["mybank.com"] } }
 ```
 
 `id` is a client-chosen unsigned integer, unique per connection. `params` is optional.
+`agent` says who is asking: `id` is random and unique per agent process, `name` is only for people (usually the MCP client's name). Methods that act on a tab require it. `policy` carries the user's current rules and is sent with every request so changes apply at once; the extension enforces `blocked_sites` (a host and its subdomains) against every tab it touches, including after redirects.
 
 ### `response` (extension -> host -> client)
 
@@ -61,7 +64,16 @@ Exactly one of `result` or `error`:
 
 ## Error codes
 
-`unsupported` (method or capability missing in this browser), `invalid_params`, `not_found` (tab or element), `denied` (blocked by user policy), `timeout`, `internal`. Hosts and clients also synthesise `disconnected` and `timeout` locally.
+`unsupported` (method or capability missing in this browser), `invalid_params`, `not_found` (tab or element), `in_use` (tab held by another agent), `stopped_by_user` (the user pressed Stop on the tab; sent once, then the tab is free to use again), `not_clickable`, `denied` (blocked by user policy), `timeout`, `internal`. Hosts and clients also synthesise `disconnected` and `timeout` locally.
+
+## Agents, claims and the user's view
+
+Browser work is independent of the computer-use screen: no session, no screen glow, nothing shared with other agents except the tab table below.
+
+- **Claims.** A tab is claimed by the first agent that acts on it (or opens it). It stays that agent's until 2 minutes pass without a request from it, it calls `tabs.release`, the tab closes, or the user presses **Stop** in the tab. A different agent asking for a claimed tab gets `in_use`, naming the holder and how long it has been idle. Agents on different tabs never wait for each other.
+- **In-tab indicator.** A claimed tab shows a glow that fades evenly inward from the page edges and a floating pill reading "<agent> is using this tab" with a **Stop** button, drawn by the extension in a closed shadow root. The tab's favicon is replaced by Beeust's while the claim lasts, and the page's own is restored when it ends. None of this is part of snapshots, and it removes itself when the claim lapses.
+- **Stop.** Pressing Stop ends the agent's work on the tab: the claim, glow and favicon go away, and anything the agent was waiting on in that tab is cut short. The tab is **not** locked: the agent is told once, on its next call (or immediately, if it was mid-wait), with the error `stopped_by_user`, and then decides for itself whether to tell the user it was stopped or to take the tab again by calling a tool on it. Any other agent may also take the tab at any time.
+- **Never the user's view.** No method raises a tab, focuses a window or moves the user's mouse or keyboard. New tabs open in the background (the extension restores the user's front tab if the browser switches to the new one anyway). Input and screenshots work on background tabs: Chromium uses the debugger API (focus emulation on) and Firefox uses DOM events and its per-tab capture. Real OS-level input is computer use, not browser use.
 
 ## Methods
 
@@ -70,10 +82,10 @@ All methods below are part of protocol 1. A browser advertises a method group in
 | Capability | Method | Params | Result |
 |---|---|---|---|
 | `ping` | `ping` | none | `{ pong: true, time }` |
-| `tabs` | `tabs.list` | none | `{ tabs: [{ id, window, active, title, url }] }` |
+| `tabs` | `tabs.list` | none | `{ tabs: [{ id, window, active, status, title, url, claimed_by, yours }] }` |
 | `tabs` | `tabs.open` | `url`, `active?` (default true) | `{ tab, loading }`; waits up to 20 s for the page to load, and `loading: true` means it is still going (the tab exists and can be used or closed) |
 | `tabs` | `tabs.close` | `tab` (only tabs `tabs.open` created) | `{}` |
-| `tabs` | `tabs.activate` | `tab` | `{}` |
+| `claims` | `tabs.release` | `tab` | `{}`: give a claimed tab back |
 | `page` | `page.navigate` | `tab`, `url` or `action` (`back`/`forward`/`reload`) | `{ tab, url, title, loading }`; same loading rule as `tabs.open` |
 | `snapshot` | `page.snapshot` | `tab` | `{ tab, url, title, text, truncated }` |
 | `page` | `page.click` | `tab`, `ref`, `double?` | `{ tab, trusted }` |

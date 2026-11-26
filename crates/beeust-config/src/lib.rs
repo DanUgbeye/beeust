@@ -20,6 +20,9 @@ pub struct Config {
     pub border_width: u32,
     /// Desktop app ids (e.g. "org.gnome.Nautilus.desktop") agents may not touch.
     pub blocked_apps: Vec<String>,
+    /// Websites agents may not use through the browser tools: a host name such
+    /// as "mybank.com" also blocks its subdomains.
+    pub blocked_sites: Vec<String>,
     /// Black out blocked apps' windows in screenshots.
     pub redact_blocked: bool,
     /// Refuse to act when the GNOME Shell extension isn't running (it provides
@@ -51,6 +54,7 @@ impl Default for Config {
             custom_color: None,
             border_width: 6,
             blocked_apps: Vec::new(),
+            blocked_sites: Vec::new(),
             redact_blocked: true,
             require_extension: true,
             max_screenshot_width: 1280,
