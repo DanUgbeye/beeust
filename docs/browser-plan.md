@@ -75,7 +75,7 @@ Findings:
 
 ## Phase 6: Packaging and distribution
 Status (2026-11-26): built; waiting on accounts only you have.
-- Done: licence (MIT OR Apache-2.0), one version from `Cargo.toml`, release manifests that ask for nothing sensitive at install (all-sites access and the Chromium debugger are optional, requested from the popup's **Allow** button), icons, a toolbar popup and first-run welcome page (app connection, permissions, agents using tabs with Stop and Stop all), `npm run package` with checks that refuse a build containing dev hooks, and `beeust install` / `uninstall` / `status` registering the native host for Chrome, Chromium, Edge, Brave and Firefox (never touching a file that is not Beeust's).
+- Done: licence (MIT OR Apache-2.0), one version from `Cargo.toml`, release manifests that ask for no website access at install (all-sites access is optional, requested from the popup's **Allow** button; Chrome's `debugger` cannot be optional, so Chrome builds declare it up front, and the install warning says so), icons, a toolbar popup and first-run welcome page (app connection, permissions, agents using tabs with Stop and Stop all), `npm run package` with checks that refuse a build containing dev hooks, and `beeust install` / `uninstall` / `status` registering the native host for Chrome, Chromium, Edge, Brave and Firefox (never touching a file that is not Beeust's).
 - Release channels chosen: Firefox listed on addons.mozilla.org, Firefox signed self-hosted `.xpi`, GitHub zips for Chrome-family browsers. Chrome Web Store later.
 - Needs you: AMO submission and API keys, signing, the GitHub release, the first run of a clean release install on a fresh browser profile. Steps in `docs/releasing.md`; listing text in `docs/store-listing.md`; privacy in `PRIVACY.md`.
 - Not done: CI release workflow, a packaged binary (.deb), Chrome Web Store ID, publishing the GNOME extension.
@@ -83,4 +83,4 @@ Status (2026-11-26): built; waiting on accounts only you have.
 ## Risks
 - Snap confinement (Phase 0).
 - Wayland coordinate mapping with fractional scaling.
-- Chrome Web Store review of `debugger` and host permissions; request optionally at runtime.
+- Chrome Web Store review of `debugger` and host permissions; host access is requested optionally at runtime; `debugger` cannot be (Chrome refuses an optional request for it, verified on Chrome 158).

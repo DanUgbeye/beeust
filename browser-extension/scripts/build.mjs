@@ -6,9 +6,10 @@
 // never stop at a prompt), pin the unpacked extension's ID with a throwaway key
 // and include the extension.reload / extension.stop test hooks.
 //
-// Release builds ask for nothing sensitive at install: website access and, on
-// Chromium, the debugger are optional and requested from the popup when the
-// user clicks Allow. No dev key, no test hooks. The version comes from the
+// Release builds ask for no website access at install: it is optional and
+// requested from the popup when the user clicks Allow. (Chrome's `debugger`
+// permission cannot be optional, so Chrome builds declare it up front.) No dev
+// key, no test hooks. The version comes from the
 // workspace Cargo.toml so the app and the extension never disagree about it.
 import { build } from "esbuild";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -36,8 +37,9 @@ const targets = {
   chrome: (m) => {
     m.key = KEY;
     m.background = { service_worker: "background.js" };
-    if (release) m.optional_permissions = ["debugger"];
-    else m.permissions.push("debugger");
+    // Chrome does not allow `debugger` to be optional (a request for it is refused),
+    // so it is a normal permission in every Chrome build.
+    m.permissions.push("debugger");
   },
   firefox: (m) => {
     m.background = { scripts: ["background.js"] };

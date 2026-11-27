@@ -31,7 +31,7 @@ Let AI agents that the user runs on their own computer operate browser tabs, wit
 | `storage` | Remembers across background-script restarts which tabs an agent holds and which tabs Beeust opened (so it only closes those). |
 | `alarms` | Reconnects to the Beeust app after it restarts, and ends claims on tabs an agent has stopped using. |
 | Access to all websites (optional, asked on first use) | Agents may be asked to work on any site, so the user grants access once for all sites; the user's blocked-sites list and per-tab Stop narrow it. |
-| `debugger` (optional, Chromium only, asked on first use) | Sends real clicks and typing and takes screenshots in background tabs, which sites require and which no other extension API provides. The browser shows its own "debugging this browser" notice while it is used. |
+| `debugger` (Chrome and Chromium only; Chrome does not allow it to be optional, so it is declared at install) | Sends real clicks and typing and takes screenshots in background tabs, which sites require and which no other extension API provides. The browser shows its own "debugging this browser" notice while it is used. |
 
 ## Data use disclosure
 Collects no data. No data is sold or transferred to third parties by the extension. Page content is passed to the Beeust app on the user's own computer when the user directs an agent to use a tab.

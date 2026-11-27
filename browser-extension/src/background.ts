@@ -179,8 +179,6 @@ async function status() {
     lastError: link.lastError,
     siteAccess: await hasSiteAccess(),
     trustedInput: trustedSupported(),
-    // Chromium builds can offer trusted input; Firefox has no such permission.
-    canOfferTrustedInput: (manifest.optional_permissions ?? []).includes("debugger" as never),
     agents: tabs,
   };
 }

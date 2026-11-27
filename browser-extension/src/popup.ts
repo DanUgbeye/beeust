@@ -12,8 +12,6 @@ interface Status {
   protocolMismatch: boolean;
   lastError?: string;
   siteAccess: boolean;
-  trustedInput: boolean;
-  canOfferTrustedInput: boolean;
   agents: { tab: number; agent: string; title: string; url: string }[];
 }
 
@@ -37,10 +35,7 @@ function render(s: Status) {
 
   dot("site-dot", s.siteAccess);
   $("site-text").textContent = s.siteAccess ? "Can use the sites you open for agents" : "No access to websites yet";
-  $("trusted-row").hidden = !s.canOfferTrustedInput;
-  dot("trusted-dot", s.trustedInput);
-  $("trusted-text").textContent = s.trustedInput ? "Real clicks and typing (debugger) allowed" : "Real clicks and typing not allowed yet";
-  const missing = !s.siteAccess || (s.canOfferTrustedInput && !s.trustedInput);
+  const missing = !s.siteAccess;
   $("allow").hidden = !missing;
   $("allow-help").hidden = !missing;
 
@@ -75,13 +70,14 @@ async function refresh() {
 
 // The request must come straight from this click, so it is made here and not in the background.
 $("allow").addEventListener("click", async () => {
-  const s = await send<Status>({ beeustStatus: true });
-  const request: { origins: string[]; permissions?: string[] } = { origins: ["<all_urls>"] };
-  if (s.canOfferTrustedInput) request.permissions = ["debugger"];
+  const result = $("allow-result");
+  result.textContent = "";
   try {
-    await ext.permissions.request(request as chrome.permissions.Permissions);
-  } catch {
-    // declined, or the browser refused: the status below shows what is still missing
+    // Called straight from the click, before any await, so the browser sees the user gesture.
+    const granted = await ext.permissions.request({ origins: ["<all_urls>"] });
+    if (!granted) result.textContent = "The browser did not grant access (it was declined or dismissed).";
+  } catch (e) {
+    result.textContent = `The browser refused the request: ${e instanceof Error ? e.message : String(e)}`;
   }
   void refresh();
 });

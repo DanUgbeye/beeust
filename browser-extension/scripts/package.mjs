@@ -27,10 +27,8 @@ for (const target of ["chrome", "firefox"]) {
 
   must(!manifest.host_permissions, where("host_permissions must be optional in a release (found required ones)"));
   must(manifest.optional_host_permissions?.includes("<all_urls>"), where("all-sites access must be requested on first use"));
-  must(!(manifest.permissions ?? []).includes("debugger"), where("`debugger` must be optional, not required"));
-  if (target === "chrome") {
-    must(manifest.optional_permissions?.includes("debugger"), where("`debugger` should be an optional permission"));
-  }
+  must(!(manifest.optional_permissions ?? []).includes("debugger"), where("`debugger` cannot be optional (Chrome refuses to grant it)"));
+  must((manifest.permissions ?? []).includes("debugger") === (target === "chrome"), where("`debugger` must be declared in Chrome and only in Chrome"));
   must(manifest.version && /^\d+\.\d+\.\d+$/.test(manifest.version), where("version is missing or not x.y.z"));
   must(manifest.action?.default_popup === "popup.html", where("no popup"));
 
