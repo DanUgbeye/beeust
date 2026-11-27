@@ -8,6 +8,8 @@ Beeust lets AI agents see and control your Ubuntu desktop through MCP tools. Age
 | `crates/beeust-settings` | Rust (GTK4 + libadwaita) | Settings app: pause switch, blocked apps, border style, revoke access |
 | `crates/beeust-config` | Rust | Settings file shared by the server and the app (`~/.config/beeust/config.toml`) |
 | `gnome-extension` | TypeScript → GJS | Draws the screen glow and reports windows over D-Bus (`org.beeust.Shell`) |
+| `crates/beeust-browser` | Rust | Native-messaging host and client for the browser extension (browser control) |
+| `browser-extension` | TypeScript | Chrome and Firefox extension: tabs, page snapshot, input, in-tab glow |
 
 ## Why there's a GNOME Shell extension
 On Wayland, a normal app can't draw over other windows or see which app is focused. Only GNOME Shell can. The extension is the trusted piece that:
@@ -58,6 +60,21 @@ For every agent tool it finds, this registers the MCP server and installs the `b
 Only harnesses that are already installed are touched. Each config file is backed up once as `<file>.beeust-backup` before it's first changed, and JSON files with comments are skipped with manual instructions. `--only codex,cursor` limits it to some harnesses, and `beeust uninstall` reverses everything. For any other agent app, `beeust config` prints a ready-to-paste MCP config (`--format json|vscode|opencode|toml|command`, `--skill` prints the usage guide); Settings → Agent apps → Other app shows the same. Any other MCP client can read the same guide as the MCP prompt `beeust-computer-use`.
 Tools: `start_session`, `end_session`, `screenshot`, `list_windows`, `mouse_move`, `click`, `drag`, `scroll`, `type_text`, `key`, `wait` (all except `start_session` take the `session` token), and `screen_info` (status; no token). Coordinates are in the pixel space of the latest screenshot.
 
+## Browser control (separate from computer use)
+Agents can also work **inside your web browser** without taking the screen. This is independent of computer-use sessions: no session token, no screen glow, and any number of agents can use different tabs at the same time, even while another agent holds the screen. A Chrome, Edge, Brave or Firefox extension talks to the Beeust app over native messaging.
+
+- **Tools:** `browser_status`, `browser_tabs` (`list`, `open`, `close`, `release`), `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_press_key`, `browser_scroll`, `browser_wait`, `browser_screenshot`. Agents read pages as a compact outline with element refs, so clicking and typing don't depend on pixels.
+- **Always visible:** a tab an agent uses glows, shows a pill with the agent's name and a **Stop** button, and carries Beeust's icon. Stop interrupts the agent and tells it, so it can decide whether to carry on or ask you.
+- **Safe by default:** page text is marked as untrusted data for the model, password and card fields are left out of it, only `http(s)` pages open, agents can only close tabs they opened, and sites on your blocked list (`blocked_sites` in `~/.config/beeust/config.toml`) are refused, including after redirects.
+
+Set it up:
+```bash
+./target/release/beeust install        # also registers the native host with every browser it finds
+```
+then restart your browser and install the extension: from the [releases page](https://github.com/DanUgbeye/beeust/releases) (Firefox: the signed `.xpi`; Chrome, Edge, Brave: unzip and **Load unpacked**). A welcome page opens; press **Allow access**. `beeust status` shows which browsers are registered. Details: [`docs/browser-protocol.md`](docs/browser-protocol.md) (the open protocol, so other tools can speak it), [`PRIVACY.md`](PRIVACY.md), and [`docs/releasing.md`](docs/releasing.md) for maintainers.
+
+On Linux, Chrome and Firefox are supported, including Firefox as a snap. Chromium installed as a snap is not verified.
+
 ## Testing without touching your desktop
 ```bash
 cargo test
@@ -68,3 +85,6 @@ dbus-run-session -- bash -c 'gnome-shell --devkit --wayland & sleep 8; ./target/
 ## Known limitations
 - `type_text` drops characters that aren't on the active keyboard layout (é, —, emoji).
 - One monitor is captured; window coordinates assume that monitor starts at (0, 0).
+
+## License
+MIT OR Apache-2.0, at your option. See [`LICENSE-MIT`](LICENSE-MIT) and [`LICENSE-APACHE`](LICENSE-APACHE).

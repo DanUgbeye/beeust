@@ -4,5 +4,5 @@
   "description": "Shows a border while an AI agent controls the desktop through Beeust, and tells Beeust which windows are open so blocked apps stay off-limits.",
   "shell-version": ["46", "47", "48", "49", "50"],
   "version": 1,
-  "url": "https://github.com/"
+  "url": "https://github.com/DanUgbeye/beeust"
 }

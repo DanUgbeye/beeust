@@ -5,7 +5,7 @@
 // documented in docs/browser-protocol.md; nothing here is specific to one
 // agent or vendor.
 
-import { dropTab, refreshGlow, stopByUser, sweep } from "./claims.js";
+import { currentClaims, dropTab, refreshGlow, stopByUser, sweep } from "./claims.js";
 import { type Agent, type Caller, ext, type Handler, type Policy, ProtoError } from "./ext.js";
 import { trustedSupported } from "./input.js";
 import { pageMethods } from "./page.js";
@@ -33,7 +33,7 @@ const handlers: Record<string, Handler> = {
 /** Method groups this build implements, named as in docs/browser-protocol.md. */
 function capabilities(): string[] {
   const caps = ["ping", "tabs", "page", "snapshot", "screenshot", "claims"];
-  if (trustedSupported) caps.push("input.trusted");
+  if (trustedSupported()) caps.push("input.trusted");
   return caps;
 }
 
@@ -56,6 +56,9 @@ function hello() {
   };
 }
 
+/** What the popup shows about the link to the Beeust app. */
+const link: { hostVersion?: string; hostProtocol?: number; lastError?: string; connectedAt?: number } = {};
+
 let port: chrome.runtime.Port | undefined;
 let retryMs = 1_000;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -73,7 +76,14 @@ interface Request {
   policy?: Policy;
 }
 
-async function onMessage(msg: Request): Promise<void> {
+async function onMessage(msg: Request & { host_version?: string; protocol?: number }): Promise<void> {
+  if (msg?.type === "welcome") {
+    link.hostVersion = String(msg.host_version ?? "").slice(0, 32) || undefined;
+    link.hostProtocol = typeof msg.protocol === "number" ? msg.protocol : undefined;
+    link.connectedAt = Date.now();
+    link.lastError = undefined;
+    return;
+  }
   if (msg?.type !== "request" || typeof msg.id !== "number") return; // unknown types are ignored
   const id = msg.id;
   try {
@@ -97,11 +107,11 @@ async function onMessage(msg: Request): Promise<void> {
 
 function scheduleRetry(): void {
   clearTimeout(retryTimer);
-  retryTimer = setTimeout(connect, retryMs);
+  retryTimer = setTimeout(() => void connect(), retryMs);
   retryMs = Math.min(retryMs * 2, 30_000);
 }
 
-function connect(): void {
+async function connect(): Promise<void> {
   if (port) return;
   let p: chrome.runtime.Port;
   try {
@@ -117,6 +127,10 @@ function connect(): void {
     // Chromium reports the reason in runtime.lastError, Firefox on the port.
     const reason = ext.runtime.lastError?.message ?? (p as { error?: { message?: string } }).error?.message;
     console.info("[beeust] native host disconnected:", reason ?? "closed");
+    link.hostVersion = undefined;
+    link.hostProtocol = undefined;
+    link.connectedAt = undefined;
+    link.lastError = reason ?? "the connection closed";
     port = undefined;
     scheduleRetry();
   });
@@ -127,10 +141,49 @@ function connect(): void {
   }, 5_000);
 }
 
-// The user pressed Stop on a tab's indicator.
-ext.runtime.onMessage.addListener((msg: { beeustStop?: boolean }, sender) => {
-  if (msg?.beeustStop && sender.tab?.id !== undefined) void stopByUser(sender.tab.id);
+// Messages from the page indicator (Stop) and from the popup.
+ext.runtime.onMessage.addListener((msg: Record<string, unknown>, sender, sendResponse) => {
+  if (msg?.beeustStop && sender.tab?.id !== undefined) {
+    void stopByUser(sender.tab.id);
+  } else if (msg?.beeustStatus) {
+    void status().then(sendResponse);
+    return true; // answer asynchronously
+  } else if (typeof msg?.beeustStopTab === "number") {
+    void stopByUser(msg.beeustStopTab).then(() => sendResponse({}));
+    return true;
+  } else if (msg?.beeustStopAll) {
+    void currentClaims()
+      .then((c) => Promise.all(Object.keys(c).map((id) => stopByUser(Number(id)))))
+      .then(() => sendResponse({}));
+    return true;
+  }
+  return undefined;
 });
+
+/** Everything the popup shows, gathered here so the popup stays a plain view. */
+async function status() {
+  const claims = await currentClaims();
+  const tabs = await Promise.all(
+    Object.entries(claims).map(async ([id, c]) => {
+      const t = await ext.tabs.get(Number(id)).catch(() => undefined);
+      return { tab: Number(id), agent: c.name, title: t?.title ?? "", url: t?.url ?? "" };
+    }),
+  );
+  const manifest = ext.runtime.getManifest();
+  return {
+    version: manifest.version,
+    protocol: PROTOCOL,
+    connected: link.hostVersion !== undefined,
+    hostVersion: link.hostVersion,
+    protocolMismatch: link.hostProtocol !== undefined && link.hostProtocol !== PROTOCOL,
+    lastError: link.lastError,
+    siteAccess: await hasSiteAccess(),
+    trustedInput: trustedSupported(),
+    // Chromium builds can offer trusted input; Firefox has no such permission.
+    canOfferTrustedInput: (manifest.optional_permissions ?? []).includes("debugger" as never),
+    agents: tabs,
+  };
+}
 
 ext.tabs.onRemoved.addListener((id) => void dropTab(id));
 // A navigation replaces the page, and the indicator with it.
@@ -139,20 +192,24 @@ ext.tabs.onUpdated.addListener((id, info) => {
 });
 
 // A service worker can be stopped and restarted; every wake-up path reconnects.
-ext.runtime.onStartup.addListener(connect);
-ext.runtime.onInstalled.addListener(connect);
-ext.action.onClicked.addListener(() => {
-  connect();
-  // Firefox does not grant site access at install: the user grants it by
-  // clicking the toolbar button, which is the gesture this request needs.
-  // Chromium already has it, so this resolves at once there.
-  void ext.permissions.request({ origins: ["<all_urls>"] }).catch(() => undefined);
+ext.runtime.onStartup.addListener(() => void connect());
+ext.runtime.onInstalled.addListener((details) => {
+  void connect();
+  // Release builds open the welcome page once, so a new user sees what to do next.
+  if (!__DEV__ && details.reason === "install") void ext.tabs.create({ url: ext.runtime.getURL("popup.html?welcome=1") });
+});
+// When the user grants access, reconnect so the app is told the new capabilities.
+ext.permissions.onAdded.addListener(() => {
+  port?.disconnect();
+  port = undefined;
+  link.hostVersion = undefined;
+  void connect();
 });
 ext.alarms.create("beeust-reconnect", { periodInMinutes: 1 });
 ext.alarms.onAlarm.addListener((a) => {
   if (a.name === "beeust-reconnect") {
-    connect();
+    void connect();
     void sweep();
   }
 });
-connect();
+void connect();

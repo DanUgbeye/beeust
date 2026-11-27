@@ -14,6 +14,7 @@ use anyhow::{Context, Result, bail};
 use serde_json::{Map, Value, json};
 
 use crate::SKILL_MD;
+use crate::native_host;
 
 const NAME: &str = "beeust";
 const SKILL_DIR: &str = "beeust-computer-use";
@@ -139,7 +140,12 @@ pub fn parse_args(args: &[String]) -> Result<Opts> {
             "-h" | "--help" => {
                 println!(
                     "usage: beeust install|uninstall [--dry-run] [--only {}]",
-                    harnesses().iter().map(|h| h.id).collect::<Vec<_>>().join(",")
+                    harnesses()
+                        .iter()
+                        .map(|h| h.id)
+                        .chain(native_host::browsers().iter().map(|b| b.id))
+                        .collect::<Vec<_>>()
+                        .join(",")
                 );
                 std::process::exit(0);
             }
@@ -154,9 +160,10 @@ pub fn run(o: Opts) -> Result<()> {
     let bin = bin.to_str().context("binary path isn't UTF-8")?.to_owned();
     let all = harnesses();
     if let Some(only) = &o.only {
+        let browsers = native_host::browsers();
         for id in only {
-            if !all.iter().any(|h| h.id == id) {
-                bail!("unknown harness {id}");
+            if !all.iter().any(|h| h.id == id) && !browsers.iter().any(|b| b.id == id) {
+                bail!("unknown harness or browser {id}");
             }
         }
     }
@@ -187,12 +194,36 @@ pub fn run(o: Opts) -> Result<()> {
             report("skill", skill, &mut failures);
         }
     }
+    // Browsers: let the Beeust browser extension reach this binary.
+    let browsers = native_host::browsers();
+    let mut any_browser = false;
+    let mut registered = false;
+    for b in &browsers {
+        if o.only.as_ref().is_some_and(|only| !only.iter().any(|i| i == b.id)) {
+            continue;
+        }
+        if !any_browser {
+            println!("\nBrowsers (for the Beeust browser extension)");
+            any_browser = true;
+        }
+        if !b.detect_exists() {
+            println!("· {:<18} not installed, skipped", b.name);
+            continue;
+        }
+        println!("● {}", b.name);
+        let r = native_host::apply(b, &bin, o.uninstall, o.dry_run);
+        registered |= r.is_ok();
+        report("native host", r, &mut failures);
+    }
     println!();
     if failures > 0 {
         println!("{failures} step(s) need attention (see above).");
     }
     if !o.uninstall && !o.dry_run {
         println!("Restart your agent apps so they pick up Beeust.");
+        if registered {
+            println!("Then install the Beeust browser extension in your browser and restart it.");
+        }
     }
     Ok(())
 }
@@ -322,6 +353,11 @@ pub fn print_status(json: bool) -> Result<()> {
             _ => "MCP ✗".to_owned(),
         };
         println!("● {:<18} {mcp:<10} skill {}   {}", s.name, if s.skill { "✓" } else { "✗" }, s.config);
+    }
+    let bin = std::env::current_exe()?.canonicalize()?.to_string_lossy().into_owned();
+    println!();
+    for b in native_host::browsers() {
+        println!("{}", native_host::status_line(&b, &bin));
     }
     Ok(())
 }

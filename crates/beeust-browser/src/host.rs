@@ -61,7 +61,7 @@ pub async fn run() -> Result<()> {
 }
 
 /// Serve until the extension side closes. `dir` is where the socket goes.
-pub async fn serve<R, W>(mut input: R, output: W, dir: PathBuf) -> Result<()>
+pub async fn serve<R, W>(mut input: R, mut output: W, dir: PathBuf) -> Result<()>
 where
     R: AsyncRead + Unpin,
     W: AsyncWrite + Send + Unpin + 'static,
@@ -76,6 +76,15 @@ where
         }
     };
     hello.host_pid = Some(std::process::id());
+
+    // Tell the extension who it is talking to, so its popup can show the
+    // app's version and notice a mismatch. Old extensions ignore unknown types.
+    let welcome = serde_json::json!({
+        "type": "welcome",
+        "host_version": env!("CARGO_PKG_VERSION"),
+        "protocol": proto::PROTOCOL_VERSION,
+    });
+    write_frame(&mut output, welcome.to_string().as_bytes()).await.context("writing to the browser")?;
 
     std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
     std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))?;
@@ -219,6 +228,10 @@ mod tests {
         let host = tokio::spawn(serve(host_in, host_out, dir.clone()));
 
         write_frame(&mut ext_tx, hello().to_string().as_bytes()).await.unwrap();
+        let welcome: Value = serde_json::from_slice(&read_frame(&mut ext_rx).await.unwrap().unwrap()).unwrap();
+        assert_eq!(welcome["type"], "welcome");
+        assert_eq!(welcome["host_version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(welcome["protocol"], 1);
         let sock = wait_for_socket(&dir).await;
         assert!(sock.file_name().unwrap().to_str().unwrap().starts_with("chrome-"));
 
@@ -258,6 +271,7 @@ mod tests {
         let (host_out, mut ext_rx) = duplex(1 << 16);
         let host = tokio::spawn(serve(host_in, host_out, dir.clone()));
         write_frame(&mut ext_tx, hello().to_string().as_bytes()).await.unwrap();
+        let _welcome = read_frame(&mut ext_rx).await.unwrap().unwrap();
         let sock = wait_for_socket(&dir).await;
         let c = Connection::connect(&sock).await.unwrap();
 

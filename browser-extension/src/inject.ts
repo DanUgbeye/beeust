@@ -2,6 +2,10 @@
 
 import { ext, ProtoError } from "./ext.js";
 
+async function hasSiteAccess(): Promise<boolean> {
+  return ext.permissions.contains({ origins: ["<all_urls>"] });
+}
+
 type Envelope<T> = { ok: true; value: T } | { ok: false; code: string; message: string };
 
 export async function content<T = unknown>(tabId: number, op: string, args: object = {}): Promise<T> {
@@ -21,10 +25,13 @@ export async function content<T = unknown>(tabId: number, op: string, args: obje
     if (e instanceof ProtoError) throw e;
     const msg = e instanceof Error ? e.message : String(e);
     if (/No tab with id|Invalid tab/i.test(msg)) throw new ProtoError("not_found", `no tab ${tabId}`);
-    if (/Missing host permission/i.test(msg)) {
+    // Browsers word this differently (Firefox: "Missing host permission", Chromium:
+    // "Cannot access contents of url … must request permission"), so ask the
+    // browser whether site access is missing rather than matching its text.
+    if (/Missing host permission|must request permission/i.test(msg) || !(await hasSiteAccess())) {
       throw new ProtoError(
         "denied",
-        "the browser extension has no access to websites yet; ask the user to click the Beeust toolbar button and allow access",
+        "the browser extension has no access to websites yet; ask the user to open the Beeust toolbar popup and press Allow access",
       );
     }
     // Browser pages, the web store and similar places never allow scripts.

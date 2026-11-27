@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beeust Browser Control</title>
+<style>
+  :root { color-scheme: light dark; --accent: #8b5cf6; --ok: #15803d; --bad: #b91c1c; --line: color-mix(in srgb, currentColor 16%, transparent); }
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; }
+  main { box-sizing: border-box; width: 360px; padding: 16px; }
+  body.welcome main { width: auto; max-width: 440px; margin: 40px auto; padding: 24px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  header img { width: 32px; height: 32px; }
+  h1 { font-size: 16px; margin: 0; }
+  header small { display: block; opacity: .65; font-size: 12px; }
+  .intro { display: none; margin: 0 0 16px; }
+  body.welcome .intro { display: block; }
+  section { border-top: 1px solid var(--line); padding: 12px 0; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; opacity: .65; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #888; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  p { margin: 6px 0; } .muted { opacity: .7; font-size: 13px; }
+  code { display: block; margin: 6px 0; padding: 6px 8px; border-radius: 6px; background: var(--line); font: 12px ui-monospace, monospace; user-select: all; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); padding: 6px 12px; background: transparent; color: inherit; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+  li .what { flex: 1; min-width: 0; } li .what b { display: block; }
+  li .what span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .7; font-size: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon-48.png" alt="">
+    <div><h1>Beeust Browser Control</h1><small id="version"></small></div>
+  </header>
+
+  <p class="intro">Beeust lets the AI agents <em>you</em> run work in your browser tabs, in the background, without taking over your screen. A purple glow and a Stop button appear on any tab an agent is using. Two things to set up:</p>
+
+  <section>
+    <h2>1. The Beeust app</h2>
+    <div class="row"><span class="dot" id="link-dot"></span><strong id="link-text">Checking…</strong></div>
+    <div id="link-help" hidden>
+      <p class="muted">This extension talks to the Beeust app on your computer. Install it, then run:</p>
+      <code>beeust install</code>
+      <p class="muted">and restart your browser. <span id="link-error"></span></p>
+    </div>
+    <p class="muted" id="mismatch" hidden>The app and this extension speak different versions. Update whichever is older.</p>
+  </section>
+
+  <section>
+    <h2>2. Access</h2>
+    <div class="row"><span class="dot" id="site-dot"></span><span id="site-text"></span></div>
+    <div class="row" id="trusted-row"><span class="dot" id="trusted-dot"></span><span id="trusted-text"></span></div>
+    <p class="muted" id="allow-help">Agents can use any open tab that no other agent is using, and only after you allow this. Page contents go to the agent app you run on your computer and nowhere else.</p>
+    <button class="primary" id="allow" hidden>Allow access</button>
+  </section>
+
+  <section>
+    <h2>Agents using tabs</h2>
+    <p class="muted" id="none">No agent is using a tab right now.</p>
+    <ul id="agents"></ul>
+    <button id="stop-all" hidden>Stop all</button>
+  </section>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

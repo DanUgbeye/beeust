@@ -7,7 +7,7 @@ Ubuntu ships Firefox and Chromium as snaps. Snap confinement can block native me
 
 ## Phase 0: Spike
 - Test native messaging end to end: Chrome `.deb`, snap Firefox, non-snap Firefox.
-- Hello-world extension plus stub host. See `spike/native-messaging/`.
+- Hello-world extension plus stub host (a throwaway; removed after Phase 1, kept in git history at `97a10e8`).
 - Exit: a table of what works per install type.
 
 ### Phase 0 results (2026-11-25, Ubuntu 26.04, Wayland)
@@ -26,19 +26,19 @@ Findings:
 - Chrome's profile picker lists many profiles; install must target an explicit profile.
 
 ## Phase 1: Protocol and skeleton
-- `beeust-browser` crate, `BrowserBackend` trait, versioned JSON protocol spec in `docs/`.
+- `beeust-browser` crate, versioned JSON protocol spec in `docs/`.
 - Native-messaging host mode in the binary, bridging to the MCP server over a Unix socket.
 - `browser-extension/` TypeScript project, one source for Chrome and Firefox MV3.
 - Exit: the MCP server reports connected browsers and capabilities.
 
 ### Phase 1 status (2026-11-25): done and verified on Chrome 158 and Firefox 158 (snap)
-- Protocol v1 is specified in `docs/browser-protocol.md`; `crates/beeust-browser` implements it (host, client, `BrowserBackend` trait, 8 unit tests); `browser-extension/` builds Chrome and Firefox from one source.
+- Protocol v1 is specified in `docs/browser-protocol.md`; `crates/beeust-browser` implements it (host, client, 8 unit tests); `browser-extension/` builds Chrome and Firefox from one source.
 - **Design change:** the native host owns the Unix socket and MCP servers connect to it (not the other way round). Several agents each run their own MCP process, and the browser spawns exactly one host per extension connection, so this gives many-clients-to-one-browser with no broker. The socket lives in `$XDG_RUNTIME_DIR/beeust/browser/` (dir 0700, socket 0600).
 - The `beeust` binary doubles as the host: it detects the browser's launch arguments (`chrome-extension://…` or a `native-messaging-hosts/*.json` path) and switches mode.
 - `browser_status` MCP tool lists connected browsers, capabilities and ping latency.
 - Verified: a browserless end-to-end test (`browser-extension/scripts/e2e-fake-extension.py`) and real Chrome 158 (ping 3 ms). Firefox 158 (snap) also verified (ping 4 ms) with both browsers connected at once; Firefox shows its one-time host consent prompt on first load.
-- Dev setup: `cd browser-extension && npm install && npm run build`, `./dev-install.sh`, then load `dist/chrome` unpacked (pinned dev ID `opkofllfnbfhjfjmgojogmenedhphgch`) or `dist/firefox` as a temporary add-on.
-- Known gaps for later phases: events are relayed by the host but the client drops them; a dev key is baked into `scripts/build.mjs` and must not ship.
+- Dev setup: `cd browser-extension && npm install && npm run build`, `cargo build && target/debug/beeust install --only chrome,firefox`, then load `dist/chrome` unpacked (pinned dev ID `opkofllfnbfhjfjmgojogmenedhphgch`) or `dist/firefox` as a temporary add-on.
+- Known gaps for later phases: events are relayed by the host but the client drops them; the dev key in `scripts/build.mjs` is used only for the GitHub Chrome zip (see Phase 6).
 
 ## Phase 2: Core tools on Chrome
 - `browser_tabs`, `browser_navigate`, `browser_snapshot` (DOM/ARIA with stable refs), `browser_click`, `browser_type`, `browser_press_key`, `browser_screenshot`, `browser_wait`.
@@ -73,11 +73,12 @@ Findings:
 - Survive MV3 service-worker restarts and reconnects.
 - Extend the `beeust-computer-use` skill.
 
-## Phase 6: Packaging
-- Install/uninstall writing host manifests for each browser path (Chrome, Chromium, Brave, Edge, Firefox).
-- Stable Chrome extension ID (pinned key) and fixed Firefox gecko ID.
-- Chrome Web Store and addons.mozilla.org, with sideload fallback.
-- Headless CI integration tests plus a manual snap checklist.
+## Phase 6: Packaging and distribution
+Status (2026-11-26): built; waiting on accounts only you have.
+- Done: licence (MIT OR Apache-2.0), one version from `Cargo.toml`, release manifests that ask for nothing sensitive at install (all-sites access and the Chromium debugger are optional, requested from the popup's **Allow** button), icons, a toolbar popup and first-run welcome page (app connection, permissions, agents using tabs with Stop and Stop all), `npm run package` with checks that refuse a build containing dev hooks, and `beeust install` / `uninstall` / `status` registering the native host for Chrome, Chromium, Edge, Brave and Firefox (never touching a file that is not Beeust's).
+- Release channels chosen: Firefox listed on addons.mozilla.org, Firefox signed self-hosted `.xpi`, GitHub zips for Chrome-family browsers. Chrome Web Store later.
+- Needs you: AMO submission and API keys, signing, the GitHub release, the first run of a clean release install on a fresh browser profile. Steps in `docs/releasing.md`; listing text in `docs/store-listing.md`; privacy in `PRIVACY.md`.
+- Not done: CI release workflow, a packaged binary (.deb), Chrome Web Store ID, publishing the GNOME extension.
 
 ## Risks
 - Snap confinement (Phase 0).

@@ -66,7 +66,7 @@ export const pageMethods: Record<string, Handler> = {
     const clear = p.clear === true;
     await content(tab, "focus", { ref });
     let trusted = false;
-    if (trustedSupported) {
+    if (trustedSupported()) {
       if (clear) await trustedKey(tab, "ctrl+a");
       trusted = await trustedInsertText(tab, p.text);
     }

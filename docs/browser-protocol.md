@@ -36,6 +36,14 @@ Every message is a JSON object with a `type` field.
 - `capabilities`: names of supported method groups. A method whose group is absent returns `unsupported`.
 - `host_pid` is added by the host.
 
+### `welcome` (host -> extension, once, right after the extension's hello)
+
+```json
+{ "type": "welcome", "host_version": "0.3.0", "protocol": 1 }
+```
+
+Tells the extension which Beeust app it is connected to, so it can show the version and warn when the app and extension speak different protocols. Extensions that do not know this type must ignore it.
+
 ### `request` (client -> host -> extension)
 
 ```json

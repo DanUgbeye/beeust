@@ -14,6 +14,7 @@ mod desktop;
 mod install;
 mod keys;
 mod lock;
+mod native_host;
 mod shell;
 
 use std::future::Future;

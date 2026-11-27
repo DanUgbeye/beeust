@@ -1,8 +1,21 @@
 {
   "manifest_version": 3,
   "name": "Beeust Browser Control",
-  "version": "0.2.0",
-  "description": "Lets the agents you approve in Beeust work in this browser.",
-  "permissions": ["nativeMessaging", "alarms", "tabs", "scripting", "storage"],  "host_permissions": ["<all_urls>"],
-  "action": { "default_title": "Beeust" }
+  "description": "Lets the AI agents you run work in your browser tabs, in the background, with a glow and a Stop button on every tab they use.",
+  "homepage_url": "https://github.com/DanUgbeye/beeust",
+  "permissions": ["nativeMessaging", "alarms", "tabs", "scripting", "storage"],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Beeust",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  }
 }

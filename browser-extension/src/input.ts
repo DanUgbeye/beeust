@@ -9,7 +9,14 @@ import { ext, ProtoError } from "./ext.js";
 
 const IDLE_DETACH_MS = 10_000;
 
-export const trustedSupported = typeof ext.debugger?.attach === "function";
+/**
+ * Whether trusted input is available right now. In release builds the debugger
+ * permission is optional and only exists after the user grants it, so this is
+ * checked at the moment of use rather than once at load.
+ */
+export function trustedSupported(): boolean {
+  return typeof ext.debugger?.attach === "function";
+}
 
 const attached = new Map<number, ReturnType<typeof setTimeout>>();
 
@@ -24,14 +31,20 @@ async function detach(tabId: number): Promise<void> {
   }
 }
 
-if (trustedSupported) {
+let watching = false;
+
+/** Forget a tab when its debugger session ends for any reason (registered once the API exists). */
+function watchDetach(): void {
+  if (watching || !trustedSupported()) return;
+  watching = true;
   ext.debugger.onDetach.addListener((source) => {
     if (source.tabId !== undefined) attached.delete(source.tabId);
   });
 }
 
 async function ensureAttached(tabId: number): Promise<boolean> {
-  if (!trustedSupported) return false;
+  if (!trustedSupported()) return false;
+  watchDetach();
   const existing = attached.get(tabId);
   if (existing !== undefined) clearTimeout(existing);
   else {

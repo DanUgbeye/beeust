@@ -355,7 +355,7 @@ finally:
 
 # ---- part 3: the user's blocked-sites list (a throwaway config, not the user's) -
 print("\n-- part 3: blocked sites")
-import tempfile
+import shutil, tempfile
 cfgdir = tempfile.mkdtemp(prefix="beeust-e2e-cfg-")
 os.makedirs(f"{cfgdir}/beeust")
 open(f"{cfgdir}/beeust/config.toml", "w").write('blocked_sites = ["127.0.0.1"]\nonboarding_done = true\n')
@@ -367,6 +367,7 @@ try:
     check("no tab was created for it", not leftover, leftover)
 finally:
     blocked.close()
+    shutil.rmtree(cfgdir, ignore_errors=True)
 
 probe.close()
 print("\nPASS" if not failures else f"\nFAIL: {failures}")
