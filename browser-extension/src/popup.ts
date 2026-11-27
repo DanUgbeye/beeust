@@ -24,8 +24,19 @@ function dot(id: string, ok: boolean) {
   $(id).className = `dot ${ok ? "ok" : "bad"}`;
 }
 
+// The one-glance state shown beside the title, most urgent first.
+function summary(s: Status): { cls: string; text: string } {
+  if (!s.connected || s.protocolMismatch) return { cls: "bad", text: "Offline" };
+  if (!s.siteAccess) return { cls: "warn", text: "Needs access" };
+  if (s.agents.length > 0) return { cls: "live", text: `${s.agents.length} working` };
+  return { cls: "ok", text: "Connected" };
+}
+
 function render(s: Status) {
-  $("version").textContent = `Extension ${s.version}`;
+  $("version").textContent = `Browser Control · v${s.version}`;
+  const sum = summary(s);
+  $("status").className = `pill ${sum.cls}`;
+  $("status-text").textContent = sum.text;
 
   dot("link-dot", s.connected && !s.protocolMismatch);
   $("link-text").textContent = s.connected ? `Connected to Beeust ${s.hostVersion ?? ""}`.trim() : "Not connected to the Beeust app";
@@ -54,6 +65,7 @@ function render(s: Status) {
       what.append(name, where);
       const stop = document.createElement("button");
       stop.textContent = "Stop";
+      stop.className = "stop";
       stop.addEventListener("click", async () => {
         await send({ beeustStopTab: a.tab });
         void refresh();
