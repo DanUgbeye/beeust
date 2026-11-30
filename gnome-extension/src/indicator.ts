@@ -79,6 +79,21 @@ function configPaused(): boolean {
     return configFlag('paused', false);
 }
 
+/** Ask the running session to end, through the Settings app's headless flag
+ * (the same path as "End session now" in the top-bar menu). */
+export function requestEndSession(): void {
+    const exe = Shell.AppSystem.get_default().lookup_app(SETTINGS_APP)?.get_app_info()?.get_executable();
+    if (!exe) {
+        Main.notify('Beeust', 'Beeust Settings isn\'t installed (dev.beeust.Settings.desktop).');
+        return;
+    }
+    try {
+        Gio.Subprocess.new([exe, '--end-session'], Gio.SubprocessFlags.NONE);
+    } catch (e) {
+        Main.notify('Beeust', `Couldn't end the session: ${e}`);
+    }
+}
+
 export class BeeustIndicator {
     private _button: PanelMenu.Button;
     private _icon: St.Icon;

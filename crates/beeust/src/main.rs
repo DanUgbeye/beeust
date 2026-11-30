@@ -553,15 +553,22 @@ impl Beeust {
         }
         let me = self.clone();
         tokio::spawn(async move {
+            let mut tick = 0u32;
             loop {
-                tokio::time::sleep(Duration::from_secs(5)).await;
+                // Look for a Stop request every second so the pill's Stop
+                // button feels immediate; the rest runs every 5th tick.
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                tick += 1;
+                let end_req = beeust_config::end_request_path();
+                let asked = std::fs::read_to_string(&end_req)
+                    .is_ok_and(|p| p.trim() == std::process::id().to_string());
+                if !asked && tick % 5 != 0 {
+                    continue;
+                }
                 let cfg = Config::load().unwrap_or_default();
                 let idle = me.session.lock().await.as_ref().map(|s| s.last_call.elapsed());
                 let Some(idle) = idle else { continue };
                 let limit = cfg.session_idle_secs.max(10) as u64;
-                let end_req = beeust_config::end_request_path();
-                let asked = std::fs::read_to_string(&end_req)
-                    .is_ok_and(|p| p.trim() == std::process::id().to_string());
                 if asked {
                     let _ = std::fs::remove_file(&end_req);
                     me.release("the user ended it").await;
