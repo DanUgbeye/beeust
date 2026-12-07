@@ -16771,7 +16771,7 @@
                 {
                   "type": "path",
                   "id": "JYvd1",
-                  "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                  "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                   "viewBox": [
                     0,
                     0,
@@ -16783,28 +16783,6 @@
                   "x": 0,
                   "y": 0,
                   "fill": "#FFFFFF"
-                },
-                {
-                  "type": "rectangle",
-                  "id": "E1Ko7",
-                  "width": 1,
-                  "height": 192,
-                  "name": "Guide • vertical centre",
-                  "layoutPosition": "absolute",
-                  "x": 95.5,
-                  "y": 0,
-                  "fill": "#FF3B6B88"
-                },
-                {
-                  "type": "rectangle",
-                  "id": "nr9Xz",
-                  "width": 192,
-                  "height": 1,
-                  "name": "Guide • horizontal centre",
-                  "layoutPosition": "absolute",
-                  "x": 0,
-                  "y": 95.5,
-                  "fill": "#FF3B6B88"
                 }
               ]
             }
@@ -16871,7 +16849,7 @@
                     {
                       "type": "path",
                       "id": "xW8cx",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -16927,7 +16905,7 @@
                     {
                       "type": "path",
                       "id": "AGAG0",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -16983,7 +16961,7 @@
                     {
                       "type": "path",
                       "id": "W8JZG",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -17039,7 +17017,7 @@
                     {
                       "type": "path",
                       "id": "35sez",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -17110,7 +17088,7 @@
                     {
                       "type": "path",
                       "id": "0oOHU",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -17166,7 +17144,7 @@
                     {
                       "type": "path",
                       "id": "LmKLl",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -17222,7 +17200,7 @@
                     {
                       "type": "path",
                       "id": "Zkr4o",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -17278,7 +17256,7 @@
                     {
                       "type": "path",
                       "id": "CAk1t",
-                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
                       "viewBox": [
                         0,
                         0,
@@ -17294,6 +17272,754 @@
                   ]
                 }
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "AX9ZC",
+      "name": "Label • Icon states",
+      "x": 0,
+      "y": 9340,
+      "content": "App icon — states (as already used by the GNOME top-bar indicator)",
+      "fill": "#FFFFFF",
+      "fontFamily": "$ui",
+      "fontSize": 28,
+      "fontWeight": "700"
+    },
+    {
+      "type": "frame",
+      "id": "IvQwW",
+      "name": "Icon states",
+      "x": 0,
+      "y": 9400,
+      "layout": "horizontal",
+      "gap": 24,
+      "padding": 32,
+      "fill": "$window",
+      "cornerRadius": 16,
+      "placeholder": false,
+      "children": [
+        {
+          "type": "frame",
+          "id": "y2lGg",
+          "name": "State idle",
+          "layout": "vertical",
+          "gap": 16,
+          "width": 340,
+          "padding": 20,
+          "cornerRadius": 16,
+          "fill": "$card",
+          "stroke": "$edge",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "type": "frame",
+              "id": "fOa61",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "GjX2Y",
+                  "content": "1 · Idle",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 16,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "2Oqqn",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "6v3QV",
+                  "layout": "horizontal",
+                  "padding": [
+                    3,
+                    10
+                  ],
+                  "cornerRadius": 999,
+                  "fill": "$accentSoft",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "VB2cV",
+                      "content": "Outline only",
+                      "fill": "$accentInk",
+                      "fontFamily": "$ui",
+                      "fontSize": 11,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "84TrQ",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "width": "fill_container",
+              "height": 200,
+              "cornerRadius": 12,
+              "fill": "$desk",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "GRS9q",
+                  "name": "Beeust icon • idle @128",
+                  "layout": "none",
+                  "width": 128,
+                  "height": 128,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "ZAXTL",
+                      "geometry": "M6.7 1.9Q8 1.15 9.3 1.9L12.62 3.82Q13.93 4.57 13.93 6.08L13.93 9.92Q13.93 11.43 12.62 12.18L9.3 14.1Q8 14.85 6.7 14.1L3.38 12.18Q2.07 11.43 2.07 9.92L2.07 6.08Q2.07 4.57 3.38 3.82Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 128,
+                      "height": 128,
+                      "x": 0,
+                      "y": 0,
+                      "stroke": "#BEBEBE",
+                      "strokeWidth": 8.8
+                    },
+                    {
+                      "type": "path",
+                      "id": "mYoRK",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 128,
+                      "height": 128,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#BEBEBE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "8ooPl",
+              "name": "Top bar",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "gap": 16,
+              "width": "fill_container",
+              "padding": [
+                0,
+                16
+              ],
+              "height": 40,
+              "cornerRadius": 10,
+              "fill": "$panel",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "KnS0B",
+                  "content": "Activities",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "pwHJm",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "N3HeP",
+                  "name": "Beeust icon • idle @16",
+                  "layout": "none",
+                  "width": 16,
+                  "height": 16,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "VuUTt",
+                      "geometry": "M6.7 1.9Q8 1.15 9.3 1.9L12.62 3.82Q13.93 4.57 13.93 6.08L13.93 9.92Q13.93 11.43 12.62 12.18L9.3 14.1Q8 14.85 6.7 14.1L3.38 12.18Q2.07 11.43 2.07 9.92L2.07 6.08Q2.07 4.57 3.38 3.82Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "stroke": "#BEBEBE",
+                      "strokeWidth": 1.1
+                    },
+                    {
+                      "type": "path",
+                      "id": "WScGj",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#BEBEBE"
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "ZBufP",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "wifi",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "kr7RK",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "volume-2",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "jUbpa",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "battery-medium",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "ql9J1",
+              "content": "No agent is using the computer. Transparent hexagon, outline only, dimmed.",
+              "fill": "$inkDim",
+              "fontFamily": "$ui",
+              "fontSize": 13,
+              "fontWeight": "400",
+              "textGrowth": "fixed-width",
+              "width": "fill_container"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "MqHUQ",
+          "name": "State active",
+          "layout": "vertical",
+          "gap": 16,
+          "width": 340,
+          "padding": 20,
+          "cornerRadius": 16,
+          "fill": "$card",
+          "stroke": "$edge",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "type": "frame",
+              "id": "z0mJE",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "NKPME",
+                  "content": "2 · Session active",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 16,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "8lxO5",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "4Wzm8",
+                  "layout": "horizontal",
+                  "padding": [
+                    3,
+                    10
+                  ],
+                  "cornerRadius": 999,
+                  "fill": "$accentSoft",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TiQfF",
+                      "content": "Filled, glow colour",
+                      "fill": "$accentInk",
+                      "fontFamily": "$ui",
+                      "fontSize": 11,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "r6h6x",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "width": "fill_container",
+              "height": 200,
+              "cornerRadius": 12,
+              "fill": "$desk",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "0R9SV",
+                  "name": "Beeust icon • active @128",
+                  "layout": "none",
+                  "width": 128,
+                  "height": 128,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "pOfmG",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 128,
+                      "height": 128,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#8B5CF6",
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 2.4,
+                      "strokeAlignment": "inner"
+                    },
+                    {
+                      "type": "path",
+                      "id": "DnBA8",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 128,
+                      "height": 128,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "$desk"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xdBdN",
+              "name": "Top bar",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "gap": 16,
+              "width": "fill_container",
+              "padding": [
+                0,
+                16
+              ],
+              "height": 40,
+              "cornerRadius": 10,
+              "fill": "$panel",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "FZKBe",
+                  "content": "Activities",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "lEHiZ",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "92ry7",
+                  "name": "Beeust icon • active @16",
+                  "layout": "none",
+                  "width": 16,
+                  "height": 16,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "bRNDL",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#8B5CF6",
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 0.75,
+                      "strokeAlignment": "inner"
+                    },
+                    {
+                      "type": "path",
+                      "id": "93AbY",
+                      "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "$panel"
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "EECky",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "wifi",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "4q4dR",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "volume-2",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "Q0ZjB",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "battery-medium",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "35heX",
+              "content": "An agent session is open. Hexagon fills and takes the glow colour, pointer cut out.",
+              "fill": "$inkDim",
+              "fontFamily": "$ui",
+              "fontSize": 13,
+              "fontWeight": "400",
+              "textGrowth": "fixed-width",
+              "width": "fill_container"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "YxvKg",
+          "name": "State acting",
+          "layout": "vertical",
+          "gap": 16,
+          "width": 340,
+          "padding": 20,
+          "cornerRadius": 16,
+          "fill": "$card",
+          "stroke": "$edge",
+          "strokeWidth": 1,
+          "children": [
+            {
+              "type": "frame",
+              "id": "ZxCuq",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "6ltM4",
+                  "content": "3 · Agent acting",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 16,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "Z0KAx",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "nBZTd",
+                  "layout": "horizontal",
+                  "padding": [
+                    3,
+                    10
+                  ],
+                  "cornerRadius": 999,
+                  "fill": "$accentSoft",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ZjbVy",
+                      "content": "Chip + filled",
+                      "fill": "$accentInk",
+                      "fontFamily": "$ui",
+                      "fontSize": 11,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "5Alg8",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "width": "fill_container",
+              "height": 200,
+              "cornerRadius": 12,
+              "fill": "$desk",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UHFIJ",
+                  "layout": "horizontal",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "width": 160,
+                  "height": 160,
+                  "cornerRadius": 44,
+                  "fill": "#8B5CF6",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HljvN",
+                      "name": "Beeust icon • acting @112",
+                      "layout": "none",
+                      "width": 112,
+                      "height": 112,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "bmDWQ",
+                          "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                          "viewBox": [
+                            0,
+                            0,
+                            16,
+                            16
+                          ],
+                          "width": 112,
+                          "height": 112,
+                          "x": 0,
+                          "y": 0,
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "path",
+                          "id": "J9Kf8",
+                          "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
+                          "viewBox": [
+                            0,
+                            0,
+                            16,
+                            16
+                          ],
+                          "width": 112,
+                          "height": 112,
+                          "x": 0,
+                          "y": 0,
+                          "fill": "#8B5CF6"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "bOGe1",
+              "name": "Top bar",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "gap": 16,
+              "width": "fill_container",
+              "padding": [
+                0,
+                16
+              ],
+              "height": 40,
+              "cornerRadius": 10,
+              "fill": "$panel",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Gte9Z",
+                  "content": "Activities",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "tJtHC",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "lx7Yh",
+                  "layout": "horizontal",
+                  "alignItems": "center",
+                  "justifyContent": "center",
+                  "width": 28,
+                  "height": 28,
+                  "cornerRadius": 8,
+                  "fill": "#8B5CF6",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wTHEc",
+                      "name": "Beeust icon • acting @16",
+                      "layout": "none",
+                      "width": 16,
+                      "height": 16,
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "jEJzq",
+                          "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                          "viewBox": [
+                            0,
+                            0,
+                            16,
+                            16
+                          ],
+                          "width": 16,
+                          "height": 16,
+                          "x": 0,
+                          "y": 0,
+                          "fill": "#FFFFFF"
+                        },
+                        {
+                          "type": "path",
+                          "id": "WqzUn",
+                          "geometry": "M6.96 5.38Q6.4 4.85 6.4 5.61L6.4 10.39Q6.4 11.15 6.59 10.98L7.76 9.87Q7.95 9.7 8.03 9.87L8.52 10.93Q8.6 11.1 8.73 11.05L9.52 10.7Q9.65 10.65 9.57 10.48L9.08 9.42Q9 9.25 9.25 9.25L10.85 9.25Q11.1 9.25 10.54 8.72Z",
+                          "viewBox": [
+                            0,
+                            0,
+                            16,
+                            16
+                          ],
+                          "width": 16,
+                          "height": 16,
+                          "x": 0,
+                          "y": 0,
+                          "fill": "#8B5CF6"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "icon",
+                  "id": "mdo7E",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "wifi",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "nNv85",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "volume-2",
+                  "fill": "$ink"
+                },
+                {
+                  "type": "icon",
+                  "id": "CEcrq",
+                  "width": 16,
+                  "height": 16,
+                  "library": "lucide",
+                  "icon": "battery-medium",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "wQxTK",
+              "content": "The agent is clicking and typing right now. Solid chip behind a white filled icon.",
+              "fill": "$inkDim",
+              "fontFamily": "$ui",
+              "fontSize": 13,
+              "fontWeight": "400",
+              "textGrowth": "fixed-width",
+              "width": "fill_container"
             }
           ]
         }
