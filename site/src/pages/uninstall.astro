@@ -1,0 +1,170 @@
+---
+// Opened by the browser extension after it is removed (runtime.setUninstallURL in
+// browser-extension/src/background.ts), so it must stay at /uninstall.html.
+import { Terminal, MessageSquare, Check } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import AppIcon from '../components/AppIcon.astro';
+import { site } from '../config';
+
+const reasons = ["Didn't work", 'Not needed', 'Privacy', 'Other'];
+const btn = 'cursor-pointer rounded-control px-5 py-3 text-sm font-bold text-ink transition-colors';
+---
+
+<Layout title="Beeust Browser Control removed" noindex>
+  <div
+    class="flex min-h-screen flex-col bg-desk bg-[radial-gradient(ellipse_50%_40%_at_50%_0%,#8b5cf638,transparent_70%)] bg-no-repeat text-ink"
+    data-issues={`${site.repo}/issues/new`}
+    id="uninstall"
+  >
+    <header class="flex items-center gap-3 px-6 py-6 text-[15px] font-bold md:px-16">
+      <AppIcon size={32} />
+      Beeust Browser Control
+      <button type="button" data-skip class="ml-auto cursor-pointer text-sm font-bold text-ink-dim hover:text-ink">
+        Skip
+      </button>
+    </header>
+
+    <main class="flex flex-1 flex-col items-center justify-center gap-7 px-6 pb-16 text-center">
+      <div>
+        <div class="flex justify-center gap-2" aria-hidden="true">
+          {[0, 1, 2].map((i) => <i data-bar={i} class="h-1 w-18 rounded-sm bg-separator data-[on]:bg-accent" />)}
+        </div>
+        <p class="eyebrow mt-3" data-count>STEP 1 OF 3</p>
+      </div>
+
+      <!-- Step 1: removed, optionally unlink the app -->
+      <section data-step="0" class="flex flex-col items-center gap-7">
+        <span class="grid size-18 place-items-center rounded-[22px] bg-accent-soft text-accent-ink">
+          <Terminal class="size-9" />
+        </span>
+        <h1 class="max-w-[820px] text-[clamp(32px,4vw,44px)] leading-[1.15] font-bold">The extension is removed</h1>
+        <p class="max-w-[620px] text-lg text-ink-dim">
+          Agents can no longer use your tabs. To also unlink the Beeust app, run this in a terminal. It's optional.
+        </p>
+        <div class="flex w-full max-w-[560px] flex-col items-center gap-3 text-left">
+          <code
+            class="block w-full rounded-control border border-edge bg-panel px-3 py-2.5 font-mono text-[13px] select-all before:font-semibold before:text-accent-ink before:content-['$_']"
+          >
+            beeust uninstall
+          </code>
+          <p class="text-[13px] text-ink-dim">Nothing was kept in your browser.</p>
+        </div>
+        <div class="flex gap-3">
+          <button type="button" data-next class:list={[btn, 'min-w-60 bg-accent-strong hover:bg-accent']}>
+            I've run it
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2: optional feedback, sent as a GitHub issue the user can edit -->
+      <section data-step="1" hidden class="flex flex-col items-center gap-7">
+        <span class="grid size-18 place-items-center rounded-[22px] bg-accent-soft text-accent-ink">
+          <MessageSquare class="size-9" />
+        </span>
+        <h1 class="max-w-[820px] text-[clamp(32px,4vw,44px)] leading-[1.15] font-bold">What went wrong?</h1>
+        <p class="max-w-[620px] text-lg text-ink-dim">
+          Optional. This opens a pre-filled GitHub issue you can edit before sending. Nothing is sent from this page,
+          and we never see your tabs.
+        </p>
+        <div class="flex w-full max-w-[560px] flex-col items-center gap-3 text-left">
+          <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Reason">
+            {
+              reasons.map((r) => (
+                <button
+                  type="button"
+                  data-reason={r}
+                  aria-pressed="false"
+                  class="cursor-pointer rounded-pill border border-edge bg-button px-4.5 py-2.5 text-sm font-bold text-ink hover:bg-button-hover aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-ink"
+                >
+                  {r}
+                </button>
+              ))
+            }
+          </div>
+          <div class="flex w-full flex-col gap-2">
+            <div class="flex justify-between text-[13px] text-ink-dim">
+              <label for="msg" class="font-bold">Anything else? (optional)</label>
+              <span data-chars>0 / 500</span>
+            </div>
+            <textarea
+              id="msg"
+              maxlength="500"
+              placeholder="Tell us what didn't work. Please don't include personal details."
+              class="h-28 w-full resize-none rounded-control border border-edge bg-card px-3.5 py-3 text-sm text-ink placeholder:text-ink-dim focus:border-accent focus:shadow-[0_0_10px_#8b5cf6b3] focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button type="button" data-back class:list={[btn, 'border border-edge bg-button hover:bg-button-hover']}>
+            Back
+          </button>
+          <button type="button" data-send class:list={[btn, 'min-w-60 bg-accent-strong hover:bg-accent']}>
+            Send feedback
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3: done -->
+      <section data-step="2" hidden class="flex flex-col items-center gap-7">
+        <span class="grid size-18 place-items-center rounded-[22px] bg-[#26392f] text-success">
+          <Check class="size-9" />
+        </span>
+        <h1 class="max-w-[820px] text-[clamp(32px,4vw,44px)] leading-[1.15] font-bold">Thanks, you're all set</h1>
+        <p class="max-w-[620px] text-lg text-ink-dim">
+          Changed your mind? You can reinstall the extension from the <a
+            href={import.meta.env.BASE_URL}
+            class="text-accent-ink underline underline-offset-4 hover:text-ink">Beeust site</a
+          > any time.
+        </p>
+        <div class="flex gap-3">
+          <button type="button" data-close class:list={[btn, 'min-w-60 bg-accent-strong hover:bg-accent']}>
+            Close
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+</Layout>
+
+<script>
+  const root = document.getElementById('uninstall')!;
+  const issues = root.dataset.issues!;
+  const steps = root.querySelectorAll<HTMLElement>('[data-step]');
+  const bars = root.querySelectorAll<HTMLElement>('[data-bar]');
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const skip = root.querySelector<HTMLElement>('[data-skip]')!;
+  const msg = root.querySelector<HTMLTextAreaElement>('#msg')!;
+  const chars = root.querySelector<HTMLElement>('[data-chars]')!;
+  const chips = root.querySelectorAll<HTMLButtonElement>('[data-reason]');
+  let reason = '';
+
+  function show(step: number) {
+    steps.forEach((s) => (s.hidden = Number(s.dataset.step) !== step));
+    bars.forEach((b) => b.toggleAttribute('data-on', Number(b.dataset.bar) <= step));
+    count.textContent = `STEP ${step + 1} OF 3`;
+    skip.hidden = step === 2;
+  }
+
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      reason = reason === c.dataset.reason ? '' : c.dataset.reason!;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.reason === reason)));
+    }),
+  );
+  msg.addEventListener('input', () => (chars.textContent = `${msg.value.length} / 500`));
+
+  root.querySelector('[data-next]')!.addEventListener('click', () => show(1));
+  root.querySelector('[data-back]')!.addEventListener('click', () => show(0));
+  skip.addEventListener('click', () => show(2));
+  root.querySelector('[data-send]')!.addEventListener('click', () => {
+    const text = msg.value.trim();
+    if (reason || text) {
+      const title = `Uninstall feedback${reason ? `: ${reason}` : ''}`;
+      window.open(`${issues}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+    show(2);
+  });
+  root.querySelector('[data-close]')!.addEventListener('click', () => window.close());
+
+  show(0);
+</script>
