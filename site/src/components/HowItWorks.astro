@@ -1,0 +1,45 @@
+---
+import { Terminal } from '@lucide/astro';
+import Section from './Section.astro';
+
+const steps = [
+  ['Install the .deb', 'Beeust, its settings app and the GNOME extension, in one package.'],
+  ['Run beeust install', 'It finds your agent apps and registers the MCP server and skill.'],
+  ['Approve once, then ask', "GNOME's own dialog appears the first time. After that, just ask."],
+];
+const lines: [string, string][] = [
+  ['$ sudo apt install ./beeust_amd64.deb', 'text-ink'],
+  ['$ beeust install', 'text-ink'],
+  ['✓ Claude Code · Codex · Cursor', 'text-success'],
+  ['$ claude "fill in my expense report"', 'text-ink'],
+  ['● Agent session started', 'text-accent-ink'],
+];
+---
+
+<Section id="how-it-works" number="01" label="How it works" title="Installed in a minute. Approved once.">
+  <div class="grid gap-12 xl:grid-cols-[1fr_480px]">
+    <ol>
+      {
+        steps.map(([title, body], i) => (
+          <li class:list={['flex gap-4 py-5', i > 0 && 'border-t border-separator']}>
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-pill bg-accent-soft text-[13px] font-bold text-accent-ink">
+              {i + 1}
+            </span>
+            <div class="flex flex-col gap-1">
+              <h3 class="text-xl leading-snug font-bold text-ink">{title}</h3>
+              <p>{body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="h-fit overflow-hidden rounded-card border border-edge bg-panel">
+      <div class="flex items-center gap-2 bg-card-head px-4 py-3 text-[13px] leading-none font-bold">
+        <Terminal class="size-3.5 text-ink-faint" />Terminal
+      </div>
+      <pre class="overflow-x-auto p-6 font-mono text-[13px] leading-[2]">{
+        lines.map(([l, c]) => <span class:list={['block', c]}>{l}</span>)
+      }</pre>
+    </div>
+  </div>
+</Section>

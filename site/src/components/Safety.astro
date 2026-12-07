@@ -1,0 +1,31 @@
+---
+import { Eye, OctagonX, ShieldBan, Lock, Timer, KeyRound } from '@lucide/astro';
+import Section from './Section.astro';
+
+const items = [
+  { icon: Eye, title: 'Always visible', body: 'Glowing screen edges and a task pill for the whole session. No glow, no control.' },
+  { icon: OctagonX, title: 'Stop in one click', body: "A Stop button and a pause switch end the agent's turn immediately." },
+  { icon: ShieldBan, title: 'Blocked apps', body: 'Off-limits apps refuse clicks and are blacked out in screenshots.' },
+  { icon: Lock, title: 'One agent at a time', body: 'Sessions hold the screen exclusively behind a private token.' },
+  { icon: Timer, title: 'Ends by itself', body: 'Closes after two idle minutes, on disconnect, or if Beeust crashes.' },
+  { icon: KeyRound, title: 'Approve and revoke', body: "Access goes through GNOME's dialog and can be revoked in Settings." },
+];
+---
+
+<Section id="safety" number="02" label="Safety" title="Built so you can see, limit and stop everything.">
+  <ul class="grid border-b border-separator md:grid-cols-2 md:gap-x-12">
+    {
+      items.map(({ icon: Icon, title, body }) => (
+        <li class="flex gap-4 border-t border-separator py-6">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-ink">
+            <Icon class="size-5" />
+          </span>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-xl leading-snug font-bold text-ink">{title}</h3>
+            <p>{body}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

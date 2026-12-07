@@ -1,0 +1,38 @@
+---
+import Section from './Section.astro';
+import { site } from '../config';
+
+const faqs = [
+  {
+    q: 'Which systems?',
+    a: 'Ubuntu 24.04+ and other Debian-based distros on GNOME with Wayland. Windows and macOS are coming soon.',
+  },
+  { q: 'Why GNOME only?', a: 'On Wayland only GNOME Shell can draw the glow and report the focused app.' },
+  {
+    q: 'What leaves my computer?',
+    a: 'Screenshots and page text go to the agent app you chose. Beeust has no servers.',
+    link: { href: site.privacy, label: 'Privacy policy' },
+  },
+  { q: 'Is it free?', a: 'Yes. Open source, MIT or Apache-2.0.' },
+];
+---
+
+<Section id="faq" number="04" label="FAQ">
+  <dl>
+    {
+      faqs.map((f, i) => (
+        <div class:list={['grid gap-2 py-5 md:grid-cols-[320px_1fr] md:gap-12', i > 0 && 'border-t border-separator']}>
+          <dt class="text-xl leading-snug font-bold text-ink">{f.q}</dt>
+          <dd>
+            {f.a}{' '}
+            {f.link && (
+              <a href={f.link.href} class="text-accent-ink underline underline-offset-4 hover:text-ink">
+                {f.link.label}
+              </a>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</Section>

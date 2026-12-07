@@ -1,0 +1,26 @@
+---
+import { site } from '../config';
+
+const links = [
+  { href: site.repo, label: 'GitHub' },
+  { href: site.releases, label: 'Releases' },
+  { href: site.privacy, label: 'Privacy' },
+];
+---
+
+<footer class="border-t border-separator bg-desk">
+  <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm md:px-16">
+    <p>© {new Date().getFullYear()} Beeust · MIT or Apache-2.0</p>
+    <ul class="flex gap-6">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} class="transition-colors hover:text-ink">
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
