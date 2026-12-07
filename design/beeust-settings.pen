@@ -14442,7 +14442,7 @@
       "name": "Label • Welcome page",
       "x": 0,
       "y": 5300,
-      "content": "Extension screens — first-run welcome page and in-tab overlay",
+      "content": "Extension screens — first-run welcome page (chosen) and in-tab overlay",
       "fill": "#FFFFFF",
       "fontFamily": "$ui",
       "fontSize": 28,
@@ -14687,9 +14687,21 @@
       ]
     },
     {
+      "type": "text",
+      "id": "QHKV2",
+      "name": "Label • Uninstall pages",
+      "x": 0,
+      "y": 7400,
+      "content": "Uninstall pages — opened by the browser after the extension is removed (hosted on the web)",
+      "fill": "#FFFFFF",
+      "fontFamily": "$ui",
+      "fontSize": 28,
+      "fontWeight": "700"
+    },
+    {
       "type": "frame",
-      "id": "qCayX",
-      "name": "Welcome page (desktop)",
+      "id": "6chnE",
+      "name": "Install • Step 1 of 3 — Install the app",
       "x": 0,
       "y": 5360,
       "width": 1440,
@@ -14702,566 +14714,7 @@
       "children": [
         {
           "type": "ellipse",
-          "id": "9N7Mq",
-          "width": 900,
-          "height": 900,
-          "name": "Glow",
-          "layoutPosition": "absolute",
-          "x": 780,
-          "y": -120,
-          "fill": {
-            "type": "gradient",
-            "gradientType": "radial",
-            "rotation": 0,
-            "colors": [
-              {
-                "color": "#8B5CF638",
-                "position": 0
-              },
-              {
-                "color": "#8B5CF600",
-                "position": 1
-              }
-            ]
-          }
-        },
-        {
-          "type": "frame",
-          "id": "5V985",
-          "name": "Top bar",
-          "layout": "horizontal",
-          "alignItems": "center",
-          "gap": 12,
-          "width": "fill_container",
-          "padding": [
-            24,
-            64
-          ],
-          "children": [
-            {
-              "type": "frame",
-              "id": "FanxC",
-              "width": 36,
-              "height": 36,
-              "cornerRadius": 10,
-              "fill": "$accent",
-              "layout": "horizontal",
-              "alignItems": "center",
-              "justifyContent": "center",
-              "effect": {
-                "type": "shadow",
-                "shadowType": "outer",
-                "offset": {
-                  "x": 0,
-                  "y": 0
-                },
-                "blur": 14,
-                "color": "$glowEdge"
-              },
-              "children": [
-                {
-                  "type": "icon",
-                  "id": "2KLEx",
-                  "width": 20,
-                  "height": 20,
-                  "library": "lucide",
-                  "icon": "hexagon",
-                  "fill": "$ink"
-                }
-              ]
-            },
-            {
-              "type": "text",
-              "id": "fupXK",
-              "content": "Beeust Browser Control",
-              "fill": "$ink",
-              "fontFamily": "$ui",
-              "fontSize": 16,
-              "fontWeight": "700",
-              "letterSpacing": 0
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "AcnEt",
-          "name": "Main",
-          "layout": "horizontal",
-          "gap": 64,
-          "alignItems": "center",
-          "width": "fill_container",
-          "height": "fill_container",
-          "padding": [
-            0,
-            64,
-            48,
-            64
-          ],
-          "children": [
-            {
-              "type": "frame",
-              "id": "vu43H",
-              "name": "Left",
-              "layout": "vertical",
-              "gap": 28,
-              "width": 600,
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "YeOw4",
-                  "layout": "vertical",
-                  "gap": 14,
-                  "width": "fill_container",
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "7M2jm",
-                      "content": "WELCOME",
-                      "fill": "$accentInk",
-                      "fontFamily": "$ui",
-                      "fontSize": 12,
-                      "fontWeight": "700",
-                      "letterSpacing": 1.4
-                    },
-                    {
-                      "type": "text",
-                      "id": "gpA0l",
-                      "content": "Let your agents work in the background",
-                      "fill": "$ink",
-                      "fontFamily": "$ui",
-                      "fontSize": 48,
-                      "fontWeight": "800",
-                      "letterSpacing": 0,
-                      "textGrowth": "fixed-width",
-                      "width": "fill_container"
-                    },
-                    {
-                      "type": "text",
-                      "id": "qAQCh",
-                      "content": "Beeust lets the AI agents you run work in your browser tabs without taking over your screen. A purple glow and a Stop button appear on any tab an agent is using.",
-                      "fill": "$inkDim",
-                      "fontFamily": "$ui",
-                      "fontSize": 17,
-                      "fontWeight": "400",
-                      "letterSpacing": 0,
-                      "textGrowth": "fixed-width",
-                      "width": "fill_container"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "ohMKD",
-                  "name": "Step 1",
-                  "layout": "horizontal",
-                  "gap": 16,
-                  "width": "fill_container",
-                  "padding": 20,
-                  "cornerRadius": "$radiusCard",
-                  "fill": "$card",
-                  "stroke": "$edge",
-                  "strokeWidth": 1,
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "LtkUX",
-                      "width": 32,
-                      "height": 32,
-                      "cornerRadius": 16,
-                      "fill": "$accentSoft",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "5Axdi",
-                          "content": "1",
-                          "fill": "$accentInk",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "letterSpacing": 0
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "7VUrD",
-                      "layout": "vertical",
-                      "gap": 10,
-                      "width": "fill_container",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "u0ZO2",
-                          "content": "Install the Beeust app",
-                          "fill": "$ink",
-                          "fontFamily": "$ui",
-                          "fontSize": 16,
-                          "fontWeight": "600",
-                          "letterSpacing": 0
-                        },
-                        {
-                          "type": "text",
-                          "id": "05vAO",
-                          "content": "This extension talks to the app on your computer. Run this, then restart your browser.",
-                          "fill": "$inkDim",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "400",
-                          "letterSpacing": 0,
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container"
-                        },
-                        {
-                          "type": "ref",
-                          "id": "Bj79H",
-                          "ref": "QKvHX",
-                          "name": "Command",
-                          "width": "fill_container"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "sF37C",
-                  "name": "Step 2",
-                  "layout": "horizontal",
-                  "gap": 16,
-                  "width": "fill_container",
-                  "padding": 20,
-                  "cornerRadius": "$radiusCard",
-                  "fill": "$card",
-                  "stroke": "$edge",
-                  "strokeWidth": 1,
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "yCJGP",
-                      "width": 32,
-                      "height": 32,
-                      "cornerRadius": 16,
-                      "fill": "$accentSoft",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "OCiQY",
-                          "content": "2",
-                          "fill": "$accentInk",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "letterSpacing": 0
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "iviwA",
-                      "layout": "vertical",
-                      "gap": 10,
-                      "width": "fill_container",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "4rVj9",
-                          "content": "Allow access to your tabs",
-                          "fill": "$ink",
-                          "fontFamily": "$ui",
-                          "fontSize": 16,
-                          "fontWeight": "600",
-                          "letterSpacing": 0
-                        },
-                        {
-                          "type": "text",
-                          "id": "OFnd8",
-                          "content": "Agents only use tabs no other agent is using. Page contents go to the agent app on your computer and nowhere else.",
-                          "fill": "$inkDim",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "400",
-                          "letterSpacing": 0,
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container"
-                        },
-                        {
-                          "type": "ref",
-                          "id": "KdNoc",
-                          "ref": "rZ24L",
-                          "name": "Allow access",
-                          "width": 220
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "l0p3B",
-              "name": "Preview",
-              "layout": "vertical",
-              "width": "fill_container",
-              "height": 520,
-              "fill": "#F4F4F6",
-              "cornerRadius": 16,
-              "clip": true,
-              "stroke": "$edge",
-              "strokeWidth": 1,
-              "effect": {
-                "type": "shadow",
-                "shadowType": "outer",
-                "offset": {
-                  "x": 0,
-                  "y": 24
-                },
-                "blur": 60,
-                "color": "$shade"
-              },
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "vAJ4O",
-                  "layout": "horizontal",
-                  "alignItems": "center",
-                  "gap": 12,
-                  "width": "fill_container",
-                  "padding": [
-                    16,
-                    24
-                  ],
-                  "fill": "#FFFFFF",
-                  "children": [
-                    {
-                      "type": "rectangle",
-                      "id": "BjRFy",
-                      "width": 90,
-                      "height": 12,
-                      "cornerRadius": 6,
-                      "fill": "#D4D4DA"
-                    },
-                    {
-                      "type": "rectangle",
-                      "id": "kiZgO",
-                      "width": 50,
-                      "height": 12,
-                      "cornerRadius": 6,
-                      "fill": "#E4E4E8"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "h2PiU",
-                  "layout": "vertical",
-                  "gap": 14,
-                  "width": "fill_container",
-                  "padding": [
-                    40,
-                    48
-                  ],
-                  "children": [
-                    {
-                      "type": "rectangle",
-                      "id": "55YO3",
-                      "width": 260,
-                      "height": 22,
-                      "cornerRadius": 8,
-                      "fill": "#D4D4DA"
-                    },
-                    {
-                      "type": "rectangle",
-                      "id": "QkYhy",
-                      "width": 420,
-                      "height": 10,
-                      "cornerRadius": 5,
-                      "fill": "#E4E4E8"
-                    },
-                    {
-                      "type": "rectangle",
-                      "id": "yXCIt",
-                      "width": 380,
-                      "height": 10,
-                      "cornerRadius": 5,
-                      "fill": "#E4E4E8"
-                    },
-                    {
-                      "type": "rectangle",
-                      "id": "Oq1bG",
-                      "width": 320,
-                      "height": 10,
-                      "cornerRadius": 5,
-                      "fill": "#E4E4E8"
-                    },
-                    {
-                      "type": "rectangle",
-                      "id": "LNJDV",
-                      "width": 460,
-                      "height": 150,
-                      "cornerRadius": 12,
-                      "fill": "#E4E4E8"
-                    }
-                  ]
-                },
-                {
-                  "type": "rectangle",
-                  "id": "s8d5S",
-                  "width": 648,
-                  "height": 520,
-                  "name": "Tab glow",
-                  "layoutPosition": "absolute",
-                  "x": 0,
-                  "y": 0,
-                  "fill": "#00000000",
-                  "effect": [
-                    {
-                      "type": "shadow",
-                      "shadowType": "inner",
-                      "offset": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "blur": 60,
-                      "color": "#8B5CF6B0"
-                    },
-                    {
-                      "type": "shadow",
-                      "shadowType": "inner",
-                      "offset": {
-                        "x": 0,
-                        "y": 0
-                      },
-                      "blur": 120,
-                      "color": "#8B5CF638"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "lERIo",
-                  "name": "Agent pill",
-                  "layoutPosition": "absolute",
-                  "x": 160,
-                  "y": 70,
-                  "layout": "horizontal",
-                  "gap": 10,
-                  "alignItems": "center",
-                  "padding": [
-                    6,
-                    6,
-                    6,
-                    14
-                  ],
-                  "cornerRadius": "$radiusPill",
-                  "fill": "$accentStrong",
-                  "effect": {
-                    "type": "shadow",
-                    "shadowType": "outer",
-                    "offset": {
-                      "x": 0,
-                      "y": 6
-                    },
-                    "blur": 20,
-                    "color": "#00000059"
-                  },
-                  "children": [
-                    {
-                      "type": "ellipse",
-                      "id": "yUvwW",
-                      "width": 8,
-                      "height": 8,
-                      "fill": "$ink"
-                    },
-                    {
-                      "type": "text",
-                      "id": "p81hG",
-                      "content": "Claude Code is using this tab",
-                      "fill": "$ink",
-                      "fontFamily": "$ui",
-                      "fontSize": 13,
-                      "fontWeight": "600",
-                      "letterSpacing": 0
-                    },
-                    {
-                      "type": "frame",
-                      "id": "CNC5j",
-                      "layout": "horizontal",
-                      "gap": 6,
-                      "alignItems": "center",
-                      "padding": [
-                        6,
-                        12
-                      ],
-                      "cornerRadius": "$radiusPill",
-                      "fill": "#FFFFFF2E",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "CCpTF",
-                          "width": 12,
-                          "height": 12,
-                          "library": "lucide",
-                          "icon": "square",
-                          "fill": "$ink"
-                        },
-                        {
-                          "type": "text",
-                          "id": "WvCtK",
-                          "content": "Stop",
-                          "fill": "$ink",
-                          "fontFamily": "$ui",
-                          "fontSize": 12,
-                          "fontWeight": "700",
-                          "letterSpacing": 0
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "text",
-      "id": "a2Jxb",
-      "name": "Label • Variant A — Centred hero, three steps",
-      "x": 0,
-      "y": 6330,
-      "content": "Chosen — Welcome page (Variant A)",
-      "fill": "#FFFFFF",
-      "fontFamily": "$ui",
-      "fontSize": 20,
-      "fontWeight": "600"
-    },
-    {
-      "type": "frame",
-      "id": "vSk8s",
-      "name": "Welcome page — chosen (Variant A)",
-      "x": 0,
-      "y": 6380,
-      "width": 1440,
-      "height": 900,
-      "layout": "vertical",
-      "fill": "$desk",
-      "cornerRadius": 16,
-      "clip": true,
-      "placeholder": false,
-      "justifyContent": "center",
-      "gap": 0,
-      "children": [
-        {
-          "type": "ellipse",
-          "id": "qj1J6",
+          "id": "jpsfV",
           "width": 800,
           "height": 800,
           "name": "Glow",
@@ -15274,7 +14727,7 @@
             "rotation": 0,
             "colors": [
               {
-                "color": "#8B5CF638",
+                "color": "#8B5CF630",
                 "position": 0
               },
               {
@@ -15286,26 +14739,24 @@
         },
         {
           "type": "frame",
-          "id": "D8TJH",
-          "name": "Hero",
-          "layout": "vertical",
-          "gap": 20,
+          "id": "vTcpP",
+          "name": "Top bar",
+          "layout": "horizontal",
           "alignItems": "center",
+          "gap": 12,
           "width": "fill_container",
           "padding": [
-            0,
-            120,
-            0,
-            120
+            24,
+            64
           ],
           "children": [
             {
               "type": "frame",
-              "id": "lERgF",
+              "id": "c9II1",
               "name": "Logo",
-              "width": 64,
-              "height": 64,
-              "cornerRadius": 21.333333333333332,
+              "width": 32,
+              "height": 32,
+              "cornerRadius": 10.666666666666666,
               "fill": "$accent",
               "layout": "horizontal",
               "alignItems": "center",
@@ -15317,15 +14768,15 @@
                   "x": 0,
                   "y": 0
                 },
-                "blur": 25.6,
+                "blur": 12.8,
                 "color": "$glowEdge"
               },
               "children": [
                 {
                   "type": "icon",
-                  "id": "Ws2uJ",
-                  "width": 35.2,
-                  "height": 35.2,
+                  "id": "UZQbn",
+                  "width": 17.6,
+                  "height": 17.6,
                   "library": "lucide",
                   "icon": "hexagon",
                   "fill": "$ink"
@@ -15334,366 +14785,213 @@
             },
             {
               "type": "text",
-              "id": "S6gca",
-              "content": "WELCOME TO BEEUST",
-              "fill": "$accentInk",
-              "fontFamily": "$ui",
-              "fontSize": 12,
-              "fontWeight": "700",
-              "letterSpacing": 1.6
-            },
-            {
-              "type": "text",
-              "id": "ZDtFz",
-              "content": "Your agents can use the browser now. You stay in charge.",
+              "id": "wDdm5",
+              "content": "Beeust Browser Control",
               "fill": "$ink",
               "fontFamily": "$ui",
-              "fontSize": 52,
-              "fontWeight": "800",
-              "letterSpacing": 0,
-              "textAlign": "center",
-              "textGrowth": "fixed-width",
-              "width": 900
+              "fontSize": 15,
+              "fontWeight": "700",
+              "letterSpacing": 0
             },
             {
-              "type": "text",
-              "id": "JdKJd",
-              "content": "Agents work in tabs in the background. Any tab they use glows purple and shows a Stop button.",
-              "fill": "$inkDim",
-              "fontFamily": "$ui",
-              "fontSize": 18,
-              "fontWeight": "400",
-              "letterSpacing": 0,
-              "textAlign": "center",
-              "textGrowth": "fixed-width",
-              "width": 640
+              "type": "frame",
+              "id": "2qmcm",
+              "width": "fill_container",
+              "height": 1
             }
           ]
         },
         {
           "type": "frame",
-          "id": "GsOQ3",
-          "name": "Steps",
-          "layout": "horizontal",
-          "gap": 24,
-          "justifyContent": "center",
-          "width": "fill_container",
-          "padding": [
-            56,
-            64,
-            0,
-            64
-          ],
-          "children": [
-            {
-              "type": "frame",
-              "id": "dAdwj",
-              "name": "Step 1",
-              "layout": "vertical",
-              "gap": 14,
-              "width": 400,
-              "padding": 24,
-              "cornerRadius": 16,
-              "fill": "$card",
-              "stroke": "$edge",
-              "strokeWidth": 1,
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "p7pny",
-                  "layout": "horizontal",
-                  "gap": 12,
-                  "alignItems": "center",
-                  "width": "fill_container",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "umHg0",
-                      "width": 40,
-                      "height": 40,
-                      "cornerRadius": 12,
-                      "fill": "$accentSoft",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "8ruQp",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "terminal",
-                          "fill": "$accentInk"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "XDGdk",
-                      "content": "STEP 1",
-                      "fill": "$inkDim",
-                      "fontFamily": "$ui",
-                      "fontSize": 11,
-                      "fontWeight": "700",
-                      "letterSpacing": 1.2
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "id": "ZceVM",
-                  "content": "Install the app",
-                  "fill": "$ink",
-                  "fontFamily": "$ui",
-                  "fontSize": 20,
-                  "fontWeight": "700",
-                  "letterSpacing": 0
-                },
-                {
-                  "type": "text",
-                  "id": "PbTzv",
-                  "content": "The extension talks to the Beeust app on your computer.",
-                  "fill": "$inkDim",
-                  "fontFamily": "$ui",
-                  "fontSize": 14,
-                  "fontWeight": "400",
-                  "letterSpacing": 0,
-                  "textGrowth": "fixed-width",
-                  "width": "fill_container"
-                },
-                {
-                  "type": "ref",
-                  "id": "6KYwB",
-                  "ref": "QKvHX",
-                  "name": "Command",
-                  "width": "fill_container"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "pgyxn",
-              "name": "Step 2",
-              "layout": "vertical",
-              "gap": 14,
-              "width": 400,
-              "padding": 24,
-              "cornerRadius": 16,
-              "fill": "$card",
-              "stroke": "$edge",
-              "strokeWidth": 1,
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "Owwum",
-                  "layout": "horizontal",
-                  "gap": 12,
-                  "alignItems": "center",
-                  "width": "fill_container",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "kUIre",
-                      "width": 40,
-                      "height": 40,
-                      "cornerRadius": 12,
-                      "fill": "$accentSoft",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "XZFTc",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "shield-check",
-                          "fill": "$accentInk"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "BdElx",
-                      "content": "STEP 2",
-                      "fill": "$inkDim",
-                      "fontFamily": "$ui",
-                      "fontSize": 11,
-                      "fontWeight": "700",
-                      "letterSpacing": 1.2
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "id": "B4Rce",
-                  "content": "Allow access",
-                  "fill": "$ink",
-                  "fontFamily": "$ui",
-                  "fontSize": 20,
-                  "fontWeight": "700",
-                  "letterSpacing": 0
-                },
-                {
-                  "type": "text",
-                  "id": "HtN62",
-                  "content": "Only tabs no other agent is using, and nothing leaves your computer.",
-                  "fill": "$inkDim",
-                  "fontFamily": "$ui",
-                  "fontSize": 14,
-                  "fontWeight": "400",
-                  "letterSpacing": 0,
-                  "textGrowth": "fixed-width",
-                  "width": "fill_container"
-                },
-                {
-                  "type": "ref",
-                  "id": "J67Dh",
-                  "ref": "rZ24L",
-                  "name": "Allow access",
-                  "width": "fill_container"
-                }
-              ]
-            },
-            {
-              "type": "frame",
-              "id": "w06lc",
-              "name": "Step 3",
-              "layout": "vertical",
-              "gap": 14,
-              "width": 400,
-              "padding": 24,
-              "cornerRadius": 16,
-              "fill": "$card",
-              "stroke": "$edge",
-              "strokeWidth": 1,
-              "children": [
-                {
-                  "type": "frame",
-                  "id": "4FfOI",
-                  "layout": "horizontal",
-                  "gap": 12,
-                  "alignItems": "center",
-                  "width": "fill_container",
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "lVVQf",
-                      "width": 40,
-                      "height": 40,
-                      "cornerRadius": 12,
-                      "fill": "$accentSoft",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "nRCJ8",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "sparkles",
-                          "fill": "$accentInk"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "text",
-                      "id": "7GVcu",
-                      "content": "STEP 3",
-                      "fill": "$inkDim",
-                      "fontFamily": "$ui",
-                      "fontSize": 11,
-                      "fontWeight": "700",
-                      "letterSpacing": 1.2
-                    }
-                  ]
-                },
-                {
-                  "type": "text",
-                  "id": "PE2QM",
-                  "content": "Ask your agent",
-                  "fill": "$ink",
-                  "fontFamily": "$ui",
-                  "fontSize": 20,
-                  "fontWeight": "700",
-                  "letterSpacing": 0
-                },
-                {
-                  "type": "text",
-                  "id": "wDnK6",
-                  "content": "Tell it to open a page. Watch the tab glow, and press Stop any time.",
-                  "fill": "$inkDim",
-                  "fontFamily": "$ui",
-                  "fontSize": 14,
-                  "fontWeight": "400",
-                  "letterSpacing": 0,
-                  "textGrowth": "fixed-width",
-                  "width": "fill_container"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "frame",
-          "id": "ityV9",
-          "name": "Privacy footer",
-          "layout": "horizontal",
-          "gap": 8,
+          "id": "fELGT",
+          "name": "Body",
+          "layout": "vertical",
+          "gap": 28,
           "alignItems": "center",
           "justifyContent": "center",
           "width": "fill_container",
+          "height": "fill_container",
           "padding": [
-            48,
-            64,
             0,
-            64
+            120,
+            64,
+            120
           ],
           "children": [
             {
-              "type": "icon",
-              "id": "WQ96Z",
-              "width": 14,
-              "height": 14,
-              "library": "lucide",
-              "icon": "lock",
-              "fill": "$inkDim"
+              "type": "frame",
+              "id": "LWrwG",
+              "name": "Progress",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "FRc8Y",
+                  "layout": "horizontal",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "ryhWC",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "0f5VE",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$separator"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "sdJav",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$separator"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "vsDAS",
+                  "content": "STEP 1 OF 3",
+                  "fill": "$accentInk",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.6
+                }
+              ]
             },
             {
-              "type": "text",
-              "id": "CC0bD",
-              "content": "Page contents go to the agent app on your computer and nowhere else.",
-              "fill": "$inkDim",
-              "fontFamily": "$ui",
-              "fontSize": 13,
-              "fontWeight": "400"
+              "type": "frame",
+              "id": "3kGNV",
+              "width": 72,
+              "height": 72,
+              "cornerRadius": 22,
+              "fill": "$accentSoft",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "OwAli",
+                  "width": 36,
+                  "height": 36,
+                  "library": "lucide",
+                  "icon": "terminal",
+                  "fill": "$accentInk"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "J4jiv",
+              "layout": "vertical",
+              "gap": 14,
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "7PqEe",
+                  "content": "Install the Beeust app",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 44,
+                  "fontWeight": "800",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 820
+                },
+                {
+                  "type": "text",
+                  "id": "SzyIs",
+                  "content": "The extension talks to the Beeust app on your computer. Run this in a terminal, then restart your browser.",
+                  "fill": "$inkDim",
+                  "fontFamily": "$ui",
+                  "fontSize": 18,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 620
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iyDpB",
+              "name": "Step content",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "width": 560,
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "E6QjU",
+                  "ref": "QKvHX",
+                  "name": "Command",
+                  "width": "fill_container"
+                },
+                {
+                  "type": "ref",
+                  "id": "oE2VB",
+                  "ref": "C6F6g",
+                  "name": "Status",
+                  "descendants": {
+                    "IOjzO": {
+                      "content": "Waiting for the app…"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "f2tJl",
+              "name": "Actions",
+              "layout": "horizontal",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "hYyBa",
+                  "ref": "rZ24L",
+                  "name": "Primary",
+                  "width": 240,
+                  "descendants": {
+                    "4Ce2x": {
+                      "content": "I've run it"
+                    },
+                    "UxlgD": {
+                      "enabled": false
+                    }
+                  }
+                }
+              ]
             }
           ]
         }
       ]
     },
     {
-      "type": "text",
-      "id": "xIfGR",
-      "name": "Label • Variant B — Setup checklist with live status",
-      "x": 1520,
-      "y": 6330,
-      "content": "Variant B — Setup checklist with live status",
-      "fill": "#FFFFFF",
-      "fontFamily": "$ui",
-      "fontSize": 20,
-      "fontWeight": "600"
-    },
-    {
       "type": "frame",
-      "id": "xtp63",
-      "name": "Welcome • Variant B",
+      "id": "M1rFw",
+      "name": "Install • Step 2 of 3 — Allow access",
       "x": 1520,
-      "y": 6380,
+      "y": 5360,
       "width": 1440,
       "height": 900,
       "layout": "vertical",
@@ -15704,20 +15002,20 @@
       "children": [
         {
           "type": "ellipse",
-          "id": "NSCvP",
-          "width": 900,
-          "height": 900,
+          "id": "6FGYH",
+          "width": 800,
+          "height": 800,
           "name": "Glow",
           "layoutPosition": "absolute",
-          "x": -200,
-          "y": 300,
+          "x": 320,
+          "y": -420,
           "fill": {
             "type": "gradient",
             "gradientType": "radial",
             "rotation": 0,
             "colors": [
               {
-                "color": "#8B5CF638",
+                "color": "#8B5CF630",
                 "position": 0
               },
               {
@@ -15729,110 +15027,553 @@
         },
         {
           "type": "frame",
-          "id": "c7dm7",
-          "name": "Main",
+          "id": "zSwl7",
+          "name": "Top bar",
           "layout": "horizontal",
-          "gap": 96,
           "alignItems": "center",
+          "gap": 12,
           "width": "fill_container",
-          "height": "fill_container",
           "padding": [
-            0,
-            96
+            24,
+            64
           ],
           "children": [
             {
               "type": "frame",
-              "id": "PRGsH",
-              "name": "Intro",
+              "id": "p1YGG",
+              "name": "Logo",
+              "width": 32,
+              "height": 32,
+              "cornerRadius": 10.666666666666666,
+              "fill": "$accent",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "blur": 12.8,
+                "color": "$glowEdge"
+              },
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "2yXz6",
+                  "width": 17.6,
+                  "height": 17.6,
+                  "library": "lucide",
+                  "icon": "hexagon",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "eYLDV",
+              "content": "Beeust Browser Control",
+              "fill": "$ink",
+              "fontFamily": "$ui",
+              "fontSize": 15,
+              "fontWeight": "700",
+              "letterSpacing": 0
+            },
+            {
+              "type": "frame",
+              "id": "RF0o4",
+              "width": "fill_container",
+              "height": 1
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "SBY0H",
+          "name": "Body",
+          "layout": "vertical",
+          "gap": 28,
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "fill_container",
+          "height": "fill_container",
+          "padding": [
+            0,
+            120,
+            64,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "mXr2B",
+              "name": "Progress",
               "layout": "vertical",
-              "gap": 24,
-              "width": 520,
+              "gap": 12,
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
-                  "id": "wSUbj",
-                  "name": "Logo",
-                  "width": 56,
-                  "height": 56,
-                  "cornerRadius": 18.666666666666668,
-                  "fill": "$accent",
+                  "id": "NDThT",
                   "layout": "horizontal",
-                  "alignItems": "center",
-                  "justifyContent": "center",
-                  "effect": {
-                    "type": "shadow",
-                    "shadowType": "outer",
-                    "offset": {
-                      "x": 0,
-                      "y": 0
-                    },
-                    "blur": 22.4,
-                    "color": "$glowEdge"
-                  },
+                  "gap": 8,
                   "children": [
                     {
-                      "type": "icon",
-                      "id": "S9RZx",
-                      "width": 30.800000000000004,
-                      "height": 30.800000000000004,
-                      "library": "lucide",
-                      "icon": "hexagon",
-                      "fill": "$ink"
+                      "type": "rectangle",
+                      "id": "oozDr",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "Sz0wA",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "rR7WF",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$separator"
                     }
                   ]
                 },
                 {
                   "type": "text",
-                  "id": "ueisl",
-                  "content": "Finish setting up Beeust",
+                  "id": "gBLeV",
+                  "content": "STEP 2 OF 3",
+                  "fill": "$accentInk",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.6
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "9n40w",
+              "width": 72,
+              "height": 72,
+              "cornerRadius": 22,
+              "fill": "$accentSoft",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "gm4ne",
+                  "width": 36,
+                  "height": 36,
+                  "library": "lucide",
+                  "icon": "shield-check",
+                  "fill": "$accentInk"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "7dLTk",
+              "layout": "vertical",
+              "gap": 14,
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "HTKZd",
+                  "content": "Allow access to your tabs",
                   "fill": "$ink",
                   "fontFamily": "$ui",
-                  "fontSize": 46,
+                  "fontSize": 44,
                   "fontWeight": "800",
                   "letterSpacing": 0,
+                  "textAlign": "center",
                   "textGrowth": "fixed-width",
-                  "width": "fill_container"
+                  "width": 820
                 },
                 {
                   "type": "text",
-                  "id": "8SvCd",
-                  "content": "Two quick things and your agents can work in the background. We check each one for you.",
+                  "id": "PpqxZ",
+                  "content": "Agents only use tabs no other agent is using. Page contents go to the agent app on your computer and nowhere else.",
                   "fill": "$inkDim",
                   "fontFamily": "$ui",
-                  "fontSize": 17,
+                  "fontSize": 18,
                   "fontWeight": "400",
                   "letterSpacing": 0,
+                  "textAlign": "center",
                   "textGrowth": "fixed-width",
-                  "width": "fill_container"
+                  "width": 620
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "IGtIY",
+              "name": "Step content",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "width": 560,
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "oVMhP",
+                  "ref": "8rmgy",
+                  "name": "Status",
+                  "descendants": {
+                    "NUtHK": {
+                      "content": "Connected to Beeust 0.3.0"
+                    }
+                  }
                 },
                 {
                   "type": "frame",
-                  "id": "glMyH",
-                  "name": "Privacy note",
+                  "id": "F3ZyE",
                   "layout": "horizontal",
-                  "gap": 12,
-                  "padding": 16,
-                  "width": "fill_container",
-                  "cornerRadius": 12,
-                  "fill": "$accentSoft",
+                  "gap": 8,
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "icon",
-                      "id": "eGvii",
-                      "width": 18,
-                      "height": 18,
+                      "id": "fE2a4",
+                      "width": 14,
+                      "height": 14,
                       "library": "lucide",
                       "icon": "lock",
+                      "fill": "$inkDim"
+                    },
+                    {
+                      "type": "text",
+                      "id": "CU6vF",
+                      "content": "You can revoke this in your browser at any time.",
+                      "fill": "$inkDim",
+                      "fontFamily": "$ui",
+                      "fontSize": 13,
+                      "fontWeight": "400",
+                      "letterSpacing": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "thgH4",
+              "name": "Actions",
+              "layout": "horizontal",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "qSt79",
+                  "ref": "vcgqY",
+                  "name": "Back",
+                  "descendants": {
+                    "rBDe7": {
+                      "content": "Back"
+                    }
+                  }
+                },
+                {
+                  "type": "ref",
+                  "id": "HwRtZ",
+                  "ref": "rZ24L",
+                  "name": "Primary",
+                  "width": 240,
+                  "descendants": {
+                    "4Ce2x": {
+                      "content": "Allow access"
+                    },
+                    "UxlgD": {
+                      "enabled": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "DppAI",
+      "name": "Install • Step 3 of 3 — Ask your agent",
+      "x": 3040,
+      "y": 5360,
+      "width": 1440,
+      "height": 900,
+      "layout": "vertical",
+      "fill": "$desk",
+      "cornerRadius": 16,
+      "clip": true,
+      "placeholder": false,
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "7P7vR",
+          "width": 800,
+          "height": 800,
+          "name": "Glow",
+          "layoutPosition": "absolute",
+          "x": 320,
+          "y": -420,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "radial",
+            "rotation": 0,
+            "colors": [
+              {
+                "color": "#8B5CF630",
+                "position": 0
+              },
+              {
+                "color": "#8B5CF600",
+                "position": 1
+              }
+            ]
+          }
+        },
+        {
+          "type": "frame",
+          "id": "wETyZ",
+          "name": "Top bar",
+          "layout": "horizontal",
+          "alignItems": "center",
+          "gap": 12,
+          "width": "fill_container",
+          "padding": [
+            24,
+            64
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "bxckb",
+              "name": "Logo",
+              "width": 32,
+              "height": 32,
+              "cornerRadius": 10.666666666666666,
+              "fill": "$accent",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "blur": 12.8,
+                "color": "$glowEdge"
+              },
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "4rHUl",
+                  "width": 17.6,
+                  "height": 17.6,
+                  "library": "lucide",
+                  "icon": "hexagon",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "GuPoD",
+              "content": "Beeust Browser Control",
+              "fill": "$ink",
+              "fontFamily": "$ui",
+              "fontSize": 15,
+              "fontWeight": "700",
+              "letterSpacing": 0
+            },
+            {
+              "type": "frame",
+              "id": "ozY2V",
+              "width": "fill_container",
+              "height": 1
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "K4W2t",
+          "name": "Body",
+          "layout": "vertical",
+          "gap": 28,
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "fill_container",
+          "height": "fill_container",
+          "padding": [
+            0,
+            120,
+            64,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "kRpDj",
+              "name": "Progress",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KmF0z",
+                  "layout": "horizontal",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "t6Xv4",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "e2CEA",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "TdSVu",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "xtrfj",
+                  "content": "STEP 3 OF 3",
+                  "fill": "$accentInk",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.6
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ADUs9",
+              "width": 72,
+              "height": 72,
+              "cornerRadius": 22,
+              "fill": "$accentSoft",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "ZczKY",
+                  "width": 36,
+                  "height": 36,
+                  "library": "lucide",
+                  "icon": "sparkles",
+                  "fill": "$accentInk"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "9zZIf",
+              "layout": "vertical",
+              "gap": 14,
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "CcLDk",
+                  "content": "Ask your agent to open a page",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 44,
+                  "fontWeight": "800",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 820
+                },
+                {
+                  "type": "text",
+                  "id": "KtTnu",
+                  "content": "Watch the tab glow purple while it works. Press Stop on the tab, or in this popup, any time.",
+                  "fill": "$inkDim",
+                  "fontFamily": "$ui",
+                  "fontSize": 18,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 620
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "E6Bch",
+              "name": "Step content",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "width": 560,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "9aPaa",
+                  "layout": "horizontal",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "width": "fill_container",
+                  "padding": 16,
+                  "cornerRadius": 12,
+                  "fill": "$panel",
+                  "stroke": "$edge",
+                  "strokeWidth": 1,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "KKa95",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "message-square",
                       "fill": "$accentInk"
                     },
                     {
                       "type": "text",
-                      "id": "UQVhv",
-                      "content": "Page contents go to the agent app on your computer and nowhere else.",
-                      "fill": "$accentInk",
+                      "id": "vRDGZ",
+                      "content": "“Open github.com and summarise my open pull requests.”",
+                      "fill": "$ink",
                       "fontFamily": "$ui",
-                      "fontSize": 13,
+                      "fontSize": 14,
                       "fontWeight": "400",
                       "letterSpacing": 0,
                       "textGrowth": "fixed-width",
@@ -15844,61 +15585,325 @@
             },
             {
               "type": "frame",
-              "id": "Dan1A",
-              "name": "Checklist",
-              "layout": "vertical",
-              "width": "fill_container",
-              "cornerRadius": 16,
-              "fill": "$window",
-              "stroke": "$edge",
-              "strokeWidth": 1,
+              "id": "wFF4B",
+              "name": "Actions",
+              "layout": "horizontal",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "BT21k",
+                  "ref": "vcgqY",
+                  "name": "Back",
+                  "descendants": {
+                    "rBDe7": {
+                      "content": "Back"
+                    }
+                  }
+                },
+                {
+                  "type": "ref",
+                  "id": "ZvczV",
+                  "ref": "rZ24L",
+                  "name": "Primary",
+                  "width": 240,
+                  "descendants": {
+                    "4Ce2x": {
+                      "content": "Done"
+                    },
+                    "UxlgD": {
+                      "enabled": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "RYE5o",
+      "name": "Uninstall • Step 1 of 3 — Remove the app link",
+      "x": 0,
+      "y": 7460,
+      "width": 1440,
+      "height": 900,
+      "layout": "vertical",
+      "fill": "$desk",
+      "cornerRadius": 16,
+      "clip": true,
+      "placeholder": false,
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "NLuA8",
+          "width": 800,
+          "height": 800,
+          "name": "Glow",
+          "layoutPosition": "absolute",
+          "x": 320,
+          "y": -420,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "radial",
+            "rotation": 0,
+            "colors": [
+              {
+                "color": "#8B5CF630",
+                "position": 0
+              },
+              {
+                "color": "#8B5CF600",
+                "position": 1
+              }
+            ]
+          }
+        },
+        {
+          "type": "frame",
+          "id": "UFckk",
+          "name": "Top bar",
+          "layout": "horizontal",
+          "alignItems": "center",
+          "gap": 12,
+          "width": "fill_container",
+          "padding": [
+            24,
+            64
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "bTgGD",
+              "name": "Logo",
+              "width": 32,
+              "height": 32,
+              "cornerRadius": 10.666666666666666,
+              "fill": "$accent",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
                 "offset": {
                   "x": 0,
-                  "y": 20
+                  "y": 0
                 },
-                "blur": 56,
-                "color": "$shade"
+                "blur": 12.8,
+                "color": "$glowEdge"
               },
               "children": [
                 {
+                  "type": "icon",
+                  "id": "sOAgd",
+                  "width": 17.6,
+                  "height": 17.6,
+                  "library": "lucide",
+                  "icon": "hexagon",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "xyB55",
+              "content": "Beeust Browser Control",
+              "fill": "$ink",
+              "fontFamily": "$ui",
+              "fontSize": 15,
+              "fontWeight": "700",
+              "letterSpacing": 0
+            },
+            {
+              "type": "frame",
+              "id": "u0B9v",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "text",
+              "id": "OjNa7",
+              "content": "Skip",
+              "fill": "$inkDim",
+              "fontFamily": "$ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "letterSpacing": 0
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "P8l5q",
+          "name": "Body",
+          "layout": "vertical",
+          "gap": 28,
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "fill_container",
+          "height": "fill_container",
+          "padding": [
+            0,
+            120,
+            64,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "7wJAt",
+              "name": "Progress",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
                   "type": "frame",
-                  "id": "EWeQd",
+                  "id": "fM7lB",
                   "layout": "horizontal",
-                  "alignItems": "center",
-                  "gap": 12,
-                  "width": "fill_container",
-                  "padding": [
-                    20,
-                    28
-                  ],
-                  "stroke": "$separator",
-                  "strokeWidth": {
-                    "bottom": 1
-                  },
+                  "gap": 8,
                   "children": [
                     {
-                      "type": "text",
-                      "id": "eE9Qz",
-                      "content": "SETUP",
-                      "fill": "$accentInk",
-                      "fontFamily": "$ui",
-                      "fontSize": 12,
-                      "fontWeight": "700",
-                      "letterSpacing": 1.4
+                      "type": "rectangle",
+                      "id": "zMsyU",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
                     },
                     {
-                      "type": "frame",
-                      "id": "H0xk2",
-                      "width": "fill_container",
-                      "height": 1
+                      "type": "rectangle",
+                      "id": "i3fgP",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$separator"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "lg76X",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$separator"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "dJcF8",
+                  "content": "STEP 1 OF 3",
+                  "fill": "$accentInk",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.6
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WbsIr",
+              "width": 72,
+              "height": 72,
+              "cornerRadius": 22,
+              "fill": "$accentSoft",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "me5Bd",
+                  "width": 36,
+                  "height": 36,
+                  "library": "lucide",
+                  "icon": "terminal",
+                  "fill": "$accentInk"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "aRn3U",
+              "layout": "vertical",
+              "gap": 14,
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "f0eEs",
+                  "content": "The extension is removed",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 44,
+                  "fontWeight": "800",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 820
+                },
+                {
+                  "type": "text",
+                  "id": "wttLA",
+                  "content": "Agents can no longer use your tabs. To also unlink the Beeust app, run this in a terminal. It's optional.",
+                  "fill": "$inkDim",
+                  "fontFamily": "$ui",
+                  "fontSize": 18,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 620
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "6Pn9C",
+              "name": "Step content",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "width": 560,
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "ZpLJ6",
+                  "ref": "QKvHX",
+                  "name": "Command",
+                  "width": "fill_container",
+                  "descendants": {
+                    "o0l3L": {
+                      "content": "beeust uninstall"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "saFoh",
+                  "layout": "horizontal",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "CT6IB",
+                      "width": 14,
+                      "height": 14,
+                      "library": "lucide",
+                      "icon": "info",
+                      "fill": "$inkDim"
                     },
                     {
                       "type": "text",
-                      "id": "I4rIq",
-                      "content": "1 of 2 done",
+                      "id": "SOsLl",
+                      "content": "Nothing was kept in your browser.",
                       "fill": "$inkDim",
                       "fontFamily": "$ui",
                       "fontSize": 13,
@@ -15906,276 +15911,782 @@
                       "letterSpacing": 0
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "7yusI",
+              "name": "Actions",
+              "layout": "horizontal",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "qt5Zq",
+                  "ref": "rZ24L",
+                  "name": "Primary",
+                  "width": 240,
+                  "descendants": {
+                    "4Ce2x": {
+                      "content": "I've run it"
+                    },
+                    "UxlgD": {
+                      "enabled": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "my6uz",
+      "name": "Uninstall • Step 2 of 3 — Feedback",
+      "x": 1520,
+      "y": 7460,
+      "width": 1440,
+      "height": 900,
+      "layout": "vertical",
+      "fill": "$desk",
+      "cornerRadius": 16,
+      "clip": true,
+      "placeholder": false,
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "1LIlD",
+          "width": 800,
+          "height": 800,
+          "name": "Glow",
+          "layoutPosition": "absolute",
+          "x": 320,
+          "y": -420,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "radial",
+            "rotation": 0,
+            "colors": [
+              {
+                "color": "#8B5CF630",
+                "position": 0
+              },
+              {
+                "color": "#8B5CF600",
+                "position": 1
+              }
+            ]
+          }
+        },
+        {
+          "type": "frame",
+          "id": "dZjlb",
+          "name": "Top bar",
+          "layout": "horizontal",
+          "alignItems": "center",
+          "gap": 12,
+          "width": "fill_container",
+          "padding": [
+            24,
+            64
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "JULtc",
+              "name": "Logo",
+              "width": 32,
+              "height": 32,
+              "cornerRadius": 10.666666666666666,
+              "fill": "$accent",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "offset": {
+                  "x": 0,
+                  "y": 0
                 },
+                "blur": 12.8,
+                "color": "$glowEdge"
+              },
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "glBep",
+                  "width": 17.6,
+                  "height": 17.6,
+                  "library": "lucide",
+                  "icon": "hexagon",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "WebAq",
+              "content": "Beeust Browser Control",
+              "fill": "$ink",
+              "fontFamily": "$ui",
+              "fontSize": 15,
+              "fontWeight": "700",
+              "letterSpacing": 0
+            },
+            {
+              "type": "frame",
+              "id": "DY7uj",
+              "width": "fill_container",
+              "height": 1
+            },
+            {
+              "type": "text",
+              "id": "FWbtc",
+              "content": "Skip",
+              "fill": "$inkDim",
+              "fontFamily": "$ui",
+              "fontSize": 14,
+              "fontWeight": "600",
+              "letterSpacing": 0
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xvG6H",
+          "name": "Body",
+          "layout": "vertical",
+          "gap": 28,
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "fill_container",
+          "height": "fill_container",
+          "padding": [
+            0,
+            120,
+            64,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "9TmAH",
+              "name": "Progress",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
                 {
                   "type": "frame",
-                  "id": "11cGd",
+                  "id": "iL5iP",
                   "layout": "horizontal",
-                  "width": "fill_container",
-                  "height": 4,
-                  "fill": "$separator",
+                  "gap": 8,
                   "children": [
                     {
                       "type": "rectangle",
-                      "id": "14QM2",
-                      "width": 300,
+                      "id": "O2P5E",
+                      "width": 72,
                       "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "FgQPl",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "2e6WM",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$separator"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "0pTdH",
+                  "content": "STEP 2 OF 3",
+                  "fill": "$accentInk",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.6
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RyEVH",
+              "width": 72,
+              "height": 72,
+              "cornerRadius": 22,
+              "fill": "$accentSoft",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "pumF2",
+                  "width": 36,
+                  "height": 36,
+                  "library": "lucide",
+                  "icon": "message-square",
+                  "fill": "$accentInk"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "0BjhN",
+              "layout": "vertical",
+              "gap": 14,
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "a7CeR",
+                  "content": "What went wrong?",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 44,
+                  "fontWeight": "800",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 820
+                },
+                {
+                  "type": "text",
+                  "id": "ydTNE",
+                  "content": "One tap helps. Nothing is sent unless you press a reason, and we never see your tabs.",
+                  "fill": "$inkDim",
+                  "fontFamily": "$ui",
+                  "fontSize": 18,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 620
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Xc0s0",
+              "name": "Step content",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "width": 560,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "CFaiK",
+                  "layout": "horizontal",
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BEI3n",
+                      "layout": "horizontal",
+                      "padding": [
+                        10,
+                        18
+                      ],
+                      "cornerRadius": 999,
+                      "fill": "$button",
+                      "stroke": "$edge",
+                      "strokeWidth": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "em7GO",
+                          "content": "Didn't work",
+                          "fill": "$ink",
+                          "fontFamily": "$ui",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uU7GQ",
+                      "layout": "horizontal",
+                      "padding": [
+                        10,
+                        18
+                      ],
+                      "cornerRadius": 999,
+                      "fill": "$accentSoft",
+                      "stroke": "$accent",
+                      "strokeWidth": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "0FNkH",
+                          "content": "Not needed",
+                          "fill": "$accentInk",
+                          "fontFamily": "$ui",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PMfWs",
+                      "layout": "horizontal",
+                      "padding": [
+                        10,
+                        18
+                      ],
+                      "cornerRadius": 999,
+                      "fill": "$button",
+                      "stroke": "$edge",
+                      "strokeWidth": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x4gUn",
+                          "content": "Privacy",
+                          "fill": "$ink",
+                          "fontFamily": "$ui",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bpCl9",
+                      "layout": "horizontal",
+                      "padding": [
+                        10,
+                        18
+                      ],
+                      "cornerRadius": 999,
+                      "fill": "$button",
+                      "stroke": "$edge",
+                      "strokeWidth": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "CYSXu",
+                          "content": "Other",
+                          "fill": "$ink",
+                          "fontFamily": "$ui",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "letterSpacing": 0
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "3mL9Z",
+                  "name": "Field / Textarea",
+                  "reusable": false,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": "fill_container",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "0f60t",
+                      "layout": "horizontal",
+                      "alignItems": "center",
+                      "width": "fill_container",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "7f7ib",
+                          "content": "Anything else? (optional)",
+                          "fill": "$inkDim",
+                          "fontFamily": "$ui",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yiDKp",
+                          "width": "fill_container",
+                          "height": 1
+                        },
+                        {
+                          "type": "text",
+                          "id": "4H5ow",
+                          "content": "0 / 500",
+                          "fill": "$inkDim",
+                          "fontFamily": "$ui",
+                          "fontSize": 12,
+                          "fontWeight": "400"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Z7ZHQ",
+                      "name": "Input",
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "height": 112,
+                      "padding": [
+                        12,
+                        14
+                      ],
+                      "cornerRadius": "$radiusControl",
+                      "fill": "$card",
+                      "stroke": "$accent",
+                      "strokeWidth": 1,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "offset": {
+                          "x": 0,
+                          "y": 0
+                        },
+                        "blur": 10,
+                        "color": "$glowEdge"
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "r5F43",
+                          "content": "Tell us what didn't work. Please don't include personal details.",
+                          "fill": "$inkDim",
+                          "fontFamily": "$ui",
+                          "fontSize": 14,
+                          "fontWeight": "400",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Vev4A",
+              "name": "Actions",
+              "layout": "horizontal",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "ref",
+                  "id": "5ESwG",
+                  "ref": "vcgqY",
+                  "name": "Back",
+                  "descendants": {
+                    "rBDe7": {
+                      "content": "Back"
+                    }
+                  }
+                },
+                {
+                  "type": "ref",
+                  "id": "IOVhO",
+                  "ref": "rZ24L",
+                  "name": "Primary",
+                  "width": 240,
+                  "descendants": {
+                    "4Ce2x": {
+                      "content": "Send feedback"
+                    },
+                    "UxlgD": {
+                      "enabled": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "EmhEx",
+      "name": "Uninstall • Step 3 of 3 — All done",
+      "x": 3040,
+      "y": 7460,
+      "width": 1440,
+      "height": 900,
+      "layout": "vertical",
+      "fill": "$desk",
+      "cornerRadius": 16,
+      "clip": true,
+      "placeholder": false,
+      "children": [
+        {
+          "type": "ellipse",
+          "id": "d8EuI",
+          "width": 800,
+          "height": 800,
+          "name": "Glow",
+          "layoutPosition": "absolute",
+          "x": 320,
+          "y": -420,
+          "fill": {
+            "type": "gradient",
+            "gradientType": "radial",
+            "rotation": 0,
+            "colors": [
+              {
+                "color": "#8B5CF630",
+                "position": 0
+              },
+              {
+                "color": "#8B5CF600",
+                "position": 1
+              }
+            ]
+          }
+        },
+        {
+          "type": "frame",
+          "id": "v1gDS",
+          "name": "Top bar",
+          "layout": "horizontal",
+          "alignItems": "center",
+          "gap": 12,
+          "width": "fill_container",
+          "padding": [
+            24,
+            64
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "WGUp8",
+              "name": "Logo",
+              "width": 32,
+              "height": 32,
+              "cornerRadius": 10.666666666666666,
+              "fill": "$accent",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "blur": 12.8,
+                "color": "$glowEdge"
+              },
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "oTWY5",
+                  "width": 17.6,
+                  "height": 17.6,
+                  "library": "lucide",
+                  "icon": "hexagon",
+                  "fill": "$ink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "BcGWu",
+              "content": "Beeust Browser Control",
+              "fill": "$ink",
+              "fontFamily": "$ui",
+              "fontSize": 15,
+              "fontWeight": "700",
+              "letterSpacing": 0
+            },
+            {
+              "type": "frame",
+              "id": "ahNRH",
+              "width": "fill_container",
+              "height": 1
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "a9BB0",
+          "name": "Body",
+          "layout": "vertical",
+          "gap": 28,
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": "fill_container",
+          "height": "fill_container",
+          "padding": [
+            0,
+            120,
+            64,
+            120
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "9JuyT",
+              "name": "Progress",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "BaIBn",
+                  "layout": "horizontal",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "id": "0mLXQ",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "xhbVU",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
+                      "fill": "$accent"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "4vc0U",
+                      "width": 72,
+                      "height": 4,
+                      "cornerRadius": 2,
                       "fill": "$accent"
                     }
                   ]
                 },
                 {
-                  "type": "frame",
-                  "id": "FUyj5",
-                  "name": "Beeust app",
-                  "layout": "horizontal",
-                  "gap": 16,
-                  "alignItems": "start",
-                  "width": "fill_container",
-                  "padding": 28,
-                  "stroke": "$separator",
-                  "strokeWidth": {
-                    "bottom": 1
-                  },
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "jFrix",
-                      "width": 32,
-                      "height": 32,
-                      "cornerRadius": 16,
-                      "fill": "$successSoft",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "iXD68",
-                          "width": 16,
-                          "height": 16,
-                          "library": "lucide",
-                          "icon": "check",
-                          "fill": "$success"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "twOpX",
-                      "layout": "vertical",
-                      "gap": 12,
-                      "width": "fill_container",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "EoUna",
-                          "layout": "horizontal",
-                          "alignItems": "center",
-                          "gap": 12,
-                          "width": "fill_container",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "N0VNT",
-                              "content": "Beeust app",
-                              "fill": "$ink",
-                              "fontFamily": "$ui",
-                              "fontSize": 17,
-                              "fontWeight": "700",
-                              "letterSpacing": 0
-                            },
-                            {
-                              "type": "frame",
-                              "id": "NYRtV",
-                              "width": "fill_container",
-                              "height": 1
-                            },
-                            {
-                              "type": "ref",
-                              "id": "Q2elH",
-                              "ref": "8rmgy",
-                              "name": "Status"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "fQ8xs",
-                          "content": "Connected to Beeust 0.4.2 on this computer.",
-                          "fill": "$inkDim",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "400",
-                          "letterSpacing": 0,
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container"
-                        }
-                      ]
-                    }
-                  ]
+                  "type": "text",
+                  "id": "A4G2m",
+                  "content": "STEP 3 OF 3",
+                  "fill": "$accentInk",
+                  "fontFamily": "$ui",
+                  "fontSize": 12,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.6
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ugwBy",
+              "width": 72,
+              "height": 72,
+              "cornerRadius": 22,
+              "fill": "$successSoft",
+              "layout": "horizontal",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "Djd0H",
+                  "width": 36,
+                  "height": 36,
+                  "library": "lucide",
+                  "icon": "check",
+                  "fill": "$success"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "uTlar",
+              "layout": "vertical",
+              "gap": 14,
+              "alignItems": "center",
+              "width": "fill_container",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "E3wDB",
+                  "content": "Thanks, you're all set",
+                  "fill": "$ink",
+                  "fontFamily": "$ui",
+                  "fontSize": 44,
+                  "fontWeight": "800",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 820
                 },
                 {
-                  "type": "frame",
-                  "id": "23EmG",
-                  "name": "Access to your tabs",
-                  "layout": "horizontal",
-                  "gap": 16,
-                  "alignItems": "start",
-                  "width": "fill_container",
-                  "padding": 28,
-                  "stroke": "$separator",
-                  "strokeWidth": {
-                    "bottom": 1
-                  },
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "Ei6ak",
-                      "width": 32,
-                      "height": 32,
-                      "cornerRadius": 16,
-                      "fill": "$accentSoft",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "BFNx4",
-                          "width": 16,
-                          "height": 16,
-                          "library": "lucide",
-                          "icon": "circle-dashed",
-                          "fill": "$accentInk"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "B3UPY",
-                      "layout": "vertical",
-                      "gap": 12,
-                      "width": "fill_container",
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "8eevt",
-                          "layout": "horizontal",
-                          "alignItems": "center",
-                          "gap": 12,
-                          "width": "fill_container",
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "hCw7U",
-                              "content": "Access to your tabs",
-                              "fill": "$ink",
-                              "fontFamily": "$ui",
-                              "fontSize": 17,
-                              "fontWeight": "700",
-                              "letterSpacing": 0
-                            },
-                            {
-                              "type": "frame",
-                              "id": "ULV4J",
-                              "width": "fill_container",
-                              "height": 1
-                            },
-                            {
-                              "type": "ref",
-                              "id": "69G3O",
-                              "ref": "C6F6g",
-                              "name": "Status"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "cwGe2",
-                          "content": "Allow Beeust to use the tabs you open for agents. You can revoke this in your browser at any time.",
-                          "fill": "$inkDim",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "400",
-                          "letterSpacing": 0,
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container"
-                        },
-                        {
-                          "type": "ref",
-                          "id": "1v1Rr",
-                          "ref": "rZ24L",
-                          "name": "Allow access",
-                          "width": 220
-                        }
-                      ]
-                    }
-                  ]
-                },
+                  "type": "text",
+                  "id": "zkJY7",
+                  "content": "Changed your mind? You can reinstall the extension from your browser's store any time.",
+                  "fill": "$inkDim",
+                  "fontFamily": "$ui",
+                  "fontSize": 18,
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "textAlign": "center",
+                  "textGrowth": "fixed-width",
+                  "width": 620
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kkD10",
+              "name": "Step content",
+              "layout": "vertical",
+              "gap": 12,
+              "alignItems": "center",
+              "width": 560
+            },
+            {
+              "type": "frame",
+              "id": "SEFcc",
+              "name": "Actions",
+              "layout": "horizontal",
+              "gap": 12,
+              "alignItems": "center",
+              "children": [
                 {
-                  "type": "frame",
-                  "id": "xy0OD",
-                  "name": "Try it",
-                  "layout": "horizontal",
-                  "gap": 16,
-                  "alignItems": "center",
-                  "width": "fill_container",
-                  "padding": 28,
-                  "opacity": 0.55,
-                  "children": [
-                    {
-                      "type": "frame",
-                      "id": "5mJrg",
-                      "width": 32,
-                      "height": 32,
-                      "cornerRadius": 16,
-                      "fill": "$button",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "wo3so",
-                          "width": 16,
-                          "height": 16,
-                          "library": "lucide",
-                          "icon": "sparkles",
-                          "fill": "$inkDim"
-                        }
-                      ]
+                  "type": "ref",
+                  "id": "9hUyX",
+                  "ref": "rZ24L",
+                  "name": "Primary",
+                  "width": 240,
+                  "descendants": {
+                    "4Ce2x": {
+                      "content": "Close"
                     },
-                    {
-                      "type": "frame",
-                      "id": "4HznO",
-                      "layout": "vertical",
-                      "gap": 4,
-                      "width": "fill_container",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "1qBOm",
-                          "content": "Ask your agent to open a page",
-                          "fill": "$ink",
-                          "fontFamily": "$ui",
-                          "fontSize": 17,
-                          "fontWeight": "700",
-                          "letterSpacing": 0
-                        },
-                        {
-                          "type": "text",
-                          "id": "EH16S",
-                          "content": "Unlocks once access is allowed.",
-                          "fill": "$inkDim",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "400",
-                          "letterSpacing": 0
-                        }
-                      ]
+                    "UxlgD": {
+                      "enabled": false
                     }
-                  ]
+                  }
                 }
               ]
             }
@@ -16185,346 +16696,600 @@
     },
     {
       "type": "text",
-      "id": "Z13kr",
-      "name": "Label • Variant C — Light, centred card with page glow",
-      "x": 3040,
-      "y": 6330,
-      "content": "Variant C — Light, centred card with page glow",
+      "id": "0lFvB",
+      "name": "Label • App icon",
+      "x": 0,
+      "y": 8560,
+      "content": "App icon — soft cursor, shorter stem",
       "fill": "#FFFFFF",
       "fontFamily": "$ui",
-      "fontSize": 20,
-      "fontWeight": "600"
+      "fontSize": 28,
+      "fontWeight": "700"
     },
     {
       "type": "frame",
-      "id": "DgQt1",
-      "name": "Welcome • Variant C",
-      "x": 3040,
-      "y": 6380,
-      "width": 1440,
-      "height": 900,
-      "layout": "vertical",
-      "fill": "#F3F2F8",
+      "id": "XfZrt",
+      "name": "App icon",
+      "x": 0,
+      "y": 8620,
+      "layout": "horizontal",
+      "gap": 24,
+      "padding": 32,
+      "fill": "$window",
       "cornerRadius": 16,
-      "clip": true,
       "placeholder": false,
       "children": [
         {
-          "type": "rectangle",
-          "id": "va8oO",
-          "width": 1440,
-          "height": 900,
-          "name": "Page glow",
-          "layoutPosition": "absolute",
-          "x": 0,
-          "y": 0,
-          "fill": "#00000000",
-          "effect": [
+          "type": "frame",
+          "id": "oD2w5",
+          "layout": "horizontal",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "width": 320,
+          "height": 260,
+          "cornerRadius": 12,
+          "fill": "$desk",
+          "children": [
             {
-              "type": "shadow",
-              "shadowType": "inner",
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 90,
-              "color": "#8B5CF666"
-            },
-            {
-              "type": "shadow",
-              "shadowType": "inner",
-              "offset": {
-                "x": 0,
-                "y": 0
-              },
-              "blur": 200,
-              "color": "#8B5CF626"
+              "type": "frame",
+              "id": "69ecF",
+              "name": "Beeust icon @192",
+              "layout": "none",
+              "width": 192,
+              "height": 192,
+              "children": [
+                {
+                  "type": "path",
+                  "id": "aejik",
+                  "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                  "viewBox": [
+                    0,
+                    0,
+                    16,
+                    16
+                  ],
+                  "width": 192,
+                  "height": 192,
+                  "x": 0,
+                  "y": 0,
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "rotation": 20,
+                    "colors": [
+                      {
+                        "color": "#A78BFA",
+                        "position": 0
+                      },
+                      {
+                        "color": "#7C3AED",
+                        "position": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "path",
+                  "id": "JYvd1",
+                  "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                  "viewBox": [
+                    0,
+                    0,
+                    16,
+                    16
+                  ],
+                  "width": 192,
+                  "height": 192,
+                  "x": 0,
+                  "y": 0,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "E1Ko7",
+                  "width": 1,
+                  "height": 192,
+                  "name": "Guide • vertical centre",
+                  "layoutPosition": "absolute",
+                  "x": 95.5,
+                  "y": 0,
+                  "fill": "#FF3B6B88"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "nr9Xz",
+                  "width": 192,
+                  "height": 1,
+                  "name": "Guide • horizontal centre",
+                  "layoutPosition": "absolute",
+                  "x": 0,
+                  "y": 95.5,
+                  "fill": "#FF3B6B88"
+                }
+              ]
             }
           ]
         },
         {
           "type": "frame",
-          "id": "TlvST",
-          "name": "Center",
+          "id": "VH5Bd",
           "layout": "vertical",
-          "alignItems": "center",
-          "justifyContent": "center",
-          "width": "fill_container",
-          "height": "fill_container",
+          "gap": 24,
+          "width": 320,
           "children": [
             {
               "type": "frame",
-              "id": "tjnaL",
-              "name": "Card",
-              "layout": "vertical",
-              "gap": 28,
-              "width": 760,
-              "padding": 48,
-              "cornerRadius": 24,
-              "fill": "#FFFFFF",
-              "effect": {
-                "type": "shadow",
-                "shadowType": "outer",
-                "offset": {
-                  "x": 0,
-                  "y": 24
-                },
-                "blur": 64,
-                "color": "#2A1A5A26"
-              },
+              "id": "1pAkV",
+              "layout": "horizontal",
+              "gap": 20,
+              "alignItems": "end",
+              "justifyContent": "center",
+              "width": "fill_container",
+              "height": 118,
+              "padding": 20,
+              "cornerRadius": 12,
+              "fill": "$desk",
               "children": [
                 {
                   "type": "frame",
-                  "id": "ACaR1",
-                  "layout": "horizontal",
-                  "gap": 16,
-                  "alignItems": "center",
-                  "width": "fill_container",
+                  "id": "AQgwx",
+                  "name": "Beeust icon @64",
+                  "layout": "none",
+                  "width": 64,
+                  "height": 64,
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "BGIXv",
-                      "name": "Logo",
-                      "width": 52,
-                      "height": 52,
-                      "cornerRadius": 17.333333333333332,
-                      "fill": "$accent",
-                      "layout": "horizontal",
-                      "alignItems": "center",
-                      "justifyContent": "center",
-                      "effect": {
-                        "type": "shadow",
-                        "shadowType": "outer",
-                        "offset": {
-                          "x": 0,
-                          "y": 0
-                        },
-                        "blur": 20.8,
-                        "color": "$glowEdge"
-                      },
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "LSvDL",
-                          "width": 28.6,
-                          "height": 28.6,
-                          "library": "lucide",
-                          "icon": "hexagon",
-                          "fill": "$ink"
-                        }
-                      ]
+                      "type": "path",
+                      "id": "zfRcV",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 64,
+                      "height": 64,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
                     },
                     {
-                      "type": "frame",
-                      "id": "udQgJ",
-                      "layout": "vertical",
-                      "gap": 2,
-                      "width": "fill_container",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "sdCB1",
-                          "content": "Beeust Browser Control",
-                          "fill": "#6D3FD9",
-                          "fontFamily": "$ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "letterSpacing": 0
-                        },
-                        {
-                          "type": "text",
-                          "id": "iJlLa",
-                          "content": "Installed and ready to set up",
-                          "fill": "#6B6B76",
-                          "fontFamily": "$ui",
-                          "fontSize": 13,
-                          "fontWeight": "400",
-                          "letterSpacing": 0
-                        }
-                      ]
+                      "type": "path",
+                      "id": "xW8cx",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 64,
+                      "height": 64,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
                     }
                   ]
                 },
                 {
-                  "type": "text",
-                  "id": "1AQKr",
-                  "content": "Let your agents work in the background",
-                  "fill": "#17171C",
-                  "fontFamily": "$ui",
-                  "fontSize": 40,
-                  "fontWeight": "800",
-                  "letterSpacing": 0,
-                  "textGrowth": "fixed-width",
-                  "width": "fill_container"
-                },
-                {
-                  "type": "text",
-                  "id": "G9ecD",
-                  "content": "Agents use browser tabs without taking over your screen. Any tab in use glows purple and shows a Stop button.",
-                  "fill": "#55555F",
-                  "fontFamily": "$ui",
-                  "fontSize": 17,
-                  "fontWeight": "400",
-                  "letterSpacing": 0,
-                  "textGrowth": "fixed-width",
-                  "width": "fill_container"
+                  "type": "frame",
+                  "id": "o4aLR",
+                  "name": "Beeust icon @48",
+                  "layout": "none",
+                  "width": 48,
+                  "height": 48,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "YMADE",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 48,
+                      "height": 48,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "AGAG0",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 48,
+                      "height": 48,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
+                    }
+                  ]
                 },
                 {
                   "type": "frame",
-                  "id": "VH2uK",
-                  "layout": "horizontal",
-                  "gap": 16,
-                  "width": "fill_container",
+                  "id": "OokaT",
+                  "name": "Beeust icon @32",
+                  "layout": "none",
+                  "width": 32,
+                  "height": 32,
                   "children": [
                     {
-                      "type": "frame",
-                      "id": "soVDw",
-                      "layout": "vertical",
-                      "gap": 12,
-                      "width": "fill_container",
-                      "padding": 20,
-                      "cornerRadius": 14,
-                      "fill": "#F6F4FC",
-                      "stroke": "#E4DEF6",
-                      "strokeWidth": 1,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "g6Foy",
-                          "layout": "horizontal",
-                          "gap": 10,
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "HBG8O",
-                              "width": 26,
-                              "height": 26,
-                              "cornerRadius": 13,
-                              "fill": "#8B5CF6",
-                              "layout": "horizontal",
-                              "alignItems": "center",
-                              "justifyContent": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "bs1Hp",
-                                  "content": "1",
-                                  "fill": "#FFFFFF",
-                                  "fontFamily": "$ui",
-                                  "fontSize": 13,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "biimS",
-                              "content": "Install the app",
-                              "fill": "#17171C",
-                              "fontFamily": "$ui",
-                              "fontSize": 15,
-                              "fontWeight": "700",
-                              "letterSpacing": 0
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "uuFSQ",
-                          "content": "Run this, then restart your browser.",
-                          "fill": "#55555F",
-                          "fontFamily": "$ui",
-                          "fontSize": 13,
-                          "fontWeight": "400",
-                          "letterSpacing": 0,
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container"
-                        },
-                        {
-                          "type": "ref",
-                          "id": "g60Wu",
-                          "ref": "QKvHX",
-                          "name": "Command",
-                          "width": "fill_container"
-                        }
-                      ]
+                      "type": "path",
+                      "id": "lxX6f",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 32,
+                      "height": 32,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
                     },
                     {
-                      "type": "frame",
-                      "id": "wzbyz",
-                      "layout": "vertical",
-                      "gap": 12,
-                      "width": "fill_container",
-                      "padding": 20,
-                      "cornerRadius": 14,
-                      "fill": "#F6F4FC",
-                      "stroke": "#E4DEF6",
-                      "strokeWidth": 1,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "HAChS",
-                          "layout": "horizontal",
-                          "gap": 10,
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "dtIqS",
-                              "width": 26,
-                              "height": 26,
-                              "cornerRadius": 13,
-                              "fill": "#8B5CF6",
-                              "layout": "horizontal",
-                              "alignItems": "center",
-                              "justifyContent": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "Ygi3r",
-                                  "content": "2",
-                                  "fill": "#FFFFFF",
-                                  "fontFamily": "$ui",
-                                  "fontSize": 13,
-                                  "fontWeight": "700",
-                                  "letterSpacing": 0
-                                }
-                              ]
-                            },
-                            {
-                              "type": "text",
-                              "id": "BVBsd",
-                              "content": "Allow access",
-                              "fill": "#17171C",
-                              "fontFamily": "$ui",
-                              "fontSize": 15,
-                              "fontWeight": "700",
-                              "letterSpacing": 0
-                            }
-                          ]
-                        },
-                        {
-                          "type": "text",
-                          "id": "sMYME",
-                          "content": "Only tabs no other agent is using.",
-                          "fill": "#55555F",
-                          "fontFamily": "$ui",
-                          "fontSize": 13,
-                          "fontWeight": "400",
-                          "letterSpacing": 0,
-                          "textGrowth": "fixed-width",
-                          "width": "fill_container"
-                        },
-                        {
-                          "type": "ref",
-                          "id": "ZC8fe",
-                          "ref": "rZ24L",
-                          "name": "Allow access",
-                          "width": "fill_container"
-                        }
-                      ]
+                      "type": "path",
+                      "id": "W8JZG",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 32,
+                      "height": 32,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bqFGA",
+                  "name": "Beeust icon @16",
+                  "layout": "none",
+                  "width": 16,
+                  "height": 16,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "hx8tp",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "35sez",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tuxNM",
+              "layout": "horizontal",
+              "gap": 20,
+              "alignItems": "end",
+              "justifyContent": "center",
+              "width": "fill_container",
+              "height": 118,
+              "padding": 20,
+              "cornerRadius": 12,
+              "fill": "#F3F2F8",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "jXymY",
+                  "name": "Beeust icon @64",
+                  "layout": "none",
+                  "width": 64,
+                  "height": 64,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "4mC2S",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 64,
+                      "height": 64,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "0oOHU",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 64,
+                      "height": 64,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "O2579",
+                  "name": "Beeust icon @48",
+                  "layout": "none",
+                  "width": 48,
+                  "height": 48,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "HkzO3",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 48,
+                      "height": 48,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "LmKLl",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 48,
+                      "height": 48,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "q7GoE",
+                  "name": "Beeust icon @32",
+                  "layout": "none",
+                  "width": 32,
+                  "height": 32,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "LrrWt",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 32,
+                      "height": 32,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "Zkr4o",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 32,
+                      "height": 32,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tMgTG",
+                  "name": "Beeust icon @16",
+                  "layout": "none",
+                  "width": 16,
+                  "height": 16,
+                  "children": [
+                    {
+                      "type": "path",
+                      "id": "x3d6E",
+                      "geometry": "M6.59 1.41Q8 0.6 9.41 1.41L12.99 3.49Q14.4 4.3 14.4 5.93L14.4 10.07Q14.4 11.7 12.99 12.51L9.41 14.59Q8 15.4 6.59 14.59L3.01 12.51Q1.6 11.7 1.6 10.07L1.6 5.93Q1.6 4.3 3.01 3.49Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "rotation": 20,
+                        "colors": [
+                          {
+                            "color": "#A78BFA",
+                            "position": 0
+                          },
+                          {
+                            "color": "#7C3AED",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "id": "CAk1t",
+                      "geometry": "M6.21 5.38Q5.65 4.85 5.65 5.61L5.65 10.39Q5.65 11.15 5.84 10.98L7.01 9.87Q7.2 9.7 7.28 9.87L7.77 10.93Q7.85 11.1 7.98 11.05L8.77 10.7Q8.9 10.65 8.82 10.48L8.33 9.42Q8.25 9.25 8.5 9.25L10.1 9.25Q10.35 9.25 9.79 8.72Z",
+                      "viewBox": [
+                        0,
+                        0,
+                        16,
+                        16
+                      ],
+                      "width": 16,
+                      "height": 16,
+                      "x": 0,
+                      "y": 0,
+                      "fill": "#FFFFFF"
                     }
                   ]
                 }

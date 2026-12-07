@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beeust Browser Control removed</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; --desk:#17171a; --card:#2e2e32; --control:#3a3a3f; --edge:rgba(255,255,255,.08); --separator:#3d3d42; --panel:#000; --ink:#fff; --ink-dim:#b4b4ba; --accent:#8b5cf6; --accent-strong:#7c3aed; --accent-soft:#3a2f55; --accent-ink:#c4b5fd; --success:#57e389; --success-soft:#26392f; --ui:Cantarell,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; background:var(--desk) radial-gradient(ellipse 50% 40% at 50% 0%, rgba(139,92,246,.22), transparent 70%) no-repeat; color:var(--ink); font:14px/1.45 var(--ui); }
+  [hidden] { display:none !important; }
+  .top { display:flex; align-items:center; gap:12px; padding:24px 64px; font-weight:700; font-size:15px; }
+  .logo { width:32px; height:32px; border-radius:10px; background:var(--accent); box-shadow:0 0 14px rgba(139,92,246,.7); display:grid; place-items:center; }
+  .logo svg { width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2; stroke-linejoin:round; }
+  .spacer { flex:1; }
+  .skip { background:none; border:0; color:var(--ink-dim); font:600 14px var(--ui); cursor:pointer; }
+  .body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:0 24px 64px; text-align:center; }
+  .bars { display:flex; gap:8px; justify-content:center; }
+  .bars i { width:72px; height:4px; border-radius:2px; background:var(--separator); }
+  .bars i.on { background:var(--accent); }
+  .count { margin-top:12px; font-size:12px; font-weight:700; letter-spacing:.16em; color:var(--accent-ink); }
+  .icon { width:72px; height:72px; border-radius:22px; background:var(--accent-soft); color:var(--accent-ink); display:grid; place-items:center; }
+  .icon.done { background:var(--success-soft); color:var(--success); }
+  .icon svg { width:36px; height:36px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  h1 { margin:0; font-size:clamp(32px,4vw,44px); font-weight:800; line-height:1.15; max-width:820px; }
+  .desc { margin:0; font-size:18px; color:var(--ink-dim); max-width:620px; }
+  .content { width:min(560px,100%); display:flex; flex-direction:column; gap:12px; align-items:center; text-align:left; }
+  code { display:block; width:100%; padding:10px 12px; border-radius:8px; background:var(--panel); border:1px solid var(--edge); font:500 13px var(--mono); user-select:all; }
+  code::before { content:"$ "; color:var(--accent-ink); font-weight:600; }
+  .note { color:var(--ink-dim); font-size:13px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .chip { padding:10px 18px; border-radius:999px; border:1px solid var(--edge); background:var(--control); color:var(--ink); font:600 14px var(--ui); cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); }
+  .field { width:100%; display:flex; flex-direction:column; gap:8px; }
+  .field .head { display:flex; justify-content:space-between; font-size:13px; color:var(--ink-dim); }
+  .field .head label { font-weight:600; }
+  textarea { width:100%; height:112px; resize:none; padding:12px 14px; border-radius:8px; border:1px solid var(--edge); background:var(--card); color:var(--ink); font:14px var(--ui); }
+  textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 10px rgba(139,92,246,.7); }
+  textarea::placeholder { color:var(--ink-dim); }
+  .actions { display:flex; gap:12px; align-items:center; }
+  button.btn { font:600 14px var(--ui); cursor:pointer; border-radius:8px; border:1px solid var(--edge); padding:12px 20px; background:var(--control); color:var(--ink); }
+  button.btn.primary { background:var(--accent-strong); border-color:transparent; min-width:240px; }
+  button.btn.primary:hover { background:var(--accent); }
+  button:focus-visible, textarea:focus-visible { outline:2px solid var(--accent-ink); outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+  Beeust Browser Control
+  <span class="spacer"></span>
+  <button class="skip" id="skip" type="button">Skip</button>
+</div>
+<div class="body">
+  <div><div class="bars" id="bars"></div><div class="count" id="count"></div></div>
+  <div class="icon" id="icon"></div>
+  <h1 id="title"></h1>
+  <p class="desc" id="desc"></p>
+  <div class="content" id="content"></div>
+  <div class="actions"><button class="btn" id="back" type="button">Back</button><button class="btn primary" id="next" type="button"></button></div>
+</div>
+<script>
+(function () {
+  var ISSUES = "https://github.com/DanUgbeye/beeust/issues/new";
+  var REASONS = ["Didn't work", "Not needed", "Privacy", "Other"];
+  var ICONS = {
+    terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>'
+  };
+  var step = 0, reason = "", text = "";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+
+  function render() {
+    var bars = $("bars"); bars.textContent = "";
+    for (var i = 0; i < 3; i++) bars.appendChild(el("i", i <= step ? "on" : ""));
+    $("count").textContent = "STEP " + (step + 1) + " OF 3";
+    $("skip").hidden = step === 2;
+    $("back").hidden = step !== 1;
+    var content = $("content"); content.textContent = "";
+    var icon = $("icon"); icon.className = "icon" + (step === 2 ? " done" : "");
+    if (step === 0) {
+      icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.terminal + "</svg>";
+      $("title").textContent = "The extension is removed";
+      $("desc").textContent = "Agents can no longer use your tabs. To also unlink the Beeust app, run this in a terminal. It's optional.";
+      content.appendChild(el("code", "", "beeust uninstall"));
+      content.appendChild(el("div", "note", "Nothing was kept in your browser."));
+      $("next").textContent = "I've run it";
+    } else if (step === 1) {
+      icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.chat + "</svg>";
+      $("title").textContent = "What went wrong?";
+      $("desc").textContent = "Optional. This opens a pre-filled GitHub issue you can edit before sending. Nothing is sent from this page, and we never see your tabs.";
+      var chips = el("div", "chips");
+      REASONS.forEach(function (r) {
+        var b = el("button", "chip", r); b.type = "button"; b.setAttribute("aria-pressed", String(r === reason));
+        b.addEventListener("click", function () { reason = reason === r ? "" : r; render(); });
+        chips.appendChild(b);
+      });
+      var f = el("div", "field"), head = el("div", "head"), lab = el("label", "", "Anything else? (optional)"), cnt = el("span", "", text.length + " / 500");
+      lab.htmlFor = "msg"; head.append(lab, cnt);
+      var ta = el("textarea"); ta.id = "msg"; ta.maxLength = 500; ta.value = text; ta.placeholder = "Tell us what didn't work. Please don't include personal details.";
+      ta.addEventListener("input", function () { text = ta.value; cnt.textContent = text.length + " / 500"; });
+      f.append(head, ta);
+      content.append(chips, f);
+      $("next").textContent = "Send feedback";
+    } else {
+      icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.check + "</svg>";
+      $("title").textContent = "Thanks, you're all set";
+      $("desc").textContent = "Changed your mind? You can reinstall the extension from your browser's store any time.";
+      $("next").textContent = "Close";
+    }
+  }
+
+  $("back").addEventListener("click", function () { step = Math.max(0, step - 1); render(); });
+  $("skip").addEventListener("click", function () { step = 2; render(); });
+  $("next").addEventListener("click", function () {
+    if (step === 1) {
+      if (reason || text.trim()) {
+        var url = ISSUES + "?title=" + encodeURIComponent("Uninstall feedback" + (reason ? ": " + reason : "")) + "&body=" + encodeURIComponent(text.trim());
+        window.open(url, "_blank", "noopener");
+      }
+      step = 2;
+    } else if (step === 0) step = 1;
+    else window.close();
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

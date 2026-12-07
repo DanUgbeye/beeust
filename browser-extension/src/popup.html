@@ -42,7 +42,6 @@
   section { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
   .row { display: flex; align-items: center; gap: 8px; }
-  .dot { display: none; }
   .muted { color: var(--ink-dim); font-size: 13px; }
   strong { font-weight: 600; }
 
@@ -65,38 +64,46 @@
   .empty { text-align: center; padding: 10px 0 4px; }
   .empty b { display: block; font-weight: 600; margin-bottom: 2px; }
 
-  /* First-run page: the same elements, laid out as a desktop screen. */
-  .hero, .step3, .foot { display: none; }
+  /* First-run wizard: one step per screen, a desktop page. */
+  #wizard { display: none; }
   body.welcome { background: var(--desk) radial-gradient(ellipse 50% 40% at 50% 0%, rgba(139,92,246,.22), transparent 70%) no-repeat; min-height: 100vh; }
-  body.welcome main { width: auto; max-width: 1200px; margin: 0 auto; padding: 8vh 48px 40px; }
-  body.welcome header, body.welcome #agents-section, body.welcome #status { display: none; }
-  body.welcome .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; margin-bottom: 48px; }
-  .hero .logo { width: 64px; height: 64px; border-radius: 20px; box-shadow: 0 0 26px rgba(139,92,246,.7); }
-  .hero .logo img { width: 38px; height: 38px; }
-  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--accent-ink); }
-  .hero h1 { font-size: clamp(34px, 4.4vw, 52px); font-weight: 800; max-width: 900px; line-height: 1.15; }
-  .hero p { font-size: 18px; color: var(--ink-dim); max-width: 640px; }
-  body.welcome .sections { flex-direction: row; gap: 24px; counter-reset: step; align-items: stretch; }
-  body.welcome section, body.welcome .step3 { flex: 1; border-radius: 16px; padding: 24px; gap: 14px; counter-increment: step; }
-  body.welcome .step3 { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--edge); }
-  body.welcome h2 { color: var(--ink-dim); }
-  body.welcome h2::before { content: "STEP " counter(step); }
-  body.welcome h2 span { display: none; }
-  body.welcome .sections h3 { display: block; }
-  h3 { display: none; margin: 0; font-size: 20px; font-weight: 700; }
-  body.welcome .foot { display: flex; justify-content: center; margin-top: 48px; color: var(--ink-dim); font-size: 13px; }
-  @media (max-width: 900px) { body.welcome .sections { flex-direction: column; } }
+  body.welcome main { display: none; }
+  body.welcome #wizard { display: flex; flex-direction: column; min-height: 100vh; }
+  .w-top { display: flex; align-items: center; gap: 12px; padding: 24px 64px; font-weight: 700; font-size: 15px; }
+  .w-top .logo { width: 32px; height: 32px; }
+  .w-top .logo img { width: 19px; height: 19px; }
+  .w-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 24px 64px; text-align: center; }
+  .w-bars { display: flex; gap: 8px; }
+  .w-bars i { width: 72px; height: 4px; border-radius: 2px; background: var(--separator); }
+  .w-bars i.on { background: var(--accent); }
+  .w-count { margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; color: var(--accent-ink); }
+  .w-icon { width: 72px; height: 72px; border-radius: 22px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent-ink); }
+  .w-icon svg { width: 36px; height: 36px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .w-body h1 { font-size: clamp(32px, 4vw, 44px); font-weight: 800; max-width: 820px; line-height: 1.15; }
+  .w-desc { font-size: 18px; color: var(--ink-dim); max-width: 620px; }
+  .w-content { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(560px, 100%); text-align: left; }
+  .w-content code { width: 100%; }
+  .w-note { display: flex; align-items: center; gap: 8px; color: var(--ink-dim); font-size: 13px; }
+  .w-prompt { width: 100%; padding: 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--edge); }
+  .w-actions { display: flex; gap: 12px; align-items: center; }
+  .w-actions button { padding: 12px 20px; }
+  .w-actions .primary { min-width: 240px; }
 </style>
 </head>
 <body>
-<main>
-  <div class="hero">
-    <div class="logo"><img src="icons/icon-48.png" alt=""></div>
-    <div class="eyebrow">WELCOME TO BEEUST</div>
-    <h1>Your agents can use the browser now. You stay in charge.</h1>
-    <p>Agents work in tabs in the background. Any tab they use glows purple and shows a Stop button.</p>
+<div id="wizard">
+  <div class="w-top"><div class="logo"><img src="icons/icon-48.png" alt=""></div>Beeust Browser Control</div>
+  <div class="w-body">
+    <div><div class="w-bars" id="w-bars"></div><div class="w-count" id="w-count"></div></div>
+    <div class="w-icon" id="w-icon"></div>
+    <h1 id="w-title"></h1>
+    <p class="w-desc" id="w-desc"></p>
+    <div class="w-content" id="w-content"></div>
+    <div class="w-actions"><button id="w-back">Back</button><button class="primary" id="w-next"></button></div>
   </div>
+</div>
 
+<main>
   <header>
     <div class="logo"><img src="icons/icon-48.png" alt=""></div>
     <div class="title"><h1>Beeust</h1><small id="version"></small></div>
@@ -112,34 +119,24 @@
     </section>
 
     <section>
-      <h2><span>Connection</span></h2>
-      <h3>Install the app</h3>
-      <div class="row"><span class="dot" id="link-dot"></span><strong id="link-text">Checking…</strong></div>
+      <h2>Connection</h2>
+      <strong id="link-text">Checking…</strong>
       <div id="link-help" hidden>
         <p class="muted">The extension talks to the Beeust app on your computer. Install it, then run this and restart your browser.</p>
         <code>beeust install</code>
-        <p class="muted" id="link-error-line"><span id="link-error"></span></p>
+        <p class="muted"><span id="link-error"></span></p>
       </div>
       <p class="muted" id="mismatch" hidden>The app and this extension speak different versions. Update whichever is older.</p>
     </section>
 
     <section>
-      <h2><span>Access</span></h2>
-      <h3>Allow access</h3>
-      <div class="row"><span class="dot" id="site-dot"></span><span id="site-text"></span></div>
+      <h2>Access</h2>
+      <span id="site-text"></span>
       <p class="muted" id="allow-help">Agents can use any open tab that no other agent is using, and only after you allow this. Page contents go to the agent app on your computer and nowhere else.</p>
       <button class="primary" id="allow" hidden>Allow access</button>
       <p class="muted" id="allow-result" role="status"></p>
     </section>
-
-    <div class="step3">
-      <h2><span>Ask your agent</span></h2>
-      <h3>Ask your agent</h3>
-      <p class="muted">Tell it to open a page. Watch the tab glow, and press Stop any time.</p>
-    </div>
   </div>
-
-  <div class="foot">Page contents go to the agent app on your computer and nowhere else.</div>
 </main>
 <script src="popup.js"></script>
 </body>
