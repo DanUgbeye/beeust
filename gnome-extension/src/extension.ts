@@ -14,7 +14,7 @@ import Clutter from 'gi://Clutter';
 import Graphene from 'gi://Graphene';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {BeeustIndicator, CONFIG_PATH, configFlag, IndicatorState, inkOn} from './indicator.js';
+import {BeeustIndicator, CONFIG_PATH, configFlag, IndicatorState, inkOn, requestEndSession} from './indicator.js';
 
 const IFACE = `
 <node>
@@ -110,7 +110,8 @@ function shade(hex: string, k: number): string {
 interface MonitorOverlay {
     monitor: {x: number; y: number; width: number; height: number};
     glow: St.Widget;
-    pill: St.Label;
+    pill: St.BoxLayout;
+    text: St.Label;
 }
 
 export default class BeeustExtension extends Extension {
@@ -138,6 +139,8 @@ export default class BeeustExtension extends Extension {
     private _hintTimeoutId = 0;
     /** Timer that keeps the caption next to the pointer while it shows. */
     private _hintFollowId = 0;
+    /** Where the user dragged the pill to, per monitor; kept until the session ends. */
+    private _pillPos = new Map<string, {x: number; y: number}>();
 
     enable(): void {
         this._overlays = [];
@@ -398,6 +401,7 @@ export default class BeeustExtension extends Extension {
         this._size = size;
         if (state === GlowState.Off) {
             this._area = null;
+            this._pillPos.clear();
             this._fadeOut();
             return;
         }
@@ -463,45 +467,108 @@ export default class BeeustExtension extends Extension {
             strip(0, m.height - depth, m.width, depth, 'vertical', false); // bottom
             strip(0, 0, depth, m.height, 'horizontal', true); // left
             strip(m.width - depth, 0, depth, m.height, 'horizontal', false); // right
-            const pill = new St.Label({
-                reactive: false,
+            const bg = shade(c, 0.8), ink = inkOn(bg);
+            // Solid (not see-through) glow colour, deepened a little so the
+            // text keeps its contrast over any screen content. Reactive so it
+            // can be dragged out of the way; the glow itself stays click-through.
+            const pill = new St.BoxLayout({
+                reactive: true,
                 opacity: 0,
-                // Solid (not see-through) glow colour, deepened a little so
-                // the text keeps its contrast over any screen content.
-                style: `background-color: ${shade(c, 0.8)}; color: ${inkOn(shade(c, 0.8))};` +
-                       'font-size: 13px; font-weight: 600; letter-spacing: 0.2px;' +
-                       'padding: 7px 18px 7px 16px; border-radius: 999px;' +
+                style: `background-color: ${bg}; color: ${ink};` +
+                       'padding: 4px 5px 4px 16px; border-radius: 999px; spacing: 10px;' +
                        `box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), 0 0 14px ${rgba(c, 0.45)};`,
             });
+            const text = new St.Label({
+                style: 'font-size: 13px; font-weight: 600; letter-spacing: 0.2px;',
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            const stopBg = rgba(ink === 'white' ? '#000000' : '#FFFFFF', 0.22);
+            const stop = new St.Button({
+                label: 'Stop', can_focus: true, reactive: true,
+                style: `background-color: ${stopBg}; color: ${ink}; font-size: 12px; font-weight: bold;` +
+                       'padding: 4px 12px; border-radius: 999px;',
+            });
+            stop.connect('clicked', () => requestEndSession());
+            pill.add_child(text);
+            pill.add_child(stop);
+            this._makeDraggable(pill, m);
             Main.uiGroup.add_child(glow);
             Main.uiGroup.add_child(pill);
             Main.uiGroup.set_child_above_sibling(glow, null);
             Main.uiGroup.set_child_above_sibling(pill, null);
-            this._overlays.push({monitor: m, glow, pill});
+            this._overlays.push({monitor: m, glow, pill, text});
         }
+    }
+
+    /** Let the user drag the pill anywhere on its monitor (grab it by the
+     * text or padding; the Stop button keeps its own clicks). */
+    private _makeDraggable(pill: St.BoxLayout, m: MonitorOverlay['monitor']): void {
+        const key = `${m.x},${m.y}`;
+        let grab: Clutter.Grab | null = null;
+        let dx = 0, dy = 0;
+        const end = () => {
+            grab?.dismiss();
+            grab = null;
+        };
+        pill.connect('button-press-event', (_a, ev: Clutter.Event) => {
+            if (ev.get_button() !== 1)
+                return Clutter.EVENT_PROPAGATE;
+            const [px, py] = ev.get_coords();
+            dx = px - pill.x;
+            dy = py - pill.y;
+            pill.remove_all_transitions(); // stop a slide in progress
+            grab = global.stage.grab(pill);
+            return Clutter.EVENT_STOP;
+        });
+        pill.connect('motion-event', (_a, ev: Clutter.Event) => {
+            if (!grab)
+                return Clutter.EVENT_PROPAGATE;
+            const [px, py] = ev.get_coords();
+            const x = Math.max(m.x, Math.min(px - dx, m.x + m.width - pill.width));
+            const y = Math.max(m.y, Math.min(py - dy, m.y + m.height - pill.height));
+            pill.set_position(x, y);
+            this._pillPos.set(key, {x, y});
+            return Clutter.EVENT_STOP;
+        });
+        pill.connect('button-release-event', () => {
+            if (!grab)
+                return Clutter.EVENT_PROPAGATE;
+            end();
+            return Clutter.EVENT_STOP;
+        });
+        pill.connect('destroy', end);
     }
 
     private _animate(): void {
         const acting = this._state === GlowState.Acting;
-        for (const {monitor: m, glow, pill} of this._overlays) {
+        for (const {monitor: m, glow, pill, text} of this._overlays) {
             const esc = (t: string) => GLib.markup_escape_text(t, -1);
             const task = this._label
                 ? `<span alpha="70%">   ·   </span>${esc(this._label)}`
                 : '';
-            pill.clutter_text.set_markup(`●   <b>${esc(PREFIX[this._state])}</b>${task}`);
+            text.clutter_text.set_markup(`●   <b>${esc(PREFIX[this._state])}</b>${task}`);
             if (m) {
                 const [, natWidth] = pill.get_preferred_width(-1);
-                const x = m.x + Math.floor((m.width - natWidth) / 2);
+                const moved = this._pillPos.get(`${m.x},${m.y}`);
+                let x = m.x + Math.floor((m.width - natWidth) / 2);
                 // A floating pill, clear of the screen edge. On the primary
                 // monitor it sits just under the top bar so it never covers
                 // the clock.
-                const y = m.y + (m === Main.layoutManager.primaryMonitor ? Main.panel.height + 8 : 12);
-                // The label changes width with the state: slide to the new
-                // centre instead of jumping (unless it isn't on screen yet).
-                if (pill.opacity === 0)
+                let y = m.y + (m === Main.layoutManager.primaryMonitor ? Main.panel.height + 8 : 12);
+                if (moved) {
+                    // The user put it somewhere: keep it there (the text can
+                    // grow, so only pull it back if it would run off-screen).
+                    x = Math.max(m.x, Math.min(moved.x, m.x + m.width - natWidth));
+                    y = moved.y;
+                    pill.remove_all_transitions();
                     pill.set_position(x, y);
-                else
+                } else if (pill.opacity === 0) {
+                    pill.set_position(x, y);
+                } else {
+                    // The label changes width with the state: slide to the new
+                    // centre instead of jumping.
                     pill.ease({x, y, duration: GLOW_SHIFT_MS, mode: Clutter.AnimationMode.EASE_IN_OUT_SINE});
+                }
             }
             // Stops the pulse where it is; every change below then eases
             // from that brightness, so nothing snaps.

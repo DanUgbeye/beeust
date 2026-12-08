@@ -1,0 +1,58 @@
+@import "@fontsource/cantarell/400.css";
+@import "@fontsource/cantarell/700.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "tailwindcss";
+
+/* Beeust design system: the same tokens as design/beeust-settings.pen
+   (Settings app and browser extension), so the site, app and extension look like one product. */
+@theme {
+  --color-*: initial;
+  --color-window: #222226;
+  --color-desk: #17171a;
+  --color-card: #2e2e32;
+  --color-card-head: #323237;
+  --color-button: #3a3a3f;
+  --color-button-hover: #45454b;
+  --color-separator: #3d3d42;
+  --color-edge: #ffffff14;
+  --color-panel: #000000;
+  --color-ink: #ffffff;
+  --color-ink-dim: #b4b4ba;
+  --color-ink-faint: #8a8a92;
+  --color-accent: #8b5cf6;
+  --color-accent-strong: #7c3aed;
+  --color-accent-soft: #3a2f55;
+  --color-accent-ink: #c4b5fd;
+  --color-glow-edge: #8b5cf6b3;
+  --color-success: #57e389;
+  --color-shade: #00000059;
+  --color-transparent: transparent;
+
+  --font-ui: "Cantarell", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-window: 14px;
+  --radius-pill: 999px;
+
+  --shadow-glow: 0 0 48px #8b5cf666;
+  --shadow-lift: 0 6px 20px #00000059;
+}
+
+@layer base {
+  html {
+    @apply bg-window text-ink-dim font-ui antialiased;
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    @apply bg-accent-strong text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@utility eyebrow {
+  @apply text-xs font-bold uppercase tracking-[0.15em] text-accent-ink;
+}

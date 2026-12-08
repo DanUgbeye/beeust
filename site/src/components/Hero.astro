@@ -1,0 +1,125 @@
+---
+import { Download, Play, MousePointer2, X } from '@lucide/astro';
+import Button from './Button.astro';
+import { site } from '../config';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const media = (p: string) => (p ? (p.startsWith('http') ? p : `${base}/${p.replace(/^\//, '')}`) : '');
+const loop = media(site.video.loop);
+const full = media(site.video.full) || loop;
+const poster = media(site.video.poster);
+---
+
+<section
+  id="top"
+  class="bg-[radial-gradient(ellipse_at_50%_20%,#8b5cf62e,transparent_60%)]"
+>
+  <div class="mx-auto grid max-w-[1440px] items-end gap-10 px-6 pt-14 pb-12 md:px-16 md:pt-18 md:pb-14 xl:grid-cols-[minmax(0,1fr)_470px] xl:gap-12">
+    <h1 class="text-[clamp(2.25rem,10vw,3.75rem)] leading-[0.98] font-bold tracking-[-0.03em] text-ink sm:text-7xl lg:text-8xl xl:text-[96px]">
+      Your agent.<br />Your desktop.<br />Your rules.
+    </h1>
+    <div class="flex max-w-[560px] flex-col gap-6">
+      <p class="inline-flex w-fit items-center gap-2 rounded-pill bg-accent-soft px-3 py-1.5 text-[13px] leading-none font-bold text-accent-ink">
+        <span class="size-[7px] rounded-pill bg-accent"></span>
+        {site.version} · Ubuntu · GNOME on Wayland
+      </p>
+      <p class="text-lg leading-relaxed md:text-[19px]">
+        Beeust lets Claude Code, Codex, Cursor and any MCP agent see and control your screen. A glowing
+        border and a Stop button keep every session in plain sight.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <Button href={site.downloads.deb}><Download />Download .deb</Button>
+        <Button variant="secondary" as="button" type="button" data-open-video>
+          <Play />Watch the demo
+        </Button>
+      </div>
+      <p class="text-sm">Free and open source. Windows and macOS coming soon.</p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-[1440px] px-6 pb-18 md:px-16">
+    <div
+      id="demo"
+      class="relative aspect-video overflow-hidden rounded-window border-[3px] border-glow-edge bg-desk shadow-glow"
+    >
+      {
+        loop ? (
+          <video
+            class="absolute inset-0 size-full object-cover"
+            src={loop}
+            poster={poster || undefined}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label="An AI agent using the Ubuntu desktop through Beeust"
+          />
+        ) : (
+          <div class="absolute inset-0 bg-[linear-gradient(135deg,#2e2e32,#17171a)] bg-[size:100%]">
+            <div class="absolute inset-0 opacity-40 [background-image:linear-gradient(#ffffff0a_1px,transparent_1px),linear-gradient(90deg,#ffffff0a_1px,transparent_1px)] [background-size:48px_48px]" />
+          </div>
+        )
+      }
+
+      <div
+        class="absolute top-3 left-1/2 flex max-w-[calc(100%-24px)] -translate-x-1/2 items-center gap-2.5 rounded-pill bg-accent-strong py-1.5 pr-1.5 pl-3.5 text-ink shadow-lift md:top-6"
+        aria-hidden="true"
+      >
+        <MousePointer2 class="size-3.5 shrink-0" />
+        <span class="truncate text-xs leading-none font-bold md:text-sm">
+          Agent in control · Fill in the expense report
+        </span>
+        <span class="rounded-pill bg-[#ffffff2e] px-3 py-1.5 text-xs leading-none font-bold md:text-[13px]">Stop</span>
+      </div>
+
+      <button
+        type="button"
+        data-open-video
+        class="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-pill bg-accent-strong text-ink shadow-[0_0_32px_#8b5cf699] transition-transform hover:scale-105 md:size-20"
+        aria-label="Play the demo video with sound"
+      >
+        <Play class="size-6 md:size-8" />
+      </button>
+
+      <p class="absolute bottom-3 left-3 rounded-control bg-panel px-2.5 py-1.5 text-[10px] leading-none font-bold tracking-[0.12em] text-ink-dim md:bottom-5 md:left-5 md:text-[11px]">
+        FIG. 1 — AGENT USING THE DESKTOP · {site.video.length}
+      </p>
+    </div>
+  </div>
+
+  <dialog
+    id="video-dialog"
+    class="m-auto w-[min(1200px,calc(100vw-32px))] overflow-visible bg-transparent backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+  >
+    <div class="relative overflow-hidden rounded-window border-[3px] border-glow-edge bg-desk shadow-glow">
+      {
+        full ? (
+          <video class="aspect-video w-full" src={full} poster={poster || undefined} controls playsinline preload="none" />
+        ) : (
+          <div class="flex aspect-video w-full items-center justify-center text-ink-dim">The demo video is on its way.</div>
+        )
+      }
+    </div>
+    <form method="dialog" class="absolute -top-12 right-0">
+      <button class="flex size-10 cursor-pointer items-center justify-center rounded-pill bg-button text-ink hover:bg-button-hover" aria-label="Close video">
+        <X class="size-5" />
+      </button>
+    </form>
+  </dialog>
+</section>
+
+<script>
+  const dialog = document.getElementById('video-dialog') as HTMLDialogElement | null;
+  const video = dialog?.querySelector('video');
+  document.querySelectorAll('[data-open-video]').forEach((el) =>
+    el.addEventListener('click', () => {
+      dialog?.showModal();
+      video?.play().catch(() => {});
+    }),
+  );
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener('close', () => video?.pause());
+</script>

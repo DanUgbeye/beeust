@@ -1,0 +1,39 @@
+---
+import AppIcon from './AppIcon.astro';
+import { site } from '../config';
+
+const links = [
+  { href: '#how-it-works', label: 'How it works' },
+  { href: '#safety', label: 'Safety' },
+  { href: '#browser', label: 'Browser' },
+  { href: '#faq', label: 'FAQ' },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-separator bg-window/85 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-4 md:px-16 md:py-5.5">
+    <a href="#top" class="flex items-center gap-2.5 text-[22px] leading-none font-bold text-ink">
+      <AppIcon size={32} />
+      Beeust
+    </a>
+    <div class="flex items-center gap-8">
+      <ul class="hidden items-center gap-8 md:flex">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="text-[15px] text-ink-dim transition-colors hover:text-ink">
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        href={site.repo}
+        class="rounded-control bg-button px-4 py-2.5 text-[15px] leading-none font-bold text-ink transition-colors hover:bg-button-hover"
+      >
+        GitHub
+      </a>
+    </div>
+  </nav>
+</header>

@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> & {
+  variant?: 'primary' | 'secondary';
+  as?: 'a' | 'button';
+};
+const { variant = 'primary', as: Tag = 'a', class: className, ...rest } = Astro.props;
+const styles = {
+  primary: 'bg-accent-strong hover:bg-accent text-ink',
+  secondary: 'bg-button hover:bg-button-hover text-ink',
+};
+---
+
+<Tag
+  class:list={[
+    'inline-flex items-center gap-2.5 rounded-control px-5.5 py-3.5 text-base leading-none font-bold transition-colors cursor-pointer [&>svg]:size-[18px] [&>svg]:shrink-0',
+    styles[variant],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

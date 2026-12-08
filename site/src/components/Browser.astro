@@ -1,0 +1,49 @@
+---
+import { Download } from '@lucide/astro';
+import Section from './Section.astro';
+import Button from './Button.astro';
+import { site } from '../config';
+
+const guides = [
+  {
+    name: 'Chrome, Edge, Brave',
+    steps: [
+      'Unzip the download into a folder you keep.',
+      'Open chrome://extensions and turn on Developer mode.',
+      'Click Load unpacked, pick the folder, then press Allow access.',
+    ],
+  },
+  {
+    name: 'Firefox',
+    steps: ['Open the signed .xpi file.', 'Click Add when Firefox asks.', 'Press Allow access on the welcome page.'],
+  },
+];
+---
+
+<Section id="browser" number="03" label="Browser" title="Inside your browser, too. Without taking your screen.">
+  <p class="max-w-[720px] text-lg leading-relaxed">
+    The extension lets agents read pages as an outline and click or type by element. Tabs they use glow and
+    show a Stop button. It isn't in the Chrome or Firefox stores yet, so install it by hand.
+  </p>
+  <div class="flex flex-wrap gap-3">
+    <Button href={site.downloads.chrome}><Download />Chrome, Edge, Brave (.zip)</Button>
+    <Button variant="secondary" href={site.downloads.firefox}><Download />Firefox (.xpi)</Button>
+  </div>
+  <div class="grid overflow-hidden rounded-card border border-edge bg-card md:grid-cols-2">
+    {
+      guides.map((g, i) => (
+        <div class:list={['flex flex-col gap-3 p-7', i > 0 && 'border-t border-separator md:border-t-0 md:border-l']}>
+          <h3 class="text-lg font-bold text-ink">{g.name}</h3>
+          <ol class="flex flex-col gap-3">
+            {g.steps.map((s, j) => (
+              <li class="flex gap-3 text-[15px]">
+                <span class="font-bold text-accent-ink">{j + 1}</span>
+                <span>{s}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+</Section>

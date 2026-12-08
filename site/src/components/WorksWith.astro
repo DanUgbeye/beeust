@@ -1,0 +1,10 @@
+---
+const agents = ['Claude Code', 'Codex', 'Cursor', 'Gemini CLI', 'opencode', 'VS Code Copilot'];
+---
+
+<div class="border-t border-separator">
+  <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-6 py-5.5 md:px-16">
+    <p class="eyebrow text-ink-faint">Works with</p>
+    {agents.map((a) => <span class="text-lg leading-none font-bold text-ink-dim">{a}</span>)}
+  </div>
+</div>
