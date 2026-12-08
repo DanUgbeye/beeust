@@ -1,0 +1,136 @@
+name: Release
+
+# Push a tag that matches the workspace version to publish a release:
+#   git tag v0.3.0 && git push origin v0.3.0
+#
+# Asset names are fixed (no version in them) because the landing page links to
+# github.com/<repo>/releases/latest/download/<name>. Keep them in sync with
+# site/src/config.ts.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Check the tag matches Cargo.toml
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' Cargo.toml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the workspace version $version in Cargo.toml"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  deb:
+    needs: version
+    runs-on: ubuntu-latest
+    # Depends is worked out from the symbols the binaries use (see the header of
+    # packaging/build-deb.sh): Ubuntu 24.04 or newer and Debian 13 as of 0.3.0.
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: deb-trixie-${{ hashFiles('Cargo.lock') }}
+          restore-keys: deb-trixie-
+      - run: packaging/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/beeust_amd64.deb
+          if-no-files-found: error
+
+  extension:
+    needs: version
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: browser-extension
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: browser-extension/package-lock.json
+      - run: npm ci
+      - name: Build, check and zip
+        run: npm run package
+      - name: Name the release files
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir -p out
+          cp "release/beeust-browser-chrome-$VERSION.zip" out/beeust-browser-chrome.zip
+          cp "release/beeust-browser-source-$VERSION.zip" out/
+      # Mozilla signs an unlisted copy so Firefox accepts a normal install from
+      # GitHub. Add AMO_JWT_ISSUER and AMO_JWT_SECRET as repository secrets
+      # (addons.mozilla.org/developers/addon/api/key/) to turn this on.
+      - name: Sign for Firefox
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::warning::AMO_JWT_ISSUER/AMO_JWT_SECRET are not set, so this release has no Firefox .xpi and the site's Firefox download will 404."
+            exit 0
+          fi
+          npx --yes web-ext@8 sign --channel=unlisted --source-dir dist/firefox \
+            --artifacts-dir web-ext-artifacts \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+          cp web-ext-artifacts/*.xpi out/beeust-browser-firefox.xpi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: browser-extension/out/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, deb, extension]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Checksums
+        working-directory: assets
+        run: sha256sum -- * | tee SHA256SUMS
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cat > notes.md <<EOF
+          ## Install
+
+          Ubuntu 24.04 or newer, or Debian 13, on GNOME with Wayland:
+
+          \`\`\`bash
+          sudo apt install ./beeust_amd64.deb
+          \`\`\`
+
+          Log out and back in, open **Beeust Settings** to turn on the GNOME extension, then run \`beeust install\` to connect your agent apps.
+
+          **Browser extension** (not in the stores yet): Chrome, Edge and Brave users unzip \`beeust-browser-chrome.zip\`, open \`chrome://extensions\`, turn on Developer mode and choose **Load unpacked**. Chrome shows a developer-mode notice for unpacked extensions and doesn't update them by itself. Firefox users open \`beeust-browser-firefox.xpi\`.
+
+          EOF
+          gh release create "$GITHUB_REF_NAME" assets/* \
+            --title "Beeust $VERSION" --notes-file notes.md --generate-notes --verify-tag

@@ -1,8 +1,8 @@
 // Every link and file name the page depends on, in one place.
 //
 // Downloads use GitHub's "latest release" URLs, so the site never needs rebuilding for a new
-// version. That only works if the release workflow uploads assets under these fixed names
-// (no version number in the file name).
+// version. .github/workflows/release.yml uploads assets under exactly these names; keep the
+// two in sync.
 const repo = 'https://github.com/DanUgbeye/beeust';
 const latest = `${repo}/releases/latest/download`;
 
@@ -16,7 +16,6 @@ export const site = {
   privacy: `${repo}/blob/main/PRIVACY.md`,
   downloads: {
     deb: `${latest}/beeust_amd64.deb`,
-    appImage: `${latest}/beeust-x86_64.AppImage`,
     chrome: `${latest}/beeust-browser-chrome.zip`,
     firefox: `${latest}/beeust-browser-firefox.xpi`,
   },

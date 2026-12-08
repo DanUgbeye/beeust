@@ -4,6 +4,36 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+description = "Computer use for Ubuntu (GNOME on Wayland) over MCP"
+authors.workspace = true
+
+# The .deb (cargo deb -p beeust --no-build), built by packaging/build-deb.sh.
+# It expects `cargo build --release -p beeust -p beeust-settings` and the
+# GNOME extension build (gnome-extension: npm run build) to have run first.
+[package.metadata.deb]
+name = "beeust"
+section = "utils"
+priority = "optional"
+depends = "$auto"
+recommends = "gnome-shell (>= 46)"
+extended-description = """\
+Beeust lets AI agents (Claude Code, Codex, Cursor and other MCP clients) see \
+and control your GNOME desktop in visible, one-at-a-time sessions: the screen \
+edges glow while an agent works, a Stop button ends its turn, and apps you \
+block stay off-limits. Includes the Beeust Settings app and the GNOME Shell \
+extension. After installing, log out and back in, then run `beeust install` \
+to connect your agent apps."""
+assets = [
+  ["target/release/beeust", "usr/bin/", "755"],
+  ["target/release/beeust-settings", "usr/bin/", "755"],
+  ["../../packaging/dev.beeust.Settings.desktop", "usr/share/applications/", "644"],
+  ["../../data/icons/hicolor/scalable/apps/dev.beeust.Settings.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+  ["../../data/icons/hicolor/symbolic/apps/dev.beeust.Settings-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
+  ["../../gnome-extension/dist/beeust@beeust.dev/*.js", "usr/share/gnome-shell/extensions/beeust@beeust.dev/", "644"],
+  ["../../gnome-extension/dist/beeust@beeust.dev/metadata.json", "usr/share/gnome-shell/extensions/beeust@beeust.dev/", "644"],
+  ["../../gnome-extension/dist/beeust@beeust.dev/icons/*.svg", "usr/share/gnome-shell/extensions/beeust@beeust.dev/icons/", "644"],
+  ["../../README.md", "usr/share/doc/beeust/", "644"],
+]
 
 [dependencies]
 beeust-browser = { path = "../beeust-browser" }

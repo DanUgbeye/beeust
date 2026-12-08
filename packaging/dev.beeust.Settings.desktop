@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Beeust Settings
+Comment=Control what AI agents can do on this computer
+Exec=beeust-settings
+Icon=dev.beeust.Settings
+Categories=Settings;Utility;
+Keywords=agent;ai;mcp;computer use;
+StartupNotify=true
