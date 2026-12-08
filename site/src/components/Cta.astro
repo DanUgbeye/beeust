@@ -1,5 +1,5 @@
 ---
-import { Download, Package } from '@lucide/astro';
+import { Download, BookOpen } from '@lucide/astro';
 import Button from './Button.astro';
 import { site } from '../config';
 ---
@@ -11,7 +11,8 @@ import { site } from '../config';
     </h2>
     <div class="flex flex-wrap gap-3">
       <Button href={site.downloads.deb}><Download />Download .deb</Button>
-      <Button variant="secondary" href={site.downloads.appImage}><Package />AppImage</Button>
+      <Button variant="secondary" href={site.releases}><BookOpen />Release notes</Button>
     </div>
+    <p class="text-sm text-ink-dim">Ubuntu 24.04 or newer, or Debian 13, on GNOME with Wayland.</p>
   </div>
 </section>

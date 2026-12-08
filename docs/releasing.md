@@ -1,6 +1,29 @@
-# Releasing the browser extension
+# Releasing
 
 What you do for each release, and the one-time account steps. Everything marked **(you)** needs your accounts; the rest is already scripted.
+
+## 0. Publish a GitHub release (app and extension)
+`.github/workflows/release.yml` builds and publishes everything when you push a version tag.
+
+1. Do **1. Prepare** below (bump the version, run the checks), commit and push to `main`.
+2. Tag the commit with the same version and push the tag:
+   ```bash
+   git tag v0.3.0 && git push origin v0.3.0
+   ```
+3. The workflow refuses to run if the tag doesn't match `Cargo.toml`. It then builds, in parallel:
+   - `beeust_amd64.deb`, built in a Debian 13 container by `packaging/build-deb.sh`: both binaries, the Settings app's desktop entry and icons, and the GNOME extension installed system-wide. Its dependencies come from the library symbols the binaries actually use (glibc 2.39, GTK 4.12, libadwaita 1.5 as of 0.3.0), so it installs on Ubuntu 24.04 or newer and Debian 13. The build prints the `Depends:` line; if it ever asks for newer versions, 24.04 users can't install it, so update the site's FAQ and the release notes in `release.yml`.
+   - `beeust-browser-chrome.zip` and `beeust-browser-source-<version>.zip` from `npm run package`.
+   - `beeust-browser-firefox.xpi`, signed by Mozilla, only when the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets are set (see 3 below; **(you)** add them once under Settings → Secrets and variables → Actions). Without them the release has no `.xpi` and the workflow warns.
+   - `SHA256SUMS` for all of the above.
+4. It publishes the release with install notes and GitHub's generated changelog.
+
+The asset names have no version in them on purpose: the landing page links to `releases/latest/download/<name>`, so it always serves the newest release. If you rename an asset, change `site/src/config.ts` too.
+
+To try the `.deb` build locally without touching your checkout:
+```bash
+docker run --rm -v "$PWD":/src:ro -v /tmp/beeust-deb:/out debian:trixie bash -c \
+  'mkdir /work && cp -r /src/. /work && rm -rf /work/target && cd /work && packaging/build-deb.sh && cp dist/*.deb /out/'
+```
 
 ## 1. Prepare
 1. Bump `version` under `[workspace.package]` in `Cargo.toml`. The extension and the app share it, and the extension manifest reads it from there.
