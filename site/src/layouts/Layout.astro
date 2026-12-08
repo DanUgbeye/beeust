@@ -8,6 +8,8 @@ interface Props {
 }
 const { title = `${site.name}: let AI agents use your Ubuntu desktop`, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// build.format 'file' makes the home page's path /index.html; canonical URLs use /.
+const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
 ---
 
 <!doctype html>
@@ -20,11 +22,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="theme-color" content="#222226" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={site.description} />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>

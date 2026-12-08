@@ -194,7 +194,7 @@ ext.runtime.onStartup.addListener(() => void connect());
 ext.runtime.onInstalled.addListener((details) => {
   void connect();
   // After removal the browser opens this hosted page (the extension itself is gone by then).
-  if (!__DEV__) void ext.runtime.setUninstallURL("https://danugbeye.github.io/beeust/uninstall.html");
+  if (!__DEV__) void ext.runtime.setUninstallURL("https://beeust.vercel.app/uninstall.html");
   // Release builds open the welcome page once, so a new user sees what to do next.
   if (!__DEV__ && details.reason === "install") void ext.tabs.create({ url: ext.runtime.getURL("popup.html?welcome=1") });
 });
