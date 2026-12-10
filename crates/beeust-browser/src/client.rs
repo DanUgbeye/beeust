@@ -64,7 +64,7 @@ pub async fn connect_to(browser: Option<&str>) -> Result<Connection> {
     let all = discover().await;
     let ids = || all.iter().map(|b| b.id.as_str()).collect::<Vec<_>>().join(", ");
     let chosen = match (browser, all.len()) {
-        (_, 0) => bail!("no browser extension is connected; call browser_status, and ask the user to install the Beeust extension"),
+        (_, 0) => bail!("no browser extension is connected; call browser_status for setup steps to give the user, or use the screen tools instead"),
         (Some(id), _) => all.iter().find(|b| b.id == id).ok_or_else(|| anyhow!("no connected browser '{id}' (connected: {})", ids()))?,
         (None, 1) => &all[0],
         (None, _) => bail!("several browsers are connected ({}); pass `browser` to choose one", ids()),

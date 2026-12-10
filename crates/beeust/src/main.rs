@@ -867,7 +867,7 @@ impl Beeust {
             let out = if browsers.is_empty() {
                 serde_json::json!({
                     "browsers": [],
-                    "hint": "no browser extension is connected; install the Beeust extension in Chrome or Firefox",
+                    "hint": "no browser extension is connected. Ask the user to run `beeust install`, restart the browser, install the Beeust extension (Chrome, Edge, Brave or Firefox) and press Allow access on its welcome page; or use the screen tools instead",
                 })
             } else {
                 serde_json::json!({ "browsers": browsers })
@@ -911,7 +911,7 @@ impl ServerHandler for Beeust {
     ) -> Result<ListPromptsResult, ErrorData> {
         Ok(ListPromptsResult::with_all_items(vec![Prompt::new(
             PROMPT_NAME,
-            Some("How to use the Beeust desktop tools safely: sessions, the look-act-verify loop, focus, refusals."),
+            Some("How to use the Beeust tools safely: browser or screen, checking the browser extension is connected, sessions, the look-act-verify loop, focus, refusals."),
             None,
         )]))
     }
@@ -944,13 +944,20 @@ impl ServerHandler for Beeust {
         let mut info = ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_prompts().build());
         info.server_info = Implementation::new("beeust", env!("CARGO_PKG_VERSION"));
         info.instructions = Some(
-            "Controls the user's Ubuntu desktop. Call start_session(task) first and pass the \
-             token it returns as `session` to every tool; call end_session(session) as soon as \
+            "Controls the user's Ubuntu desktop and, through the Beeust browser extension, \
+             their web browser.\n\
+             Web pages: prefer the browser_* tools. They need no session or token, work in \
+             background tabs and don't take the screen. Call browser_status first: an empty \
+             list means no browser extension is connected (ask the user to set it up, or fall \
+             back to the screen tools).\n\
+             Desktop apps (screen tools): call start_session(task) first and pass the token it \
+             returns as `session` to every screen tool; call end_session(session) as soon as \
              you're done. Only one agent can hold the screen at a time. Take a screenshot before \
              acting: all coordinates are in the pixel space of the latest screenshot, and take a \
-             new one after actions. Some apps may be blocked by the user: don't try to work \
-             around a refusal. Before your first session, read the `beeust-computer-use` skill \
-             (also served as the MCP prompt of the same name)."
+             new one after actions.\n\
+             Some apps and sites may be blocked by the user: don't try to work around a refusal. \
+             Before your first use, read the `beeust-computer-use` skill (also served as the MCP \
+             prompt of the same name)."
                 .into(),
         );
         info
