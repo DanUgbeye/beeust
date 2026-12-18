@@ -1,4 +1,5 @@
-//! First-run setup: enable the GNOME Shell extension and connect your AI
+//! First-run setup: enable the GNOME Shell extension (or explain why this
+//! desktop can't be controlled yet) and connect your AI
 //! tools. Shown once; after "Done" (or "Skip for now") `onboarding_done` is
 //! set and the everyday Settings window never shows this again — see
 //! status.rs for the one thing it still watches afterwards (the extension).
@@ -8,6 +9,8 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
+
+use beeust_config::platform::{Platform, Provider};
 
 use crate::sections::extension_running;
 use crate::ui::{Ctx, label};
@@ -106,10 +109,89 @@ fn extension_step(ctx: &Ctx) -> gtk::Box {
     card
 }
 
+/// KDE Plasma and X11: beeust-overlay draws the glow. It starts with the desktop (XDG
+/// autostart) after the next login; "Start" runs it now.
+fn overlay_step(ctx: &Ctx) -> gtk::Box {
+    let (card, body) = step_card("puzzle-piece-symbolic", "tone-violet", "Beeust overlay");
+    let row = gtk::Box::builder().spacing(12).build();
+    let status = label("", &["bs-summary"]);
+    status.set_hexpand(true);
+    let button = gtk::Button::builder().label("Start").css_classes(["suggested-action"]).valign(gtk::Align::Center).build();
+    row.append(&status);
+    row.append(&button);
+    body.append(&row);
+    body.append(&label(
+        "On this desktop the glow is drawn by this small app rather than by the desktop itself, so \
+         another app could draw over it. It starts by itself each time you log in.",
+        &["bs-summary"],
+    ));
+
+    let refresh = Rc::new(glib::clone!(
+        #[weak] status, #[weak] button,
+        move || {
+            let running = extension_running();
+            status.set_label(if running { "Running — draws the screen glow." } else { "Not running yet." });
+            button.set_visible(!running);
+            button.set_sensitive(true);
+        }
+    ));
+    refresh();
+    button.connect_clicked(glib::clone!(
+        #[strong] ctx, #[strong] refresh, #[weak] button,
+        move |_| {
+            button.set_sensitive(false);
+            match std::process::Command::new("beeust-overlay").spawn() {
+                // Reap it whenever it exits, so it never lingers as a zombie.
+                Ok(mut child) => drop(std::thread::spawn(move || child.wait())),
+                Err(e) => ctx.toast(&format!("Couldn't start beeust-overlay: {e}")),
+            }
+            glib::timeout_add_local_once(Duration::from_millis(800), glib::clone!(#[strong] refresh, move || refresh()));
+        }
+    ));
+    glib::timeout_add_seconds_local(1, glib::clone!(
+        #[weak] status, #[upgrade_or] glib::ControlFlow::Break,
+        move || {
+            let _ = &status;
+            refresh();
+            glib::ControlFlow::Continue
+        }
+    ));
+    card
+}
+
+/// On desktops without an overlay provider yet: say so plainly instead of
+/// offering a GNOME extension that can't help.
+fn unsupported_step(platform: &Platform) -> gtk::Box {
+    let (card, body) = step_card("dialog-information-symbolic", "tone-violet", "Screen control on this desktop");
+    body.append(&label(&platform.overlay_hint(), &["bs-summary"]));
+    card
+}
+
+/// X11 has no system permission dialog, so the user allows control here,
+/// once, knowing what X11 can and can't protect.
+fn x11_consent_step(ctx: &Ctx) -> gtk::Box {
+    let (card, body) = step_card("security-high-symbolic", "tone-green", "Screen and input access");
+    let row = gtk::Box::builder().spacing(12).build();
+    let text = label("Allow agents to control this X11 desktop", &["bs-summary"]);
+    text.set_hexpand(true);
+    let switch = gtk::Switch::builder().active(ctx.cfg().allow_x11).valign(gtk::Align::Center).build();
+    switch.connect_active_notify(glib::clone!(#[strong] ctx, move |s| ctx.update(|c| c.allow_x11 = s.is_active())));
+    row.append(&text);
+    row.append(&switch);
+    body.append(&row);
+    body.append(&label(
+        "X11 has no permission dialog of its own, so Beeust asks here. On X11 any app can read the \
+         screen and fake input, so the glow and blocked apps are best-effort. You can turn this off \
+         any time in Settings.",
+        &["bs-summary"],
+    ));
+    card
+}
+
 fn access_step() -> gtk::Box {
     let (card, body) = step_card("security-high-symbolic", "tone-green", "Screen and input access");
     body.append(&label(
-        "Granted automatically the first time an agent connects — GNOME will ask then. \
+        "Granted automatically the first time an agent connects — your desktop will ask then. \
          Nothing to do here now.",
         &["bs-summary"],
     ));
@@ -135,8 +217,22 @@ pub fn page(ctx: &Ctx, toasts: &adw::ToastOverlay, on_done: impl Fn() + 'static)
     head.append(&sub);
     column.append(&head);
 
-    column.append(&extension_step(ctx));
-    column.append(&access_step());
+    let platform = Platform::detect();
+    match platform.provider() {
+        Provider::GnomeExtension => {
+            column.append(&extension_step(ctx));
+            column.append(&access_step());
+        }
+        Provider::Overlay => {
+            column.append(&overlay_step(ctx));
+            if platform.session == beeust_config::platform::SessionType::X11 {
+                column.append(&x11_consent_step(ctx));
+            } else {
+                column.append(&access_step());
+            }
+        }
+        Provider::None => column.append(&unsupported_step(&platform)),
+    }
 
     let apps_card = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["bs-card"]).build();
     let apps_header = gtk::Box::builder().spacing(14).css_classes(["bs-header"]).build();

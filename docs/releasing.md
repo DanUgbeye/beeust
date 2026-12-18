@@ -11,19 +11,29 @@ What you do for each release, and the one-time account steps. Everything marked 
    git tag v0.3.0 && git push origin v0.3.0
    ```
 3. The workflow refuses to run if the tag doesn't match `Cargo.toml`. It then builds, in parallel:
-   - `beeust_amd64.deb`, built in a Debian 13 container by `packaging/build-deb.sh`: both binaries, the Settings app's desktop entry and icons, and the GNOME extension installed system-wide. Its dependencies come from the library symbols the binaries actually use (glibc 2.39, GTK 4.12, libadwaita 1.5 as of 0.3.0), so it installs on Ubuntu 24.04 or newer and Debian 13. The build prints the `Depends:` line; if it ever asks for newer versions, 24.04 users can't install it, so update the site's FAQ and the release notes in `release.yml`.
+   - `beeust_amd64.deb`, built in a Debian 13 container by `packaging/build-deb.sh`: the three binaries (`beeust`, `beeust-settings`, `beeust-overlay`), the Settings app's desktop entry and icons, the GNOME extension installed system-wide, and the overlay's autostart entry (every desktop but GNOME; it exits by itself where it isn't needed). `beeust-overlay` doesn't link `gtk4-layer-shell` (only KDE needs it, and Ubuntu 24.04 / Mint 22 don't package it): it loads it at run time, and the package only suggests it. Its dependencies come from the library symbols the binaries actually use (glibc 2.39, GTK 4.12, libadwaita 1.5 as of 0.3.0), so it installs on Ubuntu 24.04 or newer and Debian 13. The build prints the `Depends:` line; if it ever asks for newer versions, 24.04 users can't install it, so update the site's FAQ and the release notes in `release.yml`.
+   - `beeust.x86_64.rpm`, built in a Fedora 43 container by `packaging/build-rpm.sh`, with the same files. Its requires are sonames and glibc symbol versions, not package names, so the one file installs on Fedora 43+, RHEL/AlmaLinux/Rocky 10 and openSUSE Tumbleweed and Leap 16. As of 0.3.0 the highest is `GLIBC_2.39`, the same as the `.deb`. The build prints them; if the highest `GLIBC_` version climbs past what the oldest listed distro ships, update the lists in the site, README and `release.yml`.
+   - An install test of the packages on a clean container of every listed distro (`install-test`). The release only publishes if every one installs, every shared library resolves, and `beeust status` runs.
    - `beeust-browser-chrome.zip` and `beeust-browser-source-<version>.zip` from `npm run package`.
    - `beeust-browser-firefox.xpi`, signed by Mozilla, only when the `AMO_JWT_ISSUER` and `AMO_JWT_SECRET` repository secrets are set (see 3 below; **(you)** add them once under Settings → Secrets and variables → Actions). Without them the release has no `.xpi` and the workflow warns.
    - `SHA256SUMS` for all of the above.
-4. It publishes the release with install notes and GitHub's generated changelog.
+4. It publishes the release with install notes and GitHub's generated changelog. The run's summary has the source tarball checksum for the AUR bump below.
+5. **(you)** Bump the AUR package (see "AUR" below).
 
 The asset names have no version in them on purpose: the landing page links to `releases/latest/download/<name>`, so it always serves the newest release. If you rename an asset, change `site/src/config.ts` too.
 
-To try the `.deb` build locally without touching your checkout:
+To try a package build locally without touching your checkout (results land in `dist/`):
 ```bash
-docker run --rm -v "$PWD":/src:ro -v /tmp/beeust-deb:/out debian:trixie bash -c \
-  'mkdir /work && cp -r /src/. /work && rm -rf /work/target && cd /work && packaging/build-deb.sh && cp dist/*.deb /out/'
+packaging/in-container.sh debian:trixie packaging/build-deb.sh
+packaging/in-container.sh fedora:43 packaging/build-rpm.sh
 ```
+
+## AUR
+The recipe is `packaging/arch/PKGBUILD`; the AUR has its own git repo for it.
+
+- **(you, once)** Create an account on aur.archlinux.org, add your SSH key, then `git clone ssh://aur@aur.archlinux.org/beeust.git` (an empty clone creates the package on first push).
+- Each release: copy `packaging/arch/PKGBUILD` into that clone, set `pkgver`, reset `pkgrel=1`, paste the checksum from the release run's summary (or run `updpkgsums`), then `makepkg --printsrcinfo > .SRCINFO`, commit both files and push. Commit the same PKGBUILD change here so the two stay in sync.
+- To test a PKGBUILD before pushing: build it in an `archlinux` container as a non-root user with `makepkg -s`, then run `namcap` on the PKGBUILD and the package.
 
 ## 1. Prepare
 1. Bump `version` under `[workspace.package]` in `Cargo.toml`. The extension and the app share it, and the extension manifest reads it from there.

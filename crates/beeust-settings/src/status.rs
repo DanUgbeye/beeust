@@ -173,10 +173,15 @@ pub fn card(ctx: &Ctx, extension_running: fn() -> bool) -> (gtk::Box, SetCompact
             // working, so agents are silently refused until this is fixed.
             // Independent of `compact` — a real problem stays visible.
             if cfg.require_extension && !extension_running() {
-                problem_label.set_label(
-                    "The Beeust GNOME Shell extension isn't running, so agents can't act. \
-                     Run “gnome-extensions enable beeust@beeust.dev”, or log out and back in.",
-                );
+                let platform = beeust_config::platform::Platform::detect();
+                if platform.may_be_gnome() {
+                    problem_label.set_label(
+                        "The Beeust GNOME Shell extension isn't running, so agents can't act. \
+                         Run “gnome-extensions enable beeust@beeust.dev”, or log out and back in.",
+                    );
+                } else {
+                    problem_label.set_label(&platform.overlay_hint());
+                }
                 problem_reveal.set_visible(true);
                 problem_reveal.set_reveal_child(true);
             } else {

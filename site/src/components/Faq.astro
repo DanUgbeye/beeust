@@ -5,9 +5,12 @@ import { site } from '../config';
 const faqs = [
   {
     q: 'Which systems?',
-    a: 'Ubuntu 24.04 or newer and Debian 13, on GNOME with Wayland (64-bit Intel/AMD). Windows and macOS are coming soon.',
+    a: 'Linux on GNOME or KDE Plasma 6 with Wayland, or an X11 desktop such as Cinnamon, MATE or Xfce (64-bit Intel/AMD): Ubuntu 24.04 or newer, Linux Mint 22, Debian 13, Fedora 43 or newer, RHEL 10 and its rebuilds, openSUSE Tumbleweed and Leap 16, and Arch. Windows and macOS are coming soon.',
   },
-  { q: 'Why GNOME only?', a: 'On Wayland only GNOME Shell can draw the glow and report the focused app.' },
+  {
+    q: 'What about KDE, Cinnamon or XFCE?',
+    a: 'They work: the same package includes beeust-overlay, which draws the glow there (on KDE, install gtk4-layer-shell too). On X11 you allow control once in Beeust Settings, since X11 has no permission dialog, and because any X11 app can read the screen or fake input, the glow and blocked apps are best-effort there. Sway, Hyprland and COSMIC are on the way. Browser control already works on any desktop.',
+  },
   {
     q: 'What leaves my computer?',
     a: 'Screenshots and page text go to the agent app you chose. Beeust has no servers.',

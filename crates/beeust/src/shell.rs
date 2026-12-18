@@ -1,5 +1,7 @@
-//! Client for the Beeust GNOME Shell extension (org.beeust.Shell), which draws
-//! the "agent in control" border and reports open windows.
+//! Client for Beeust's overlay provider (org.beeust.Shell), which draws the
+//! "agent in control" border and reports open windows. On GNOME that's the
+//! Beeust Shell extension; the contract is in docs/shell-protocol.md so other
+//! desktops can provide it too.
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
@@ -107,7 +109,7 @@ impl Shell {
             .proxy
             .get_windows()
             .await
-            .context("Beeust GNOME Shell extension is not running (enable it with `gnome-extensions enable beeust@beeust.dev`)")?;
+            .context("Beeust's overlay (org.beeust.Shell on the session bus) isn't reachable")?;
         Ok(serde_json::from_str(&json)?)
     }
 }

@@ -1,6 +1,6 @@
-# Beeust: computer use for Ubuntu (Wayland/GNOME) over MCP
+# Beeust: computer use for Linux (GNOME, KDE Plasma, and X11 desktops) over MCP
 
-Beeust lets AI agents see and control your Ubuntu desktop through MCP tools. Agents work in explicit **sessions**, and only one agent can hold the screen at a time. While a session is active the screen edges glow, and a pill shows the agent's task: a slow pulse between steps ("Agent session · task"), steadier and brighter while the agent acts ("Agent in control · task"). You decide which apps are off-limits.
+Beeust lets AI agents see and control your Linux desktop through MCP tools. Agents work in explicit **sessions**, and only one agent can hold the screen at a time. While a session is active the screen edges glow, and a pill shows the agent's task: a slow pulse between steps ("Agent session · task"), steadier and brighter while the agent acts ("Agent in control · task"). You decide which apps are off-limits.
 
 | Part | Language | What it does |
 |---|---|---|
@@ -8,6 +8,7 @@ Beeust lets AI agents see and control your Ubuntu desktop through MCP tools. Age
 | `crates/beeust-settings` | Rust (GTK4 + libadwaita) | Settings app: pause switch, blocked apps, border style, revoke access |
 | `crates/beeust-config` | Rust | Settings file shared by the server and the app (`~/.config/beeust/config.toml`) |
 | `gnome-extension` | TypeScript → GJS | Draws the screen glow and reports windows over D-Bus (`org.beeust.Shell`) |
+| `crates/beeust-overlay` | Rust (GTK4, X11) | The same `org.beeust.Shell` job elsewhere: on KDE Plasma 6, glow on layer-shell surfaces and windows from KWin; on X11 desktops, glow as always-on-top X windows and windows from EWMH |
 | `crates/beeust-browser` | Rust | Native-messaging host and client for the browser extension (browser control) |
 | `browser-extension` | TypeScript | Chrome and Firefox extension: tabs, page snapshot, input, in-tab glow |
 
@@ -26,15 +27,40 @@ By default (`require_extension = true`), Beeust refuses to act when the extensio
 A session also ends automatically after `session_idle_secs` without tool calls (2 minutes by default; change it in Settings), when the user pauses agents, or when the agent disconnects. The lock is an OS file lock in `$XDG_RUNTIME_DIR/beeust/`, so a crashed agent can't keep the screen locked.
 
 ## Safety model
-- **Consent:** the first connection shows GNOME's remote-desktop dialog. The approval is saved as a restore token; the Settings app can revoke it. If the saved approval no longer grants a screen (for example after a monitor change), Beeust asks again.
+- **Consent:** the first connection shows the desktop's remote-desktop dialog (on X11, which has none, you turn on **Allow agents to control this X11 desktop** in Settings instead). The approval is saved as a restore token; the Settings app can revoke it. If the saved approval no longer grants a screen (for example after a monitor change), Beeust asks again.
 - **Visible control:** a session isn't granted unless the glow is confirmed on.
 - **Pause:** the Settings switch takes effect on the agent's next tool call.
 - **Blocked apps:** clicks, drags and scrolls that land on a blocked app's window are refused. Typing and keys are refused while a blocked app has focus. Blocked windows are blacked out in screenshots, and `list_windows` hides their titles.
 - Refusals come back to the agent as readable tool errors.
 
-## Build and install
+## Supported systems
+GNOME or KDE Plasma 6 on Wayland, or an X11 desktop (Linux Mint Cinnamon, MATE, Xfce…), 64-bit Intel/AMD. Packages on the [releases page](https://github.com/DanUgbeye/beeust/releases):
+
+| Distro | Install |
+|---|---|
+| Ubuntu 24.04 or newer, Linux Mint 22, Debian 13 | `sudo apt install ./beeust_amd64.deb` |
+| Fedora 43 or newer, RHEL / AlmaLinux / Rocky 10 | `sudo dnf install ./beeust.x86_64.rpm` |
+| openSUSE Tumbleweed, Leap 16 | `sudo zypper install --allow-unsigned-rpm ./beeust.x86_64.rpm` |
+| Arch and derivatives | `beeust` on the AUR, e.g. `yay -S beeust` (recipe in `packaging/arch/PKGBUILD`) |
+
+Then log out and back in, open **Beeust Settings** and follow its first steps (on GNOME, turning on the extension), and run `beeust install`.
+
+**KDE Plasma 6 and X11 desktops:** the same package includes `beeust-overlay`, which starts with the desktop and does what the GNOME extension does: the glow, the window list for blocked apps, and the pointer. On KDE it needs `gtk4-layer-shell`: install `libgtk4-layer-shell0` (Ubuntu 26.04, Debian 13) or `gtk4-layer-shell` (Fedora, openSUSE Tumbleweed, Arch). Ubuntu 24.04, Leap 16 and RHEL 10 don't package it, so KDE on Wayland isn't supported there. One difference to know: on GNOME the glow is drawn by GNOME Shell itself, but here it's drawn by `beeust-overlay`, an ordinary always-on-top app, so another app could draw over it or imitate it. `screen_info` reports which one you have.
+
+**X11 (Linux Mint Cinnamon, MATE, Xfce, KDE on X11):** there's no permission dialog, so open Beeust Settings and turn on **Allow agents to control this X11 desktop**. Input goes through XTest and screenshots read the screen directly. X11 lets any app read the screen and fake input, so on X11 the glow and the block list are best-effort, and `screen_info` says so. The glow has no transparency without a compositor and shows up in the agent's own screenshots. GNOME on X11 isn't supported (log in to GNOME on Wayland).
+
+Other desktops (wlroots compositors such as Sway and Hyprland, COSMIC) aren't supported for screen control yet. Beeust detects them, says so in `screen_info` and Settings, and browser control still works. The roadmap is in [`docs/linux-support.md`](docs/linux-support.md), and the interface a new desktop has to provide is [`docs/shell-protocol.md`](docs/shell-protocol.md).
+
+## Build from source
+Build dependencies, by distro:
 ```bash
-sudo apt install -y libpipewire-0.3-dev libadwaita-1-dev pkg-config clang
+sudo apt install -y libpipewire-0.3-dev libadwaita-1-dev pkg-config clang  # Ubuntu, Debian
+sudo dnf install -y pipewire-devel libadwaita-devel gtk4-devel pkgconf-pkg-config clang  # Fedora
+sudo zypper install -y pipewire-devel libadwaita-devel gtk4-devel pkg-config clang  # openSUSE
+sudo pacman -S --needed libpipewire libadwaita gtk4 pkgconf clang                  # Arch
+```
+You also need Rust (stable) and Node.js with npm. `beeust-overlay` loads `gtk4-layer-shell` at run time, so it isn't needed to build. Then:
+```bash
 cargo build --release
 (cd gnome-extension && npm install && npm run install-ext)
 gnome-extensions enable beeust@beeust.dev     # after logging out and back in (Wayland)

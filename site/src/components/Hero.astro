@@ -21,7 +21,7 @@ const poster = media(site.video.poster);
     <div class="flex max-w-[560px] flex-col gap-6">
       <p class="inline-flex w-fit items-center gap-2 rounded-pill bg-accent-soft px-3 py-1.5 text-[13px] leading-none font-bold text-accent-ink">
         <span class="size-[7px] rounded-pill bg-accent"></span>
-        {site.version} · Ubuntu · GNOME on Wayland
+        {site.version} · Linux · GNOME, KDE or X11
       </p>
       <p class="text-lg leading-relaxed md:text-[19px]">
         Beeust lets Claude Code, Codex, Cursor and any MCP agent see and control your screen. A glowing
@@ -33,7 +33,10 @@ const poster = media(site.video.poster);
           <Play />Watch the demo
         </Button>
       </div>
-      <p class="text-sm">Free and open source. Windows and macOS coming soon.</p>
+      <p class="text-sm">
+        Fedora or openSUSE? <a href={site.downloads.rpm} class="text-accent-ink underline underline-offset-4 hover:text-ink">Get the .rpm</a>. Arch?{' '}
+        <a href={site.aur} class="text-accent-ink underline underline-offset-4 hover:text-ink">It's on the AUR</a>. Free and open source.
+      </p>
     </div>
   </div>
 
@@ -53,7 +56,7 @@ const poster = media(site.video.poster);
             loop
             playsinline
             preload="metadata"
-            aria-label="An AI agent using the Ubuntu desktop through Beeust"
+            aria-label="An AI agent using the Linux desktop through Beeust"
           />
         ) : (
           <div class="absolute inset-0 bg-[linear-gradient(135deg,#2e2e32,#17171a)] bg-[size:100%]">

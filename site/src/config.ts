@@ -10,12 +10,14 @@ export const site = {
   name: 'Beeust',
   version: 'v0.3.0',
   description:
-    'Let Claude Code, Codex, Cursor and any MCP agent see and control your Ubuntu desktop, with a glowing border, a Stop button and apps you can put off-limits.',
+    'Let Claude Code, Codex, Cursor and any MCP agent see and control your Linux desktop, with a glowing border, a Stop button and apps you can put off-limits.',
   repo,
   releases: `${repo}/releases`,
   privacy: `${repo}/blob/main/PRIVACY.md`,
+  aur: 'https://aur.archlinux.org/packages/beeust',
   downloads: {
     deb: `${latest}/beeust_amd64.deb`,
+    rpm: `${latest}/beeust.x86_64.rpm`,
     chrome: `${latest}/beeust-browser-chrome.zip`,
     firefox: `${latest}/beeust-browser-firefox.xpi`,
   },

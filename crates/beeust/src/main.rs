@@ -1,4 +1,5 @@
-//! Beeust: an MCP server that gives agents computer use on Ubuntu (Wayland/GNOME).
+//! Beeust: an MCP server that gives agents computer use on the Linux desktop
+//! (GNOME on Wayland today; see beeust_config::platform for what other desktops need).
 //! All tool coordinates are in the pixel space of the most recent screenshot.
 //!
 //! Agents work inside an explicit session. `start_session` takes the screen
@@ -15,7 +16,9 @@ mod install;
 mod keys;
 mod lock;
 mod native_host;
+mod portal;
 mod shell;
+mod x11;
 
 use std::future::Future;
 use std::io::Read as _;
@@ -25,7 +28,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context as _, anyhow, bail};
 use base64::Engine as _;
-use beeust_config::Config;
+use beeust_config::{Config, platform};
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::*;
@@ -310,9 +313,10 @@ impl Beeust {
         };
         match windows {
             Ok(w) => Ok(Some(w)),
-            Err(e) if cfg.require_extension || !cfg.blocked_apps.is_empty() => Err(e.context(
-                "Beeust needs its GNOME Shell extension for the screen glow and block list",
-            )),
+            Err(e) if cfg.require_extension || !cfg.blocked_apps.is_empty() => Err(e.context(format!(
+                "Beeust needs its overlay for the screen glow and block list. {}",
+                platform::Platform::detect().overlay_hint()
+            ))),
             Err(_) => Ok(None),
         }
     }
@@ -512,10 +516,14 @@ impl Beeust {
             if cfg.require_extension {
                 self.release("the screen glow couldn't be shown").await;
                 self.ended_reason.lock().unwrap().take();
-                return Err(e.context(
+                let platform = platform::Platform::detect();
+                return Err(e.context(if platform.provider() == platform::Provider::GnomeExtension {
                     "couldn't show the screen glow (is the current Beeust GNOME Shell extension \
-                     loaded? log out and back in after updating it)",
-                ));
+                     loaded? log out and back in after updating it)"
+                        .to_string()
+                } else {
+                    format!("couldn't show the screen glow. {}", platform.overlay_hint())
+                }));
             }
         }
         self.start_heartbeat();
@@ -662,8 +670,9 @@ impl Beeust {
     async fn screen_info(&self) -> R {
         self.run(async {
             let cfg = Config::load()?;
+            let platform = platform::Platform::detect();
             let guard = self.session.lock().await;
-            let info = match guard.as_ref() {
+            let mut info = match guard.as_ref() {
                 Some(s) => serde_json::json!({
                     "session_active": true, "task": s.task,
                     "active_secs": s.started.elapsed().as_secs(),
@@ -677,6 +686,15 @@ impl Beeust {
                     "hint": "call start_session(task) to take the screen",
                 }),
             };
+            info["desktop"] = serde_json::json!({
+                "name": platform.to_string(),
+                "session_type": platform.session.as_str(),
+                "computer_use": platform.support().as_str(),
+                "glow": platform.glow_trust(),
+            });
+            if guard.is_none() && platform.support() != platform::Support::Supported && !platform.may_be_gnome() {
+                info["hint"] = platform.overlay_hint().into();
+            }
             Ok(vec![ContentBlock::text(info.to_string())])
         })
         .await
@@ -687,7 +705,9 @@ impl Beeust {
     async fn list_windows(&self, Parameters(a): Parameters<SessionArgs>) -> R {
         self.run(async {
             let ctx = self.ctx(&a.session).await?;
-            let wins = ctx.windows.as_ref().context("window list needs the Beeust GNOME Shell extension")?;
+            let wins = ctx.windows.as_ref().with_context(|| {
+                format!("the window list needs Beeust's overlay. {}", platform::Platform::detect().overlay_hint())
+            })?;
             let s = f64::from_bits(self.scale.load(Ordering::Relaxed));
             let s = if s == 0.0 { 1.0 } else { s };
             let out: Vec<_> = wins
@@ -944,7 +964,7 @@ impl ServerHandler for Beeust {
         let mut info = ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_prompts().build());
         info.server_info = Implementation::new("beeust", env!("CARGO_PKG_VERSION"));
         info.instructions = Some(
-            "Controls the user's Ubuntu desktop. Call start_session(task) first and pass the \
+            "Controls the user's Linux desktop. Call start_session(task) first and pass the \
              token it returns as `session` to every tool; call end_session(session) as soon as \
              you're done. Only one agent can hold the screen at a time. Take a screenshot before \
              acting: all coordinates are in the pixel space of the latest screenshot, and take a \
@@ -989,8 +1009,10 @@ async fn main() -> anyhow::Result<()> {
 /// Print the window list and cycle the glow states. Touches no input.
 async fn border_test() -> anyhow::Result<()> {
     let cfg = Config::load()?;
+    let platform = platform::Platform::detect();
+    println!("desktop: {platform} (computer use {})", platform.support().as_str());
     let shell = Shell::connect().await?;
-    let wins = shell.windows().await?;
+    let wins = shell.windows().await.with_context(|| platform.overlay_hint())?;
     for w in &wins {
         println!(
             "{:<40} {:>5},{:<5} {:>5}x{:<5} focused={} visible={} blocked={}",

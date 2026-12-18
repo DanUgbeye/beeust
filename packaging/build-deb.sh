@@ -26,8 +26,10 @@ command -v cargo-deb >/dev/null || cargo install cargo-deb --locked
 
 (cd gnome-extension && npm ci --no-audit --no-fund && npm run build)
 
-cargo build --release --locked -p beeust -p beeust-settings
+cargo build --release --locked -p beeust -p beeust-settings -p beeust-overlay
 mkdir -p dist
 cargo deb -p beeust --no-build --output dist/beeust_amd64.deb
-dpkg-deb --info dist/beeust_amd64.deb
-dpkg-deb --contents dist/beeust_amd64.deb
+for deb in dist/*.deb; do
+  dpkg-deb --info "$deb"
+  dpkg-deb --contents "$deb"
+done

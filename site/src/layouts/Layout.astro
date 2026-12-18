@@ -6,7 +6,7 @@ interface Props {
   title?: string;
   noindex?: boolean;
 }
-const { title = `${site.name}: let AI agents use your Ubuntu desktop`, noindex = false } = Astro.props;
+const { title = `${site.name}: let AI agents use your Linux desktop`, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // build.format 'file' makes the home page's path /index.html; canonical URLs use /.
 const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
