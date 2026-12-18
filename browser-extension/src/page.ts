@@ -10,7 +10,31 @@ import { content } from "./inject.js";
 import { trustedClick, trustedInsertText, trustedKey, trustedScreenshot, trustedSupported } from "./input.js";
 import { checkUrl, waitForLoad } from "./tabs.js";
 
+type Point = { x: number; y: number };
+
+/** Where each tab's agent cursor last was, so it carries on from there after a navigation. */
+const pointerAt = new Map<number, Point>();
+
+/**
+ * Move the on-page agent cursor (content.ts) and show the action it stands for.
+ * Waits until the pointer arrives so the real input lands under it. A failure
+ * here never stops the action itself.
+ */
+async function showCursor(tabId: number, args: Record<string, unknown>): Promise<void> {
+  try {
+    const at = await content<Point | null>(tabId, "cursor", { ...args, from: pointerAt.get(tabId) });
+    if (at) pointerAt.set(tabId, at);
+  } catch {
+    // only a picture
+  }
+}
+
+export function forgetCursor(tabId: number): void {
+  pointerAt.delete(tabId);
+}
+
 async function pressKey(tabId: number, key: string): Promise<boolean> {
+  await showCursor(tabId, { action: "key", text: key });
   if (await trustedKey(tabId, key)) return true;
   await content(tabId, "synthKey", { key });
   return false;
@@ -54,6 +78,7 @@ export const pageMethods: Record<string, Handler> = {
     if (at.covered) {
       throw new ProtoError("not_clickable", `${at.covered} is on top of that element; close or dismiss it first`);
     }
+    await showCursor(tab, { action: double ? "double" : "click", x: at.x, y: at.y });
     const trusted = await trustedClick(tab, at.x, at.y, double ? 2 : 1);
     if (!trusted) await content(tab, "synthClick", { ref, double });
     return { tab, trusted };
@@ -65,6 +90,7 @@ export const pageMethods: Record<string, Handler> = {
     if (typeof p.text !== "string") throw new ProtoError("invalid_params", "`text` (a string) is required");
     const clear = p.clear === true;
     await content(tab, "focus", { ref });
+    await showCursor(tab, { action: "type", ref, text: p.text });
     let trusted = false;
     if (trustedSupported()) {
       if (clear) await trustedKey(tab, "ctrl+a");
@@ -83,6 +109,7 @@ export const pageMethods: Record<string, Handler> = {
   "page.scroll": async (p, c) => {
     const tab = await useTab(p, c);
     if (typeof p.dy !== "number") throw new ProtoError("invalid_params", "`dy` (pixels, positive is down) is required");
+    await showCursor(tab, { action: "scroll", ref: p.ref, dy: p.dy });
     await content(tab, "scroll", { ref: p.ref, dy: p.dy });
     return { tab };
   },

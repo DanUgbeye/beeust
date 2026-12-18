@@ -7,7 +7,7 @@
 // anywhere. The text it returns comes from the website and is untrusted.
 
 (() => {
-  const VERSION = 1;
+  const VERSION = 2;
   const g = globalThis as unknown as { __beeust?: { version: number } };
   if (g.__beeust?.version === VERSION) return;
 
@@ -474,8 +474,192 @@
     restoreIcon();
     glowHost?.remove();
     glowHost = undefined;
+    hideCursor();
     return done(null);
   }
 
-  g.__beeust = { version: VERSION, snapshot, locate, focus, synthClick, synthType, synthKey, scroll, hasText, glow, unglow } as never;
+  // ---- agent cursor ---------------------------------------------------------
+  // A pointer drawn on the page so the user can follow what the agent does:
+  // it glides to each element before acting, ripples on a click and shows a
+  // short caption ("Click", "Type …", "Press Enter"). It is only a picture:
+  // pointer-events are off, so it never takes a click or changes what
+  // elementFromPoint finds, and like the glow it lives outside <body> in a
+  // closed shadow root, so snapshots and page styles never see it.
+  let cursorHost: HTMLElement | undefined;
+  let cursorParts: { ptr: HTMLElement; cap: HTMLElement; fx: HTMLElement } | undefined;
+  let cursorAt: { x: number; y: number } | undefined;
+  let capTimer: ReturnType<typeof setTimeout> | undefined;
+  let moving: Animation | undefined;
+
+  // Arrow with its tip at (2,2) in a 24px box, in Beeust's violet.
+  const POINTER_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
+    '<path d="M3 2.2v17.4c0 .7.8 1 1.3.5l4.3-4.4 2.9 6.6c.2.4.6.6 1 .4l2.3-1c.4-.2.6-.6.4-1l-2.9-6.5h6.1c.7 0 1-.8.5-1.3L4.3 1.7C3.8 1.2 3 1.5 3 2.2z" ' +
+    'fill="#8b5cf6" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+  function cursorRoot() {
+    if (cursorHost?.isConnected && cursorParts) return cursorParts;
+    const host = document.createElement("div");
+    host.setAttribute("style", "all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden");
+    const root = host.attachShadow({ mode: "closed" });
+    root.innerHTML = `<style>
+      :host,*{pointer-events:none}
+      .ptr{position:fixed;left:0;top:0;width:24px;height:24px;margin:-2px 0 0 -3px;will-change:transform;
+        filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));transition:opacity .2s}
+      .ptr svg{display:block;transform-origin:3px 2px;transition:transform .09s ease-out}
+      .ptr.down svg{transform:scale(.82)}
+      .cap{position:absolute;left:22px;top:22px;max-width:260px;padding:4px 9px;border-radius:999px;white-space:nowrap;
+        overflow:hidden;text-overflow:ellipsis;background:#8b5cf6;color:#fff;font:600 12px/1.3 system-ui,sans-serif;
+        box-shadow:0 3px 12px rgba(0,0,0,.3);opacity:0;transform:translateY(-3px);transition:opacity .15s,transform .15s}
+      .cap.on{opacity:1;transform:none}
+      .fx{position:fixed;left:0;top:0}
+      .ring{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+        border:2.5px solid #8b5cf6;background:rgba(139,92,246,.18);animation:r .5s ease-out forwards}
+      @keyframes r{from{transform:scale(.25);opacity:1}to{transform:scale(1.5);opacity:0}}
+    </style>
+    <div class="fx"></div>
+    <div class="ptr">${POINTER_SVG}<div class="cap"></div></div>`;
+    document.documentElement.append(host);
+    cursorHost = host;
+    cursorParts = {
+      ptr: root.querySelector(".ptr") as HTMLElement,
+      cap: root.querySelector(".cap") as HTMLElement,
+      fx: root.querySelector(".fx") as HTMLElement,
+    };
+    return cursorParts;
+  }
+
+  function hideCursor() {
+    clearTimeout(capTimer);
+    moving?.cancel();
+    cursorHost?.remove();
+    cursorHost = undefined;
+    cursorParts = undefined;
+  }
+
+  const sleepMs = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  const place = (ptr: HTMLElement, p: { x: number; y: number }) => {
+    ptr.style.transform = `translate(${p.x}px,${p.y}px)`;
+  };
+
+  /** Glide from the last position to `to`, resolving when the pointer arrives. */
+  async function glide(ptr: HTMLElement, to: { x: number; y: number }) {
+    const from = cursorAt ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    cursorAt = to;
+    moving?.cancel();
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    // Nobody can see a background tab, and some people ask for less motion: jump.
+    const still = document.visibilityState === "hidden" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || dist < 2) {
+      place(ptr, to);
+      return;
+    }
+    const ms = Math.round(Math.min(Math.max(dist * 0.9, 220), 700));
+    // A slight arc reads as a hand moving rather than a teleporting box.
+    const bend = Math.min(dist * 0.12, 60);
+    const mid = {
+      x: (from.x + to.x) / 2 + ((to.y - from.y) / dist) * bend,
+      y: (from.y + to.y) / 2 - ((to.x - from.x) / dist) * bend,
+    };
+    const t = (p: { x: number; y: number }) => ({ transform: `translate(${p.x}px,${p.y}px)` });
+    moving = ptr.animate([t(from), { ...t(mid), offset: 0.5 }, t(to)], {
+      duration: ms,
+      easing: "cubic-bezier(.45,.05,.25,1)",
+    });
+    place(ptr, to);
+    // `finished` never settles in a throttled tab, so do not wait on it alone.
+    await Promise.race([moving.finished.catch(() => undefined), sleepMs(ms + 80)]);
+  }
+
+  function caption(cap: HTMLElement, text: string) {
+    clearTimeout(capTimer);
+    cap.textContent = text;
+    cap.classList.add("on");
+    capTimer = setTimeout(() => cap.classList.remove("on"), 1_800);
+  }
+
+  function ripple(parts: { ptr: HTMLElement; fx: HTMLElement }, at: { x: number; y: number }, times: number) {
+    parts.ptr.classList.add("down");
+    setTimeout(() => parts.ptr.classList.remove("down"), 140 * times);
+    for (let i = 0; i < times; i++) {
+      setTimeout(() => {
+        const ring = document.createElement("div");
+        ring.className = "ring";
+        ring.style.left = `${at.x}px`;
+        ring.style.top = `${at.y}px`;
+        parts.fx.append(ring);
+        setTimeout(() => ring.remove(), 600);
+      }, i * 140);
+    }
+  }
+
+  /** The middle of an element's visible part, or undefined when none of it is on screen. */
+  function centerOf(el: Element) {
+    const r = el.getBoundingClientRect();
+    const left = Math.max(r.left, 0);
+    const top = Math.max(r.top, 0);
+    const right = Math.min(r.right, window.innerWidth);
+    const bottom = Math.min(r.bottom, window.innerHeight);
+    if (right - left < 1 || bottom - top < 1) return undefined;
+    return { x: Math.round((left + right) / 2), y: Math.round((top + bottom) / 2) };
+  }
+
+  type CursorArgs = {
+    action: "click" | "double" | "type" | "key" | "scroll";
+    x?: number;
+    y?: number;
+    ref?: string;
+    text?: string;
+    dy?: number;
+    /** Where the pointer was on the previous page, so it carries on across navigations. */
+    from?: { x: number; y: number };
+  };
+
+  /**
+   * Show what the agent is about to do. Resolves once the pointer has reached
+   * its target, so the real input lands under it. Never fails: it is only a
+   * picture, and an action must not break because of it.
+   */
+  async function cursor(a: CursorArgs) {
+    try {
+      if (!cursorAt && a.from) cursorAt = a.from;
+      const parts = cursorRoot();
+      if (!cursorAt) place(parts.ptr, { x: window.innerWidth / 2, y: window.innerHeight / 2 });
+      let el: Element | undefined;
+      if (a.ref) {
+        const r = resolve(a.ref);
+        if (!("ok" in r)) el = r;
+      }
+      const to =
+        typeof a.x === "number" && typeof a.y === "number" ? { x: a.x, y: a.y } : el ? centerOf(el) : undefined;
+      if (to) await glide(parts.ptr, to);
+      const at = cursorAt ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      switch (a.action) {
+        case "click":
+        case "double":
+          caption(parts.cap, a.action === "double" ? "Double-click" : "Click");
+          ripple(parts, at, a.action === "double" ? 2 : 1);
+          break;
+        case "type": {
+          const secret = el ? sensitive(el) : false;
+          const shown = secret ? "•".repeat(Math.min(a.text?.length ?? 0, 8)) : clip(clean(a.text ?? ""), 40);
+          caption(parts.cap, `Type ${q(shown)}`);
+          break;
+        }
+        case "key":
+          caption(parts.cap, `Press ${a.text ?? ""}`);
+          break;
+        case "scroll":
+          caption(parts.cap, (a.dy ?? 0) < 0 ? "Scroll ↑" : "Scroll ↓");
+          break;
+      }
+    } catch {
+      // only a picture
+    }
+    return done(cursorAt ?? null);
+  }
+
+  g.__beeust = {
+    version: VERSION, snapshot, locate, focus, synthClick, synthType, synthKey, scroll, hasText, glow, unglow, cursor,
+  } as never;
 })();
