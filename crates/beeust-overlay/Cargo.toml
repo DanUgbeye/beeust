@@ -1,0 +1,26 @@
+[package]
+name = "beeust-overlay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Beeust's overlay for KDE Plasma and X11 desktops: the screen glow and window list (org.beeust.Shell)"
+authors.workspace = true
+
+[dependencies]
+anyhow = "1.0.104"
+beeust-config = { path = "../beeust-config" }
+futures-util = { version = "0.3.34", default-features = false }
+gtk = { version = "0.11.5", package = "gtk4", features = ["v4_16"] }
+libc = "0.2"
+pangocairo = "0.22.9"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tokio = { version = "1.54.1", features = ["rt", "sync", "time", "macros", "fs"] }
+x11rb = { version = "0.14.0", default-features = false, features = ["randr", "shape"] }
+zbus = { version = "6.2.1", default-features = false, features = ["tokio", "proxy", "service"] }
+
+# Not packaged on its own: the beeust .deb/.rpm ships its binary and
+# autostart entry (see crates/beeust/Cargo.toml). gtk4-layer-shell isn't
+# linked but loaded at run time on Wayland (src/layer.rs), so the package
+# installs where it isn't packaged (Ubuntu 24.04 / Mint 22, Leap 16, RHEL 10).

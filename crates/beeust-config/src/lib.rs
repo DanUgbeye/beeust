@@ -2,6 +2,8 @@
 //! Stored as TOML at `$XDG_CONFIG_HOME/beeust/config.toml`; the server re-reads
 //! it on every tool call so changes apply immediately.
 
+pub mod platform;
+
 use std::path::PathBuf;
 
 use anyhow::{Context, Result};
@@ -44,6 +46,10 @@ pub struct Config {
     /// Set by "Quit" in the top-bar menu (together with `paused`): hides the
     /// top-bar icon until Beeust Settings is opened again.
     pub quit: bool,
+    /// X11 has no system consent dialog for screen control, so Beeust asks
+    /// once in its own Settings app. Until this is on, agents can't act on an
+    /// X11 desktop. Turning it off is the X11 version of revoking access.
+    pub allow_x11: bool,
 }
 
 impl Default for Config {
@@ -64,6 +70,7 @@ impl Default for Config {
             open_sections: vec!["agents".into()],
             onboarding_done: false,
             quit: false,
+            allow_x11: false,
         }
     }
 }

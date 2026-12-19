@@ -1,0 +1,64 @@
+# Maintainer: Daniel Ugbeye <https://github.com/DanUgbeye>
+#
+# AUR package for Beeust. Builds from the release tag's source tarball.
+# Needs a release that has crates/beeust-overlay (0.4.0 or later); 0.3.0 predates it.
+# To bump: set pkgver, reset pkgrel=1, run `updpkgsums`, then
+# `makepkg --printsrcinfo > .SRCINFO` and push to the AUR repo.
+pkgname=beeust
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='Computer use for Linux (GNOME, KDE Plasma, X11 desktops) over MCP: let AI agents see and control your desktop, visibly'
+arch=('x86_64' 'aarch64')
+url='https://github.com/DanUgbeye/beeust'
+license=('MIT OR Apache-2.0')
+depends=('cairo' 'gcc-libs' 'glib2' 'glibc' 'gtk4' 'hicolor-icon-theme' 'libadwaita' 'libpipewire' 'pango'
+         'pipewire' 'xdg-desktop-portal')
+makedepends=('cargo' 'clang' 'nodejs' 'npm')
+optdepends=('gnome-shell: screen glow and blocked apps on GNOME (needed for agents to act)'
+            'xdg-desktop-portal-gnome: screen sharing and input on GNOME'
+            'kwin: window list for beeust-overlay on KDE Plasma 6'
+            'gtk4-layer-shell: screen glow on KDE Plasma 6 (Wayland)'
+            'xdg-desktop-portal-kde: screen sharing and input on KDE Plasma')
+options=('!lto' '!debug')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('23d3c1e4ae403f04d69bd7167c8ddf008b8a47d2da4added75ea5ccdfecb8967')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+  (cd gnome-extension && npm ci --no-audit --no-fund)
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p beeust -p beeust-settings -p beeust-overlay
+  (cd gnome-extension && npm run build)
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --release -p beeust-config -p beeust-browser
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/beeust target/release/beeust-settings target/release/beeust-overlay -t "$pkgdir/usr/bin/"
+  install -Dm644 packaging/dev.beeust.Overlay.desktop -t "$pkgdir/etc/xdg/autostart/"
+  install -Dm644 packaging/dev.beeust.Settings.desktop -t "$pkgdir/usr/share/applications/"
+  install -Dm644 data/icons/hicolor/scalable/apps/dev.beeust.Settings.svg \
+    -t "$pkgdir/usr/share/icons/hicolor/scalable/apps/"
+  install -Dm644 data/icons/hicolor/symbolic/apps/dev.beeust.Settings-symbolic.svg \
+    -t "$pkgdir/usr/share/icons/hicolor/symbolic/apps/"
+
+  local ext="$pkgdir/usr/share/gnome-shell/extensions/beeust@beeust.dev"
+  install -Dm644 gnome-extension/dist/beeust@beeust.dev/*.js \
+    gnome-extension/dist/beeust@beeust.dev/metadata.json -t "$ext/"
+  install -Dm644 gnome-extension/dist/beeust@beeust.dev/icons/*.svg -t "$ext/icons/"
+
+  install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -Dm644 LICENSE-MIT LICENSE-APACHE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

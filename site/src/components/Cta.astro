@@ -10,9 +10,11 @@ import { site } from '../config';
       Give your agent a desktop.<br />Keep the Stop button.
     </h2>
     <div class="flex flex-wrap gap-3">
-      <Button href={site.downloads.deb}><Download />Download .deb</Button>
+      <Button href={site.downloads.deb}><Download />.deb for Ubuntu, Debian</Button>
+      <Button href={site.downloads.rpm}><Download />.rpm for Fedora, openSUSE</Button>
+      <Button variant="secondary" href={site.aur}><Download />Arch (AUR)</Button>
       <Button variant="secondary" href={site.releases}><BookOpen />Release notes</Button>
     </div>
-    <p class="text-sm text-ink-dim">Ubuntu 24.04 or newer, or Debian 13, on GNOME with Wayland.</p>
+    <p class="text-sm text-ink-dim">Ubuntu 24.04+, Linux Mint 22, Debian 13, Fedora 43+, openSUSE Tumbleweed or Leap 16, and Arch, on GNOME, KDE Plasma or an X11 desktop such as Cinnamon.</p>
   </div>
 </section>

@@ -51,8 +51,64 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: deb
-          path: dist/beeust_amd64.deb
+          path: dist/*.deb
           if-no-files-found: error
+
+  rpm:
+    needs: version
+    runs-on: ubuntu-latest
+    # Requires are worked out from the sonames and glibc symbols the binaries
+    # use (see packaging/build-rpm.sh), so one .rpm serves Fedora and openSUSE.
+    container: fedora:43
+    steps:
+      - name: Tools the checkout and cache actions need
+        run: dnf install -y --setopt=install_weak_deps=False --disablerepo=fedora-cisco-openh264 git tar gzip zstd
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: rpm-fedora43-${{ hashFiles('Cargo.lock') }}
+          restore-keys: rpm-fedora43-
+      - run: packaging/build-rpm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: dist/*.rpm
+          if-no-files-found: error
+
+  # Install each package on a clean copy of every distro we list, and check
+  # that every shared library resolves. Keep in sync with docs/linux-support.md.
+  install-test:
+    needs: [deb, rpm]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'ubuntu:24.04', pkg: deb, install: 'apt-get update -qq && apt-get install -y -qq ./beeust_amd64.deb' }
+          - { image: 'ubuntu:26.04', pkg: deb, install: 'apt-get update -qq && apt-get install -y -qq ./beeust_amd64.deb' }
+          - { image: 'debian:trixie', pkg: deb, install: 'apt-get update -qq && apt-get install -y -qq ./beeust_amd64.deb' }
+          - { image: 'fedora:43', pkg: rpm, install: 'dnf install -y ./beeust.x86_64.rpm' }
+          - { image: 'fedora:44', pkg: rpm, install: 'dnf install -y ./beeust.x86_64.rpm' }
+          - { image: 'almalinux:10', pkg: rpm, install: 'dnf install -y ./beeust.x86_64.rpm' }
+          - { image: 'opensuse/tumbleweed', pkg: rpm, install: 'zypper --non-interactive install --allow-unsigned-rpm ./beeust.x86_64.rpm' }
+          - { image: 'opensuse/leap:16.0', pkg: rpm, install: 'zypper --non-interactive install --allow-unsigned-rpm ./beeust.x86_64.rpm' }
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.pkg }}
+      - run: ${{ matrix.install }}
+      - name: Every library resolves and the CLI runs
+        run: |
+          for b in /usr/bin/beeust /usr/bin/beeust-settings /usr/bin/beeust-overlay; do
+            if ldd "$b" | grep 'not found'; then exit 1; fi
+          done
+          beeust status
 
   extension:
     needs: version
@@ -100,7 +156,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, deb, extension]
+    needs: [version, deb, rpm, install-test, extension]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -121,16 +177,43 @@ jobs:
           cat > notes.md <<EOF
           ## Install
 
-          Ubuntu 24.04 or newer, or Debian 13, on GNOME with Wayland:
+          Needs GNOME on Wayland.
+
+          Ubuntu 24.04 or newer, Debian 13:
 
           \`\`\`bash
           sudo apt install ./beeust_amd64.deb
           \`\`\`
 
-          Log out and back in, open **Beeust Settings** to turn on the GNOME extension, then run \`beeust install\` to connect your agent apps.
+          Fedora 43 or newer, RHEL 10, AlmaLinux 10, Rocky Linux 10:
+
+          \`\`\`bash
+          sudo dnf install ./beeust.x86_64.rpm
+          \`\`\`
+
+          openSUSE Tumbleweed or Leap 16:
+
+          \`\`\`bash
+          sudo zypper install --allow-unsigned-rpm ./beeust.x86_64.rpm
+          \`\`\`
+
+          Arch Linux and derivatives: install \`beeust\` from the AUR (for example \`yay -S beeust\`).
+
+          Log out and back in, open **Beeust Settings** and follow its first steps, then run \`beeust install\` to connect your agent apps.
+
+          **KDE Plasma 6 (Wayland):** the glow is drawn by \`beeust-overlay\` (included), which needs \`gtk4-layer-shell\`: install it too (\`libgtk4-layer-shell0\` on Ubuntu 26.04 and Debian 13, \`gtk4-layer-shell\` on Fedora, openSUSE Tumbleweed and Arch).
+
+          **X11 desktops (Linux Mint Cinnamon, MATE, Xfce):** turn on **Allow agents to control this X11 desktop** in Beeust Settings. X11 has no system permission dialog, and any app there can read the screen and fake input, so the glow and block list are best-effort.
 
           **Browser extension** (not in the stores yet): Chrome, Edge and Brave users unzip \`beeust-browser-chrome.zip\`, open \`chrome://extensions\`, turn on Developer mode and choose **Load unpacked**. Chrome shows a developer-mode notice for unpacked extensions and doesn't update them by itself. Firefox users open \`beeust-browser-firefox.xpi\`.
 
           EOF
+          {
+            echo "### AUR bump"
+            echo "Set \`pkgver=$VERSION\` in packaging/arch/PKGBUILD with this checksum:"
+            echo '```'
+            curl -sSfL "https://github.com/$GH_REPO/archive/refs/tags/$GITHUB_REF_NAME.tar.gz" | sha256sum
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           gh release create "$GITHUB_REF_NAME" assets/* \
             --title "Beeust $VERSION" --notes-file notes.md --generate-notes --verify-tag

@@ -56,7 +56,7 @@ fn set_glow(state: u32, cfg: &Config) -> Result<(), glib::Error> {
 fn preview_glow(ctx: &Ctx) {
     let cfg = ctx.cfg();
     if let Err(e) = set_glow(1, &cfg) {
-        ctx.toast(&format!("The GNOME Shell extension isn't reachable: {}", e.message()));
+        ctx.toast(&format!("Beeust's glow isn't reachable: {}", e.message()));
         return;
     }
     let c2 = cfg.clone();
@@ -665,7 +665,11 @@ pub fn access_summary(cfg: &Config) -> String {
 
 pub fn access(ctx: &Ctx) -> gtk::ListBox {
     let list = rows();
-    let ext = adw::ActionRow::builder().title("GNOME Shell extension").build();
+    use beeust_config::platform::{Platform, Provider};
+    let provider = Platform::detect().provider();
+    let ext = adw::ActionRow::builder()
+        .title(if provider == Provider::Overlay { "Beeust overlay" } else { "GNOME Shell extension" })
+        .build();
     let show = gtk::Button::builder().label("Show glow").valign(gtk::Align::Center).build();
     show.connect_clicked(glib::clone!(#[strong] ctx, move |_| preview_glow(&ctx)));
     ext.add_suffix(&show);
@@ -677,14 +681,26 @@ pub fn access(ctx: &Ctx) -> gtk::ListBox {
         #[strong] ctx,
         move |_| {
             match std::fs::remove_file(token_path()) {
-                Ok(()) => ctx.toast("Access revoked. GNOME will ask again the next time an agent connects."),
+                Ok(()) => ctx.toast("Access revoked. You'll be asked again the next time an agent connects."),
                 Err(e) => ctx.toast(&format!("Couldn't revoke: {e}")),
             }
             ctx.refresh();
         }
     ));
     access.add_suffix(&revoke);
-    list.append(&access);
+    let on_x11 = Platform::detect().session == beeust_config::platform::SessionType::X11;
+    if on_x11 {
+        // No portal approval to revoke on X11: Beeust's own switch is the consent.
+        let allow = adw::SwitchRow::builder()
+            .title("Allow agents to control this X11 desktop")
+            .subtitle("X11 has no permission dialog. Any app can read the screen and fake input there, so the glow and blocked apps are best-effort")
+            .active(ctx.cfg().allow_x11)
+            .build();
+        allow.connect_active_notify(glib::clone!(#[strong] ctx, move |r| ctx.update(|c| c.allow_x11 = r.is_active())));
+        list.append(&allow);
+    } else {
+        list.append(&access);
+    }
 
     let topbar = adw::SwitchRow::builder()
         .title("Show Beeust in the top bar")
@@ -698,14 +714,23 @@ pub fn access(ctx: &Ctx) -> gtk::ListBox {
         #[weak] ext, #[weak] show, #[weak] access, #[weak] revoke,
         move || {
             let running = extension_running();
-            ext.set_subtitle(if running {
-                "Running · draws the glow and the top-bar icon"
-            } else {
-                "Not running · log out and back in, or run: gnome-extensions enable beeust@beeust.dev"
-            });
+            let platform = Platform::detect();
+            match (running, platform.provider()) {
+                (true, Provider::Overlay) => ext.set_subtitle("Running · draws the glow and reports windows"),
+                (true, _) => ext.set_subtitle("Running · draws the glow and the top-bar icon"),
+                (false, Provider::GnomeExtension) => {
+                    ext.set_subtitle("Not running · log out and back in, or run: gnome-extensions enable beeust@beeust.dev")
+                }
+                (false, Provider::Overlay) => ext.set_subtitle("Not running · log out and back in, or run: beeust-overlay &"),
+                (false, Provider::None) => ext.set_subtitle(&format!("Not available on {platform} yet")),
+            }
             show.set_sensitive(running);
             let granted = token_path().exists();
-            access.set_subtitle(if granted { "Granted · agents reconnect without asking" } else { "Not granted · GNOME asks when an agent first connects" });
+            access.set_subtitle(if granted {
+                "Granted · agents reconnect without asking"
+            } else {
+                "Not granted · your desktop asks when an agent first connects"
+            });
             revoke.set_sensitive(granted);
         }
     ));

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Beeust overlay
+Comment=Shows the screen glow while an AI agent controls this desktop through Beeust
+Exec=beeust-overlay
+Icon=dev.beeust.Settings
+NotShowIn=GNOME;
+NoDisplay=true
+X-KDE-autostart-phase=2

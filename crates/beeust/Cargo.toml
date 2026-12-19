@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Computer use for Ubuntu (GNOME on Wayland) over MCP"
+description = "Computer use for Linux (GNOME, KDE Plasma, X11 desktops) over MCP"
 authors.workspace = true
 
 # The .deb (cargo deb -p beeust --no-build), built by packaging/build-deb.sh.
@@ -16,16 +16,22 @@ section = "utils"
 priority = "optional"
 depends = "$auto"
 recommends = "gnome-shell (>= 46)"
+# Only KDE Plasma needs it (beeust-overlay loads it at run time).
+suggests = "libgtk4-layer-shell0"
 extended-description = """\
 Beeust lets AI agents (Claude Code, Codex, Cursor and other MCP clients) see \
-and control your GNOME desktop in visible, one-at-a-time sessions: the screen \
-edges glow while an agent works, a Stop button ends its turn, and apps you \
-block stay off-limits. Includes the Beeust Settings app and the GNOME Shell \
-extension. After installing, log out and back in, then run `beeust install` \
+and control your desktop (GNOME, KDE Plasma, or X11 desktops such as \
+Cinnamon) in visible, one-at-a-time sessions: the screen edges glow while an \
+agent works, a Stop button ends its turn, and apps you block stay off-limits. \
+Includes the Beeust Settings app, the GNOME Shell extension, and \
+beeust-overlay, which draws the glow on other desktops (on KDE Plasma it needs \
+libgtk4-layer-shell0). After installing, log out and back in, then run `beeust install` \
 to connect your agent apps."""
 assets = [
   ["target/release/beeust", "usr/bin/", "755"],
   ["target/release/beeust-settings", "usr/bin/", "755"],
+  ["target/release/beeust-overlay", "usr/bin/", "755"],
+  ["../../packaging/dev.beeust.Overlay.desktop", "etc/xdg/autostart/", "644"],
   ["../../packaging/dev.beeust.Settings.desktop", "usr/share/applications/", "644"],
   ["../../data/icons/hicolor/scalable/apps/dev.beeust.Settings.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
   ["../../data/icons/hicolor/symbolic/apps/dev.beeust.Settings-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
@@ -34,6 +40,37 @@ assets = [
   ["../../gnome-extension/dist/beeust@beeust.dev/icons/*.svg", "usr/share/gnome-shell/extensions/beeust@beeust.dev/icons/", "644"],
   ["../../README.md", "usr/share/doc/beeust/", "644"],
 ]
+
+# The .rpm for Fedora, RHEL-family and openSUSE (cargo generate-rpm), built by
+# packaging/build-rpm.sh with the same prerequisites as the .deb. Requires are
+# worked out from the shared libraries the binaries link (sonames), so they
+# resolve on every RPM distro whatever its package names are. Keep the file
+# list in sync with the .deb above.
+[package.metadata.generate-rpm]
+name = "beeust"
+summary = "Computer use for Linux (GNOME, KDE Plasma, X11 desktops) over MCP"
+auto-req = "auto"
+assets = [
+  { source = "target/release/beeust", dest = "/usr/bin/beeust", mode = "755" },
+  { source = "target/release/beeust-settings", dest = "/usr/bin/beeust-settings", mode = "755" },
+  { source = "target/release/beeust-overlay", dest = "/usr/bin/beeust-overlay", mode = "755" },
+  { source = "../../packaging/dev.beeust.Overlay.desktop", dest = "/etc/xdg/autostart/dev.beeust.Overlay.desktop", mode = "644", config = true },
+  { source = "../../packaging/dev.beeust.Settings.desktop", dest = "/usr/share/applications/dev.beeust.Settings.desktop", mode = "644" },
+  { source = "../../data/icons/hicolor/scalable/apps/dev.beeust.Settings.svg", dest = "/usr/share/icons/hicolor/scalable/apps/dev.beeust.Settings.svg", mode = "644" },
+  { source = "../../data/icons/hicolor/symbolic/apps/dev.beeust.Settings-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/dev.beeust.Settings-symbolic.svg", mode = "644" },
+  { source = "../../gnome-extension/dist/beeust@beeust.dev/*.js", dest = "/usr/share/gnome-shell/extensions/beeust@beeust.dev/", mode = "644" },
+  { source = "../../gnome-extension/dist/beeust@beeust.dev/metadata.json", dest = "/usr/share/gnome-shell/extensions/beeust@beeust.dev/metadata.json", mode = "644" },
+  { source = "../../gnome-extension/dist/beeust@beeust.dev/icons/*.svg", dest = "/usr/share/gnome-shell/extensions/beeust@beeust.dev/icons/", mode = "644" },
+  { source = "../../README.md", dest = "/usr/share/doc/beeust/README.md", mode = "644", doc = true },
+  { source = "../../LICENSE-MIT", dest = "/usr/share/licenses/beeust/LICENSE-MIT", mode = "644" },
+  { source = "../../LICENSE-APACHE", dest = "/usr/share/licenses/beeust/LICENSE-APACHE", mode = "644" },
+]
+
+[package.metadata.generate-rpm.recommends]
+gnome-shell = ">= 46"
+
+[package.metadata.generate-rpm.suggests]
+gtk4-layer-shell = "*"
 
 [dependencies]
 beeust-browser = { path = "../beeust-browser" }
@@ -50,3 +87,4 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 tokio = { version = "1.54.1", features = ["full"] }
 xkeysym = "0.2.1"
+x11rb = { version = "0.14.0", default-features = false, features = ["randr", "xtest"] }

@@ -8,7 +8,7 @@
 import { currentClaims, dropTab, refreshGlow, stopByUser, sweep } from "./claims.js";
 import { type Agent, type Caller, ext, type Handler, type Policy, ProtoError } from "./ext.js";
 import { trustedSupported } from "./input.js";
-import { pageMethods } from "./page.js";
+import { forgetCursor, pageMethods } from "./page.js";
 import { hasSiteAccess, tabsMethods } from "./tabs.js";
 
 declare const __DEV__: boolean;
@@ -183,7 +183,10 @@ async function status() {
   };
 }
 
-ext.tabs.onRemoved.addListener((id) => void dropTab(id));
+ext.tabs.onRemoved.addListener((id) => {
+  forgetCursor(id);
+  void dropTab(id);
+});
 // A navigation replaces the page, and the indicator with it.
 ext.tabs.onUpdated.addListener((id, info) => {
   if (info.status === "complete") void refreshGlow(id);
